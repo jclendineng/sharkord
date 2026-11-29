@@ -40,8 +40,9 @@ nonisolated final class ScreenCapture: NSObject, @unchecked Sendable {
         var framesPerSecond = 30.0
         var lastFrameTime: CFTimeInterval = 0
         #if os(iOS)
-        // which way the ipad is held, for frames that don't say which way is up, see rotation(of:)
+        // which way the device is held, for frames that don't say which way is up, see rotation(of:)
         var heldOrientation = UIDeviceOrientation.portrait
+        var isPad = false
         #endif
     }
 
@@ -131,6 +132,9 @@ nonisolated final class ScreenCapture: NSObject, @unchecked Sendable {
             state.onAudio = onAudio
             state.framesPerSecond = Double(max(framesPerSecond, 1))
             state.lastFrameTime = 0
+            #if os(iOS)
+            state.isPad = isPad
+            #endif
         }
 
         #if os(iOS)
@@ -154,7 +158,7 @@ nonisolated final class ScreenCapture: NSObject, @unchecked Sendable {
     }
 
     // a share is mostly of other apps, and in the background the app hears nothing of the
-    // interface turning, so gravity says which way the ipad is held, the screen as its holder sees
+    // interface turning, so gravity says which way the device is held, the screen as its holder sees
     // it. flat on a table it says nothing and the last way stands
     private func followHeldOrientation() {
         motion.accelerometerUpdateInterval = 0.25
@@ -313,13 +317,28 @@ nonisolated final class ScreenCapture: NSObject, @unchecked Sendable {
     // the frame arrives as the screen lies and says separately which way is up, webrtc turns it
     // on the far side rather than every frame being rotated here. an ipad's frames say nothing
     // and are always the screen's landscape, held upright or not, so they are turned by the
-    // interface's orientation instead, which a rotation lock holds as it holds the screen
+    // interface's orientation instead, which a rotation lock holds as it holds the screen. an
+    // iphone's are always its portrait, so an app turned to landscape lies on its side in them
     private func rotation(of sampleBuffer: CMSampleBuffer, _ pixelBuffer: CVPixelBuffer) -> RTCVideoRotation {
         if let tagged = Self.taggedRotation(of: sampleBuffer) {
             return tagged
         }
 
         #if os(iOS)
+        let (isPad, held) = state.withLockUnchecked { ($0.isPad, $0.heldOrientation) }
+
+        // an iphone's own screen never turns upside down, so only its two landscapes count
+        if !isPad {
+            switch held {
+            case .landscapeLeft:
+                return ._270
+            case .landscapeRight:
+                return ._90
+            default:
+                return ._0
+            }
+        }
+
         // the picture rather than the frame, so a screen that was captured upright is left alone
         let frame = CGRect(x: 0, y: 0, width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
         let picture = Self.pictureRect(of: sampleBuffer) ?? frame
@@ -329,7 +348,7 @@ nonisolated final class ScreenCapture: NSObject, @unchecked Sendable {
         }
 
         // the device's landscape left is the interface's landscape right
-        switch state.withLockUnchecked({ $0.heldOrientation }) {
+        switch held {
         case .portrait:
             return ._90
         case .portraitUpsideDown:

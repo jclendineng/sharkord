@@ -580,6 +580,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - The message box keeps its text centered on its buttons at every text size.
 - An iPad, or an iPhone with a wide inner display, picks the desktop layout and the member list from its window's size class rather than from the kind of device.
 - An iPad's screen share shows upright on the other side whichever way the iPad is held, portrait, upside down or either landscape. It used to arrive sideways, or shrunk between black bars.
+- An iPhone's screen share of an app turned to landscape shows upright on the other side instead of sideways. Like the iPad, it follows which way the phone is held, so an app that stays upright while the phone is turned arrives turned.
 - A screen share takes its own shape on screen, so a portrait phone or iPad share is no longer boxed into a wide tile.
 - Joining a call on an iPad or a Mac opens the call about half a second sooner: the voice channel's sheet slides away as Join is tapped instead of after the join.
 - Tapping a search result opens it again. A tap gesture over the results used to take the tap, so results, filter suggestions and recent searches did nothing.
