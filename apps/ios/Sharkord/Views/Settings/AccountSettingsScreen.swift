@@ -41,6 +41,10 @@ struct AccountSettingsScreen: View {
                 TwoFactorSection()
             }
 
+            if session.supports(.dataExport) {
+                DataExportSection()
+            }
+
             Section {
                 NavigationLink {
                     DeleteAccountScreen()

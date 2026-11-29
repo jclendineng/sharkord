@@ -7,6 +7,7 @@ import { getWsInfo } from '../helpers/get-ws-info';
 import { logger } from '../logger';
 import { pluginManager } from '../plugins';
 import { SERVER_VERSION } from '../utils/env';
+import { dataExportRouteHandler } from './data-export';
 import { HttpValidationError, PayloadTooLargeError } from './errors';
 import { healthRouteHandler } from './healthz';
 import {
@@ -82,6 +83,7 @@ const routeHandlers: Partial<
 > = {
   GET: {
     exact: {
+      '/export': dataExportRouteHandler,
       '/healthz': healthRouteHandler,
       '/info': infoRouteHandler,
       '/manifest.json': manifestRouteHandler,

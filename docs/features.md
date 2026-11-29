@@ -626,6 +626,18 @@ channel (`voice.moveUser`), a member's logins, files and messages for moderators
 permissions (`channels.onPermissionsUpdate`), which lock the message box where a private
 channel does not allow posting. Plugin commands, actions and panels stay web only.
 
+## Download your data
+
+User Settings, Account, Download Your Data saves one JSON file: the account (name, username,
+bio, status, when it was made), every message the person wrote with its channel, time and
+attached file names, and every file they uploaded with a signed link that lasts as long as the
+server's signed link lifetime. Direct messages are included, other people's messages are not.
+It is three downloads per ten minutes per address (`rateLimiters.dataExport`). The apps show
+the same row under Your Data and save the file where the person picks. Code
+`apps/server/src/http/data-export.ts`, `apps/server/src/db/queries/data-export.ts`,
+`apps/client/src/components/server-screens/user-settings/data-export`,
+`apps/ios/Sharkord/Views/Settings/DataExportSection.swift`.
+
 ## Daily database backups
 
 Every day at 04:00 (Lisbon time, like the other scheduled jobs) the server copies its database to

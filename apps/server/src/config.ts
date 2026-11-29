@@ -122,6 +122,7 @@ const zConfig = z.object({
     loginLockout: zFailedAttemptsLimiter,
     joinServer: zRateLimiter,
     upload: zRateLimiter,
+    dataExport: zRateLimiter,
     search: zRateLimiter,
     signalTyping: zRateLimiter,
     getMessages: zRateLimiter,
@@ -236,6 +237,11 @@ const defaultConfig: TConfig = {
     upload: {
       maxRequests: 60,
       windowMs: 60_000
+    },
+    // a whole account's messages in one answer, so a handful every ten minutes
+    dataExport: {
+      maxRequests: 3,
+      windowMs: 10 * 60_000
     },
     search: {
       maxRequests: 30,

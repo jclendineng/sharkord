@@ -17,6 +17,7 @@ import type { TServerScreenBaseProps } from '../screens';
 import { SettingsShell } from '../settings-shell';
 import type { TSettingsEntry } from '../settings-shell/types';
 import { About } from './about';
+import { DataExport } from './data-export';
 import { DeleteAccount } from './delete-account';
 import { Devices } from './devices';
 import { Hotkeys } from './hotkeys';
@@ -61,6 +62,7 @@ const UserSettings = memo(({ close }: TUserSettingsProps) => {
           <>
             <Password />
             <TwoFactor />
+            <DataExport />
             <DeleteAccount />
           </>
         )

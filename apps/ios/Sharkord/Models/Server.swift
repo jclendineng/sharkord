@@ -55,6 +55,7 @@ enum ServerFeature: String {
     case fileSigning = "file-signing"
     case blocking
     case reports
+    case dataExport = "data-export"
 }
 
 struct Handshake: Decodable {

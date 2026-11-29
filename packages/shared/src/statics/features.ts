@@ -25,7 +25,8 @@ export enum ServerFeature {
   PINNED_CHANNELS = 'pinned-channels',
   FILE_SIGNING = 'file-signing',
   BLOCKING = 'blocking',
-  REPORTS = 'reports'
+  REPORTS = 'reports',
+  DATA_EXPORT = 'data-export'
 }
 
 export const SERVER_FEATURES = Object.values(ServerFeature);

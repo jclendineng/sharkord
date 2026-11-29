@@ -263,6 +263,12 @@ Devices screen lists them and can sign one or all others out. The app renews its
 every connect (`sessions.refreshToken`), so a device in regular use is never signed out by
 the token's one week expiry.
 
+## Your data
+
+Settings, Account, Download Your Data fetches `/export` with the session token and offers the
+JSON to save through the system's file picker. It only shows on a server that lists the
+`data-export` feature. Code `Views/Settings/DataExportSection.swift`, `Networking/DataExportAPI.swift`.
+
 ## Servers under a subpath
 
 A server behind a proxy at a path, `https://example.com/sharkord`, is entered with that path.
