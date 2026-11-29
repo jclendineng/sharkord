@@ -643,6 +643,21 @@ dailyBackups=7
 To restore, stop the server, put the copy in place of `db.sqlite`, delete `db.sqlite-wal` and
 `db.sqlite-shm` beside it, and start the server again. Code `apps/server/src/crons/backup-database.ts`.
 
+## Which websites may call a server
+
+The web client is served by the server itself, so by default the server lets no other website
+read its answers from a visitor's browser. The apps aren't browsers and aren't affected. A web
+client hosted on another site is added by its origin:
+
+```ini
+[server]
+allowedOrigins[]=https://chat-client.example
+```
+
+`SHARKORD_ALLOWED_ORIGINS` takes a comma separated list, and `*` allows every site as before.
+A development server allows every site, since vite serves the client from its own port. Code
+`apps/server/src/http/helpers.ts`, `apps/server/src/helpers/close-open-cors-default.ts`.
+
 ## Settings in config.ini
 
 Four settings live both in the settings screens and in `config.ini`, and either side changes

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { testsBaseUrl } from '../../__tests__/setup';
+import { config } from '../../config';
 import { SERVER_VERSION } from '../../utils/env';
 
 describe('/healthz', () => {
@@ -54,11 +55,33 @@ describe('security and cors headers', () => {
     expect(response.headers.get('X-Sharkord-Version')).toBe(SERVER_VERSION);
   });
 
-  test('allows any origin with the default config', async () => {
+  test('allows no other origin with the default config', async () => {
     const response = await fetch(`${testsBaseUrl}/healthz`, {
       headers: { Origin: 'https://somewhere.example' }
     });
 
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  test('allows an origin the config lists, and only that one', async () => {
+    const { allowedOrigins } = config.server;
+
+    config.server.allowedOrigins = ['https://client.example'];
+
+    try {
+      const listed = await fetch(`${testsBaseUrl}/healthz`, {
+        headers: { Origin: 'https://client.example' }
+      });
+      const other = await fetch(`${testsBaseUrl}/healthz`, {
+        headers: { Origin: 'https://somewhere.example' }
+      });
+
+      expect(listed.headers.get('Access-Control-Allow-Origin')).toBe(
+        'https://client.example'
+      );
+      expect(other.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    } finally {
+      config.server.allowedOrigins = allowedOrigins;
+    }
   });
 });

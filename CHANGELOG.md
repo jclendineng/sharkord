@@ -12,6 +12,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 ### Upgrade notes
 
+- `server.allowedOrigins` in `config.ini` no longer defaults to every website. A file still at the old default of `*` drops it at the first start, so only the server's own web client can call it from a browser. A web client hosted on another site needs its origin added; `allowedOrigins[]=*` brings back the old behaviour.
 - A server can switch from upstream Sharkord (up to 0.0.32) by changing its image. The first start backs up the database and takes it over, keeping everything on it. See Switching from upstream Sharkord in `docs/features.md`.
 - Database migrations run by themselves at startup.
   - This release adds tables for friends, group direct messages, private notes, the new member lounge, QR sign in and the soundboard.

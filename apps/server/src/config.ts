@@ -4,6 +4,7 @@ import { parse, stringify } from 'ini';
 import { isIP } from 'net';
 import z from 'zod';
 import { applyEnvOverrides } from './helpers/apply-env-overrides';
+import { closeOpenCorsDefault } from './helpers/close-open-cors-default';
 import { ensureServerDirs } from './helpers/ensure-server-dirs';
 import { getPrivateIp, getPublicIp } from './helpers/network';
 import { CONFIG_INI_PATH } from './helpers/paths';
@@ -63,7 +64,7 @@ const zConfig = z.object({
         },
         z.array(z.string().trim().min(1))
       )
-      .default(['*']),
+      .default([]),
     trustedProxies: z
       .preprocess(
         (value) => {
@@ -160,7 +161,9 @@ const defaultConfig: TConfig = {
     backupDatabase: true,
     dailyBackups: 7,
     maxRequestBodyBytes: 256 * 1024,
-    allowedOrigins: ['*'],
+    // the web client is served by the server itself, so only another site would need this.
+    // development keeps every origin, since vite serves the client from its own port
+    allowedOrigins: IS_DEVELOPMENT && !IS_TEST ? ['*'] : [],
     // a proxy on the same host only. trusting the private ranges let any machine on the lan
     // claim any address in x-forwarded-for, which reset its rate limits and dodged ip bans.
     // a proxy on another machine or in another container is added by its address
@@ -360,7 +363,9 @@ if (!configExists) {
       encoding: 'utf-8'
     });
 
-    const existingConfig = raiseRateLimitDefaults(parse(existingConfigText));
+    const existingConfig = closeOpenCorsDefault(
+      raiseRateLimitDefaults(parse(existingConfigText))
+    );
     const mergedConfig = deepMerge(config, existingConfig);
 
     config = zConfig.parse(mergedConfig);
