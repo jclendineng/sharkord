@@ -870,11 +870,14 @@ it there is nothing to ask. Code `apps/server/src/helpers/login-requests.ts`.
 
 ## App banner on iPhone and iPad browsers
 
-The web app opened in a browser on an iPhone or iPad shows a slim banner across the top pointing to
-the app. Open jumps to the channel on screen in the app, with the same `sharkord://channel` link
-the app copies for a channel, and shows only while a channel is open. Get opens the TestFlight
-beta. The X hides the banner in that browser until its site data is cleared. Other phones and
-computers never see it. Code `apps/client/src/components/app-banner`.
+In Safari on an iPhone or iPad, the page carries an `apple-itunes-app` tag, so Safari shows its
+own App Store banner, with Open when the app is installed and View when it isn't.
+
+Other browsers on an iPhone or iPad get a slim banner of the web app's own across the top. Open
+jumps to the channel on screen in the app, with the same `sharkord://channel` link the app copies
+for a channel, and shows only while a channel is open. Get opens the App Store. The X hides the
+banner in that browser until its site data is cleared. Other phones and computers never see either
+banner. Code `apps/client/src/components/app-banner` and `apps/client/index.html`.
 
 ## Refresh without a loading screen
 

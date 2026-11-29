@@ -2,7 +2,7 @@ import { useSelectedDmChannelId } from '@/features/app/hooks';
 import { useSelectedChannelId } from '@/features/server/channels/hooks';
 import { useDmsOpen } from '@/features/server/hooks';
 import { getUrlFromServer } from '@/helpers/get-file-url';
-import { IOS_APP_URL, isIosDevice } from '@/helpers/ios-app';
+import { IOS_APP_URL, isIosDevice, isIosSafari } from '@/helpers/ios-app';
 import {
   getLocalStorageItemBool,
   LocalStorageKey,
@@ -13,7 +13,7 @@ import { Smartphone, X } from 'lucide-react';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// on an iphone or ipad the web app keeps pointing to the app until it is hidden in that browser
+// on an iphone or ipad outside safari the web app keeps pointing to the app until it is hidden in that browser
 const AppBanner = memo(() => {
   const { t } = useTranslation();
   const selectedChannelId = useSelectedChannelId();
@@ -43,7 +43,7 @@ const AppBanner = memo(() => {
     setIsDismissed(true);
   }, []);
 
-  if (!isIosDevice || isDismissed) {
+  if (!isIosDevice || isIosSafari || isDismissed) {
     return null;
   }
 
