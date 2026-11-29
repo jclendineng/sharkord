@@ -68,6 +68,50 @@ describe('sendRelayNotification', () => {
     expect(result).toEqual({ status: 410, reason: 'ExpiredTicket' });
   });
 
+  test('should try again when the relay fails for a moment', async () => {
+    config.push.relayUrl = 'https://relay.test';
+
+    const spy = spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(new Response('', { status: 200 }));
+
+    const result = await sendRelayNotification(
+      { ticket: 'the-ticket', encrypted: 'the-payload' },
+      [0, 0]
+    );
+
+    expect(result.status).toBe(200);
+    expect(spy).toHaveBeenCalledTimes(3);
+  });
+
+  test('should hand back the last failure once the tries run out', async () => {
+    config.push.relayUrl = 'https://relay.test';
+
+    const spy = spyOnFetch(503);
+
+    const result = await sendRelayNotification(
+      { ticket: 'the-ticket', encrypted: 'the-payload' },
+      [0, 0]
+    );
+
+    expect(result.status).toBe(503);
+    expect(spy).toHaveBeenCalledTimes(3);
+  });
+
+  test('should not try again when the relay refuses the device', async () => {
+    config.push.relayUrl = 'https://relay.test';
+
+    const spy = spyOnFetch(410, JSON.stringify({ reason: 'ExpiredTicket' }));
+
+    await sendRelayNotification(
+      { ticket: 'the-ticket', encrypted: 'the-payload' },
+      [0, 0]
+    );
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   test('should keep the same key across calls', async () => {
     const [first, second] = await Promise.all([
       getPushRelayKey(),

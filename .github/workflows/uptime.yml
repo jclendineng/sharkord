@@ -1,0 +1,37 @@
+name: Uptime
+
+# checks from outside the network that each address in the UPTIME_URLS repository variable
+# (space separated) answers. a failed run emails whoever owns the schedule, the way a failed CI
+# run does. nothing runs while the variable is empty, so a fork without one is left alone
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check addresses
+    if: vars.UPTIME_URLS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # any answer below 500 is up: the push relay only takes posts, so a plain get is a 405
+      - name: Check each address answers
+        env:
+          URLS: ${{ vars.UPTIME_URLS }}
+        run: |
+          failed=0
+
+          for url in $URLS; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 15 "$url" || true)
+            echo "$url answered ${code:-nothing}"
+
+            if [ -z "$code" ] || [ "$code" = "000" ] || [ "$code" -ge 500 ]; then
+              failed=1
+            fi
+          done
+
+          exit $failed

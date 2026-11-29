@@ -2,7 +2,9 @@ import { sign } from 'crypto';
 import { config } from '../config';
 import { getPushRelayKey } from './push-relay-key';
 
-const REQUEST_TIMEOUT_MS = 10_000;
+// three tries inside the queue's 30 second job timeout: 8 + 0.5 + 8 + 2 + 8 seconds at worst
+const REQUEST_TIMEOUT_MS = 8_000;
+const RETRY_DELAYS_MS = [500, 2_000];
 
 // apple's status and reason as the relay passed them on, or the relay's own
 type TRelayResult = {
@@ -15,8 +17,9 @@ type TRelayNotification = {
   encrypted: string;
 };
 
-// signed with this server's key, the one sealed into every ticket issued for it
-const sendRelayNotification = async ({
+// signed with this server's key, the one sealed into every ticket issued for it. signed again
+// for every try, since the relay turns away a timestamp that is too old
+const postToRelay = async ({
   ticket,
   encrypted
 }: TRelayNotification): Promise<TRelayResult> => {
@@ -49,6 +52,29 @@ const sendRelayNotification = async ({
   }
 
   return { status: response.status, reason };
+};
+
+// a relay or apple that is down or slow for a moment is tried again. an answer about the
+// device or ticket is final, so a 4xx is handed back at once and the device can be dropped
+const sendRelayNotification = async (
+  notification: TRelayNotification,
+  retryDelaysMs: number[] = RETRY_DELAYS_MS
+): Promise<TRelayResult> => {
+  for (const delayMs of retryDelaysMs) {
+    try {
+      const result = await postToRelay(notification);
+
+      if (result.status < 500) {
+        return result;
+      }
+    } catch {
+      // unreachable or timed out, tried again below
+    }
+
+    await Bun.sleep(delayMs);
+  }
+
+  return postToRelay(notification);
 };
 
 export { sendRelayNotification };
