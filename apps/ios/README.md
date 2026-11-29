@@ -18,6 +18,12 @@ are picked up by the project automatically, no project file edits needed.
 Procedure paths are strings (`"messages.send"`), so a renamed route on the server
 breaks here at runtime, not at compile time.
 
+`State/SessionStore.swift` holds the state of one signed in server, its permissions and the
+request helpers. What it does is split by area into extensions beside it: `+Auth`,
+`+Connection` (joining, live updates, reconnecting), `+Channels`, `+Account`, `+People`,
+`+Emojis` and `+Voice`. Stored state can only live in the class itself, and a member an
+extension reads or writes can't be `private`, since Swift keeps `private` to one file.
+
 ## Status
 
 Done: several servers at once (Discord style server rail, one socket per server), search
