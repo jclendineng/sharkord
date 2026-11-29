@@ -30,9 +30,11 @@ import { Stickers } from './stickers';
 import { Storage } from './storage';
 import { Users as UsersSection } from './users';
 
-type TServerSettingsProps = TServerScreenBaseProps;
+type TServerSettingsProps = TServerScreenBaseProps & {
+  tab?: string;
+};
 
-const ServerSettings = memo(({ close }: TServerSettingsProps) => {
+const ServerSettings = memo(({ close, tab }: TServerSettingsProps) => {
   const { t } = useTranslation('settings');
   const can = useCan();
   const pluginsEnabled = usePluginsEnabled();
@@ -150,6 +152,7 @@ const ServerSettings = memo(({ close }: TServerSettingsProps) => {
       close={close}
       entries={entries}
       pluginEntries={pluginEntries}
+      initialId={tab}
     />
   );
 });

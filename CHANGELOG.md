@@ -470,6 +470,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - Avatars fill their circle in a call tile and the call controls, instead of the picture stopping short with a gap on the right.
 - A few quick refreshes no longer sign you out. Only joins that check the server password are rate limited now, and a resume that fails for any other reason than the session shows the connection lost screen instead of signing out.
 - The web invite page says how to make an account: choose an identity and a password, then press Connect.
+- A channel or category opened from Server Settings › Channels goes back there when it is closed, instead of closing settings.
+- The banned screen has Go to Connect Screen like the others, so it is no longer a dead end.
 - Open in the Sharkord app on the invite page keeps a server's subpath, so a server under `example.com/sharkord` opens there in the app instead of at `example.com`.
 - The sign in page scrolls on a phone instead of cutting off its top and bottom, and the language picker sits below it there rather than over the Connect button.
 - In Safari on an iPhone the sign in page runs under the glass address bar instead of stopping above it on a black band.

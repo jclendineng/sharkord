@@ -20,8 +20,7 @@ const Disconnected = memo(({ info }: TDisconnectedProps) => {
       return {
         icon: <AlertCircle className="h-8 w-8 text-yellow-500" />,
         title: t('kicked'),
-        message: info.reason || t('noReasonProvided'),
-        canReconnect: true
+        message: info.reason || t('noReasonProvided')
       };
     }
 
@@ -29,19 +28,18 @@ const Disconnected = memo(({ info }: TDisconnectedProps) => {
       return {
         icon: <Gavel className="h-8 w-8 text-red-500" />,
         title: t('banned'),
-        message: info.reason || t('noReasonProvided'),
-        canReconnect: false
+        message: info.reason || t('noReasonProvided')
       };
     }
 
     return {
       icon: <WifiOff className="h-8 w-8 text-gray-500" />,
       title: t('connectionLost'),
-      message: t('lostConnectionMessage'),
-      canReconnect: true
+      message: t('lostConnectionMessage')
     };
   }, [info, t]);
 
+  // a ban still gets this way out, to sign in with another account
   const handleReconnect = useCallback(() => {
     setDisconnectInfo(undefined);
   }, []);
@@ -60,15 +58,13 @@ const Disconnected = memo(({ info }: TDisconnectedProps) => {
           </p>
         </div>
 
-        {disconnectType.canReconnect && (
-          <Button
-            onClick={handleReconnect}
-            className="inline-flex items-center gap-2"
-          >
-            <RefreshCw className="h-4 w-4" />
-            {t('goToConnectScreen')}
-          </Button>
-        )}
+        <Button
+          onClick={handleReconnect}
+          className="inline-flex items-center gap-2"
+        >
+          <RefreshCw className="h-4 w-4" />
+          {t('goToConnectScreen')}
+        </Button>
 
         <details className="text-xs text-muted-foreground">
           <summary className="cursor-pointer hover:text-foreground">

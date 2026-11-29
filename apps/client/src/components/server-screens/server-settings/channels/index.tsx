@@ -8,7 +8,13 @@ import { Button } from '@sharkord/ui';
 import { Hash, Volume2 } from 'lucide-react';
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ServerScreen } from '../../screens';
+import { ServerScreen, type TServerScreenBack } from '../../screens';
+
+// a channel or category edited from here comes back to this page when it is closed
+const BACK_TO_CHANNELS: TServerScreenBack = {
+  serverScreen: ServerScreen.SERVER_SETTINGS,
+  props: { tab: 'channels' }
+};
 
 type TChannelRowProps = {
   channelId: number;
@@ -21,7 +27,10 @@ const ChannelRow = memo(({ channelId, name, isVoice }: TChannelRowProps) => {
   const Icon = isVoice ? Volume2 : Hash;
 
   const onEditClick = useCallback(() => {
-    openServerScreen(ServerScreen.CHANNEL_SETTINGS, { channelId });
+    openServerScreen(ServerScreen.CHANNEL_SETTINGS, {
+      channelId,
+      back: BACK_TO_CHANNELS
+    });
   }, [channelId]);
 
   return (
@@ -47,7 +56,10 @@ const CategoryBlock = memo(
     const channels = useChannelsByCategoryId(categoryId);
 
     const onEditClick = useCallback(() => {
-      openServerScreen(ServerScreen.CATEGORY_SETTINGS, { categoryId });
+      openServerScreen(ServerScreen.CATEGORY_SETTINGS, {
+        categoryId,
+        back: BACK_TO_CHANNELS
+      });
     }, [categoryId]);
 
     return (
