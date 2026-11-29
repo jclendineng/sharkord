@@ -50,6 +50,8 @@ const zConfig = z.object({
       ),
     debug: z.coerce.boolean(),
     backupDatabase: z.coerce.boolean(),
+    // daily copies of the database kept in backups/, the oldest removed first. 0 turns them off
+    dailyBackups: z.coerce.number().int().min(0),
     maxRequestBodyBytes: z.coerce.number().int().positive(),
     allowedOrigins: z
       .preprocess(
@@ -156,6 +158,7 @@ const defaultConfig: TConfig = {
     basePath: '',
     debug: IS_DEVELOPMENT,
     backupDatabase: true,
+    dailyBackups: 7,
     maxRequestBodyBytes: 256 * 1024,
     allowedOrigins: ['*'],
     // a proxy on the same host only. trusting the private ranges let any machine on the lan
@@ -379,6 +382,7 @@ const envOverridesMap: Record<string, string> = {
   'server.basePath': 'SHARKORD_BASE_PATH',
   'server.debug': 'SHARKORD_DEBUG',
   'server.backupDatabase': 'SHARKORD_BACKUP_DATABASE',
+  'server.dailyBackups': 'SHARKORD_DAILY_BACKUPS',
   'server.maxRequestBodyBytes': 'SHARKORD_MAX_REQUEST_BODY_BYTES',
   'server.allowedOrigins': 'SHARKORD_ALLOWED_ORIGINS',
   'server.trustedProxies': 'SHARKORD_TRUSTED_PROXIES',

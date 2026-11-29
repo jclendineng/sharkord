@@ -626,6 +626,23 @@ channel (`voice.moveUser`), a member's logins, files and messages for moderators
 permissions (`channels.onPermissionsUpdate`), which lock the message box where a private
 channel does not allow posting. Plugin commands, actions and panels stay web only.
 
+## Daily database backups
+
+Every day at 04:00 (Lisbon time, like the other scheduled jobs) the server copies its database to
+`backups/` as `db.sqlite.<time>.daily.sqlite` and removes the oldest daily copies past the last
+seven. The copy is made with `VACUUM INTO`, so it is complete even while people are writing.
+Copies taken before a migration are separate and never removed.
+
+```ini
+[server]
+dailyBackups=7
+```
+
+`dailyBackups=0` turns them off; `SHARKORD_DAILY_BACKUPS` sets it from the environment.
+
+To restore, stop the server, put the copy in place of `db.sqlite`, delete `db.sqlite-wal` and
+`db.sqlite-shm` beside it, and start the server again. Code `apps/server/src/crons/backup-database.ts`.
+
 ## Settings in config.ini
 
 Four settings live both in the settings screens and in `config.ini`, and either side changes

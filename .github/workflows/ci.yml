@@ -28,6 +28,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # the dependency graph only reads package.json, so the lockfile's transitive packages are
+      # checked here. moderate findings are reported without failing the build
+      - name: Audit dependencies
+        run: bun audit --audit-level=high
+
       - name: Format check
         run: bun format:check
 
