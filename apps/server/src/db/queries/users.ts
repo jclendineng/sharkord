@@ -9,6 +9,7 @@ import jwt from 'jsonwebtoken';
 import { db } from '..';
 import { signFile } from '../../helpers/files-crypto';
 import type { TTokenPayload } from '../../types';
+import { deleteSession } from '../mutations/sessions';
 import { prepared } from '../prepared';
 import { files, userRoles, users } from '../schema';
 import { getServerToken, getSettings } from './server';
@@ -299,6 +300,8 @@ const getUserByOidcSub = async (
 ): Promise<TJoinedUser | undefined> =>
   getJoinedUser(eq(users.oidcSub, oidcSub));
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 const getUserByToken = async (token: string | undefined) => {
   try {
     if (!token) return undefined;
@@ -327,12 +330,22 @@ const getUserByToken = async (token: string | undefined) => {
     }
 
     // a signed out device's session row is gone
-    if (
-      user &&
-      decoded.sessionId &&
-      !(await getSession(decoded.sessionId, user.id))
-    ) {
-      return undefined;
+    if (user && decoded.sessionId) {
+      const session = await getSession(decoded.sessionId, user.id);
+
+      if (!session) {
+        return undefined;
+      }
+
+      // a device left unconnected past the server's limit is signed out here, on its next try
+      const { sessionIdleDays } = await getSettings();
+      const idleCutoff = Date.now() - sessionIdleDays * DAY_MS;
+
+      if (sessionIdleDays > 0 && session.lastActiveAt < idleCutoff) {
+        await deleteSession(session.id);
+
+        return undefined;
+      }
     }
 
     return user;

@@ -75,6 +75,49 @@ describe('sessions router', () => {
     expect((await getUserByToken(idleToken))?.id).toBe(1);
   });
 
+  test('should sign out a session idle past the server limit on its next try', async () => {
+    const { caller } = await getSessionCaller(1);
+    const { token: idleToken, sessionId: idleId } = await getSessionCaller(1);
+    const { token: recentToken, sessionId: recentId } =
+      await getSessionCaller(1);
+
+    await caller.others.updateSettings({ sessionIdleDays: 30 });
+    await tdb
+      .update(sessions)
+      .set({ lastActiveAt: Date.now() - 31 * DAY_MS })
+      .where(eq(sessions.id, idleId));
+    await tdb
+      .update(sessions)
+      .set({ lastActiveAt: Date.now() - 29 * DAY_MS })
+      .where(eq(sessions.id, recentId));
+
+    expect(await getUserByToken(idleToken)).toBeUndefined();
+    expect((await getUserByToken(recentToken))?.id).toBe(1);
+
+    const remaining = await tdb
+      .select({ id: sessions.id })
+      .from(sessions)
+      .where(eq(sessions.id, idleId));
+
+    expect(remaining).toHaveLength(0);
+  });
+
+  test('should refuse an idle limit over a year', async () => {
+    const { caller } = await getSessionCaller(1);
+
+    await expect(
+      caller.others.updateSettings({ sessionIdleDays: 366 })
+    ).rejects.toThrow();
+  });
+
+  test('should not let a member without Manage Settings set the idle limit', async () => {
+    const { caller } = await getSessionCaller(2);
+
+    await expect(
+      caller.others.updateSettings({ sessionIdleDays: 30 })
+    ).rejects.toThrow('Insufficient permissions');
+  });
+
   test('should issue session tokens that do not expire', async () => {
     const { token } = await getSessionCaller(1);
     const payload = jwt.decode(token) as { exp?: number };

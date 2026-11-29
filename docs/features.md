@@ -638,6 +638,14 @@ the same row under Your Data and save the file where the person picks. Code
 `apps/client/src/components/server-screens/user-settings/data-export`,
 `apps/ios/Sharkord/Views/Settings/DataExportSection.swift`.
 
+## Sign out unused devices
+
+Server Settings, Overview, Access, Sign Out Unused Devices: Never (the default), 7, 30 or 90
+days. A session whose device hasn't connected for that long is deleted the next time its token
+is used, so the device lands on the sign in screen. Sessions otherwise never expire. Code
+`getUserByToken` in `apps/server/src/db/queries/users.ts`, `sessionIdleDays` in the settings
+table.
+
 ## Daily database backups
 
 Every day at 04:00 (Lisbon time, like the other scheduled jobs) the server copies its database to

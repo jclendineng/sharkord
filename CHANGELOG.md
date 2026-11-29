@@ -73,6 +73,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - The server copies its database to `backups/` every day and keeps the last seven, set by `dailyBackups` in `config.ini`.
 - A server tries a push notification up to three times when the relay or Apple is down for a moment, instead of dropping it.
 - Download Your Data in Account settings, on the web and in the apps: your account, every message you wrote on the server and links to your uploads, as one JSON file.
+- Sign Out Unused Devices in Server Settings, Overview, on the web and in the apps: a device not connected for 7, 30 or 90 days is signed out the next time it tries. Off by default.
 - On upstream's server the apps keep blocks on the device, folding the person's messages away there, so Block is on every server.
 - Admins of an upstream server see a card in Server Settings, Overview, saying what switching to this server adds and how. The report address and the GIF and sound search keys are hidden there, since upstream doesn't keep them.
 - Report on a message and Report Server are hidden on upstream's server, which has no report address, like the other features it lacks. The server lists them as `reports`.

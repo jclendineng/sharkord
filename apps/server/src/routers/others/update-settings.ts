@@ -4,6 +4,7 @@ import {
   AFK_TIMEOUT_MIN_SECONDS,
   ChannelType,
   Permission,
+  SESSION_IDLE_MAX_DAYS,
   STORAGE_MAX_AVATAR_SIZE,
   STORAGE_MAX_BANNER_SIZE,
   STORAGE_MAX_FILE_SIZE,
@@ -85,6 +86,12 @@ const zGeneralSettings = z.object({
   klipyApiKey: z.string().trim().min(1).max(200).nullable().optional(),
   freesoundApiKey: z.string().trim().min(1).max(200).nullable().optional(),
   afkChannelId: z.number().int().positive().nullable().optional(),
+  sessionIdleDays: z
+    .number()
+    .int()
+    .min(0)
+    .max(SESSION_IDLE_MAX_DAYS)
+    .optional(),
   afkTimeoutSeconds: z
     .number()
     .int()

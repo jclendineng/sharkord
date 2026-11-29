@@ -113,6 +113,9 @@ const settings = sqliteTable(
     })
       .notNull()
       .default(true),
+    // a device not connected for this many days is signed out the next time it tries. 0 keeps
+    // every session until it is signed out by hand, which is how it always was
+    sessionIdleDays: integer('session_idle_days').notNull().default(0),
     // link previews may be fetched from addresses on the server's own network. off by default:
     // any member could otherwise have the server load pages only it can reach
     linkPreviewsPrivateNetwork: integer('link_previews_private_network', {

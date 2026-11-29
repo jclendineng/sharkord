@@ -9,7 +9,8 @@ import { getTRPCClient } from '@/lib/trpc';
 import {
   AFK_TIMEOUT_DEFAULT_SECONDS,
   AFK_TIMEOUT_OPTIONS_SECONDS,
-  ChannelType
+  ChannelType,
+  SESSION_IDLE_OPTIONS_DAYS
 } from '@sharkord/shared';
 import {
   Group,
@@ -47,6 +48,7 @@ type TServerGeneralValues = {
   // a channel id, or AFK_OFF
   afkChannelId: string;
   afkTimeoutSeconds: string;
+  sessionIdleDays: string;
   // undefined means untouched, null means remove
   logo?: TPickedImage | null;
 };
@@ -71,7 +73,8 @@ const INITIAL_VALUES: TServerGeneralValues = {
   klipyApiKey: '',
   freesoundApiKey: '',
   afkChannelId: AFK_OFF,
-  afkTimeoutSeconds: String(AFK_TIMEOUT_DEFAULT_SECONDS)
+  afkTimeoutSeconds: String(AFK_TIMEOUT_DEFAULT_SECONDS),
+  sessionIdleDays: '0'
 };
 
 const General = memo(() => {
@@ -100,7 +103,8 @@ const General = memo(() => {
       freesoundApiKey: values.freesoundApiKey.trim() || null,
       afkChannelId:
         values.afkChannelId === AFK_OFF ? null : Number(values.afkChannelId),
-      afkTimeoutSeconds: Number(values.afkTimeoutSeconds)
+      afkTimeoutSeconds: Number(values.afkTimeoutSeconds),
+      sessionIdleDays: Number(values.sessionIdleDays)
     });
 
     if (values.logo !== undefined) {
@@ -140,7 +144,8 @@ const General = memo(() => {
         settings.afkChannelId === null
           ? AFK_OFF
           : String(settings.afkChannelId),
-      afkTimeoutSeconds: String(settings.afkTimeoutSeconds)
+      afkTimeoutSeconds: String(settings.afkTimeoutSeconds),
+      sessionIdleDays: String(settings.sessionIdleDays ?? 0)
     });
   }, [settings, reset]);
 
@@ -160,6 +165,11 @@ const General = memo(() => {
 
   const handleAfkTimeoutChange = useCallback(
     (value: string) => onChange('afkTimeoutSeconds', value),
+    [onChange]
+  );
+
+  const handleSessionIdleChange = useCallback(
+    (value: string) => onChange('sessionIdleDays', value),
     [onChange]
   );
 
@@ -269,6 +279,28 @@ const General = memo(() => {
             checked={values.allowNewUsers}
             onCheckedChange={handleAllowNewUsersChange}
           />
+        </Group>
+
+        <Group label={t('sessionIdleLabel')} description={t('sessionIdleDesc')}>
+          <Select
+            value={values.sessionIdleDays}
+            onValueChange={handleSessionIdleChange}
+          >
+            <SelectTrigger className="w-64">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {SESSION_IDLE_OPTIONS_DAYS.map((days) => (
+                  <SelectItem key={days} value={String(days)}>
+                    {days === 0
+                      ? t('sessionIdleNever')
+                      : t('sessionIdleAfterDays', { count: days })}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </Group>
       </SettingsSection>
       <SettingsSection title={t('generalFeaturesTitle')}>

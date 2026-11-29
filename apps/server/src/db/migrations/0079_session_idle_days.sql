@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `session_idle_days` integer DEFAULT 0 NOT NULL;

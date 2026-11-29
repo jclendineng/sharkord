@@ -148,8 +148,28 @@ struct GeneralSettingsScreen: View {
 
                     Toggle("Only Ask the First Time", isOn: settings.onlyAskForPasswordOnFirstJoin)
                 }
+
+                if let idleDays = settings.wrappedValue.sessionIdleDays {
+                    Picker("Sign Out Unused Devices", selection: Binding(
+                        get: { idleDays },
+                        set: { settings.wrappedValue.sessionIdleDays = $0 }
+                    )) {
+                        ForEach(Self.sessionIdleChoices, id: \.self) { days in
+                            if days == 0 {
+                                Text("Never").tag(days)
+                            } else {
+                                Text("After \(days) days").tag(days)
+                            }
+                        }
+                    }
+                }
             } header: {
                 Text("Access")
+            } footer: {
+                if settings.wrappedValue.sessionIdleDays != nil {
+                    Text("A device that hasn't connected for this long is signed out the next time it tries.")
+                        .wrappingFooter()
+                }
             }
 
             Section("Features") {
@@ -335,6 +355,8 @@ struct GeneralSettingsScreen: View {
 
     // AFK_TIMEOUT_OPTIONS_SECONDS in packages/shared
     private static let afkTimeoutChoices = [60, 300, 900, 1800, 3600]
+    // SESSION_IDLE_OPTIONS_DAYS in packages/shared, 0 for never
+    private static let sessionIdleChoices = [0, 7, 30, 90]
 
     private var afkChannelChoices: [Channel] {
         session.channels.filter { $0.type == .voice && !$0.isDm }
@@ -384,6 +406,7 @@ struct GeneralSettingsScreen: View {
             let freesoundApiKey: String?
             let afkChannelId: Int?
             let afkTimeoutSeconds: Int?
+            let sessionIdleDays: Int?
 
             // a null password clears it, which a nil optional would leave out of the json
             func encode(to encoder: Encoder) throws {
@@ -412,13 +435,15 @@ struct GeneralSettingsScreen: View {
                     try container.encode(afkChannelId, forKey: .afkChannelId)
                     try container.encode(afkTimeoutSeconds, forKey: .afkTimeoutSeconds)
                 }
+
+                try container.encodeIfPresent(sessionIdleDays, forKey: .sessionIdleDays)
             }
 
             private enum CodingKeys: String, CodingKey {
                 case name, description, password, onlyAskForPasswordOnFirstJoin, allowNewUsers
                 case directMessagesEnabled, enablePlugins, enableSearch, showWelcomeDialog, webRtcSimulcastEnabled
                 case pushShowMessageContent, pushRelayEnabled, linkPreviewsPrivateNetwork, reportEmail, klipyApiKey
-                case freesoundApiKey, afkChannelId, afkTimeoutSeconds
+                case freesoundApiKey, afkChannelId, afkTimeoutSeconds, sessionIdleDays
             }
         }
 
@@ -440,7 +465,8 @@ struct GeneralSettingsScreen: View {
             klipyApiKey: trimmedOrNil(settings.klipyApiKey),
             freesoundApiKey: trimmedOrNil(settings.freesoundApiKey),
             afkChannelId: settings.afkChannelId,
-            afkTimeoutSeconds: settings.afkTimeoutSeconds
+            afkTimeoutSeconds: settings.afkTimeoutSeconds,
+            sessionIdleDays: settings.sessionIdleDays
         )
 
         isSaving = true

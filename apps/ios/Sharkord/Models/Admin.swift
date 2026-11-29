@@ -129,6 +129,8 @@ struct AdminServerSettings: Codable, Equatable {
     // missing on a server from before afk, which the screen then leaves out
     var afkChannelId: Int?
     var afkTimeoutSeconds: Int?
+    // missing on a server from before the setting, which the screen then leaves out
+    var sessionIdleDays: Int?
 }
 
 // users.getAll

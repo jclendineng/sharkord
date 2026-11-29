@@ -4,7 +4,7 @@ import { sessions } from '../schema';
 
 const getSession = async (sessionId: string, userId: number) =>
   db
-    .select({ id: sessions.id })
+    .select({ id: sessions.id, lastActiveAt: sessions.lastActiveAt })
     .from(sessions)
     .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)))
     .limit(1)
