@@ -2,7 +2,7 @@
 
 Notable changes to this fork of [Sharkord](https://github.com/Sharkord/sharkord), grouped the way [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) does.
 
-- The iOS app has its own version numbers, starting at 0.1.0.
+- The iOS app has its own version numbers. It started at 0.1.0, shipped to the App Store as 1.0 and is 1.0.1 from there.
 - The server and the web client keep upstream's numbering, so a server release names the upstream version it is built on.
 - Everything here works with any server it is pointed at. Nothing is tied to one domain.
 
