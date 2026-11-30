@@ -770,6 +770,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} a défini qui peut utiliser {{name}} de {{plugin}} sur {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} a réinitialisé qui peut utiliser {{name}} de {{plugin}}",
     "BLOCKED_UPLOAD": "L'envoi {{name}} de {{user}} a été bloqué",
-    "unknown": "{{user}} : {{type}}"
-  }
+    "unknown": "{{user}} : {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} a effacé le journal d'activité"
+  },
+  "activityLogClear": "Effacer le journal",
+  "activityLogClearTitle": "Effacer le journal d'activité ?",
+  "activityLogClearMessage": "Toutes les entrées sont supprimées définitivement. Seule reste une entrée indiquant que vous l'avez effacé.",
+  "activityLogClearConfirm": "Effacer",
+  "activityLogCleared": "Journal d'activité effacé.",
+  "activityLogClearFailed": "Impossible d'effacer le journal d'activité."
 }

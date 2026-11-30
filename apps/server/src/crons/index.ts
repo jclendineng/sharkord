@@ -4,6 +4,7 @@ import { logger } from '../logger';
 import { backupDatabaseDaily } from './backup-database';
 import { cleanupFiles } from './cleanup-files';
 import { moveAfkUsers } from './move-afk-users';
+import { pruneActivityLog } from './prune-activity-log';
 import { sweepStaleUploads } from './sweep-stale-uploads';
 
 enum CRON_TIMES {
@@ -18,6 +19,14 @@ const runDailyBackup = async () => {
     await backupDatabaseDaily();
   } catch (error) {
     logger.error('Daily database backup failed: %o', error);
+  }
+};
+
+const runActivityLogPrune = async () => {
+  try {
+    await pruneActivityLog();
+  } catch (error) {
+    logger.error('Pruning the activity log failed: %o', error);
   }
 };
 
@@ -62,6 +71,16 @@ const loadCrons = () => {
     'Europe/Lisbon',
     null,
     false
+  );
+
+  new CronJob(
+    CRON_TIMES.DAILY_AT_4,
+    runActivityLogPrune,
+    null,
+    true,
+    'Europe/Lisbon',
+    null,
+    true
   );
 
   new CronJob(

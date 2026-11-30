@@ -770,6 +770,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} estableció quién puede usar {{name}} de {{plugin}} en {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} restableció quién puede usar {{name}} de {{plugin}}",
     "BLOCKED_UPLOAD": "Se bloqueó la subida {{name}} de {{user}}",
-    "unknown": "{{user}}: {{type}}"
-  }
+    "unknown": "{{user}}: {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} borró el registro de actividad"
+  },
+  "activityLogClear": "Borrar registro",
+  "activityLogClearTitle": "¿Borrar el registro de actividad?",
+  "activityLogClearMessage": "Todas las entradas se eliminan para siempre. Queda una que indica que lo borraste.",
+  "activityLogClearConfirm": "Borrar",
+  "activityLogCleared": "Registro de actividad borrado.",
+  "activityLogClearFailed": "No se pudo borrar el registro de actividad."
 }

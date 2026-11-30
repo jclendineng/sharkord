@@ -770,6 +770,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} ha impostato chi può usare {{name}} di {{plugin}} su {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} ha ripristinato chi può usare {{name}} di {{plugin}}",
     "BLOCKED_UPLOAD": "Il caricamento {{name}} di {{user}} è stato bloccato",
-    "unknown": "{{user}}: {{type}}"
-  }
+    "unknown": "{{user}}: {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} ha cancellato il registro attività"
+  },
+  "activityLogClear": "Cancella registro",
+  "activityLogClearTitle": "Cancellare il registro attività?",
+  "activityLogClearMessage": "Tutte le voci vengono eliminate per sempre. Ne resta una che indica che lo hai cancellato.",
+  "activityLogClearConfirm": "Cancella",
+  "activityLogCleared": "Registro attività cancellato.",
+  "activityLogClearFailed": "Impossibile cancellare il registro attività."
 }

@@ -5,6 +5,7 @@ import type { ChannelType } from './types';
 export enum ActivityLogType {
   SERVER_STARTED = 'SERVER_STARTED',
   EDIT_SERVER_SETTINGS = 'EDIT_SERVER_SETTINGS',
+  ACTIVITY_LOG_CLEARED = 'ACTIVITY_LOG_CLEARED',
   // -------------------- USERS --------------------
   USER_CREATED = 'USER_CREATED',
   USER_JOINED = 'USER_JOINED',
@@ -67,6 +68,7 @@ export enum ActivityLogType {
 
 export type TActivityLogDetailsMap = {
   [ActivityLogType.SERVER_STARTED]: {};
+  [ActivityLogType.ACTIVITY_LOG_CLEARED]: {};
   [ActivityLogType.EDIT_SERVER_SETTINGS]: {
     values: Partial<TSettings>;
   };
@@ -279,7 +281,8 @@ export type TActivityLogDetails<T extends ActivityLogType = ActivityLogType> = {
 export const ACTIVITY_LOG_CATEGORIES = {
   server: [
     ActivityLogType.SERVER_STARTED,
-    ActivityLogType.EDIT_SERVER_SETTINGS
+    ActivityLogType.EDIT_SERVER_SETTINGS,
+    ActivityLogType.ACTIVITY_LOG_CLEARED
   ],
   members: [
     ActivityLogType.USER_CREATED,

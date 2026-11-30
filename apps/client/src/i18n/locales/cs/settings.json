@@ -778,6 +778,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} nastavil(a), kdo může používat {{name}} z {{plugin}}, na {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} obnovil(a), kdo může používat {{name}} z {{plugin}}",
     "BLOCKED_UPLOAD": "Nahrání {{name}} od {{user}} bylo zablokováno",
-    "unknown": "{{user}}: {{type}}"
-  }
+    "unknown": "{{user}}: {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} vymazal(a) protokol aktivity"
+  },
+  "activityLogClear": "Vymazat protokol",
+  "activityLogClearTitle": "Vymazat protokol aktivity?",
+  "activityLogClearMessage": "Všechny záznamy budou natrvalo smazány. Zůstane jen záznam o tom, že jste ho vymazali.",
+  "activityLogClearConfirm": "Vymazat",
+  "activityLogCleared": "Protokol aktivity vymazán.",
+  "activityLogClearFailed": "Protokol aktivity se nepodařilo vymazat."
 }

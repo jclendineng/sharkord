@@ -770,6 +770,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} set who can use {{name}} from {{plugin}} to {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} reset who can use {{name}} from {{plugin}}",
     "BLOCKED_UPLOAD": "{{user}}'s upload {{name}} was blocked",
-    "unknown": "{{user}}: {{type}}"
-  }
+    "unknown": "{{user}}: {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} cleared the activity log"
+  },
+  "activityLogClear": "Clear Log",
+  "activityLogClearTitle": "Clear the activity log?",
+  "activityLogClearMessage": "Every entry is deleted for good. One entry saying you cleared it stays.",
+  "activityLogClearConfirm": "Clear",
+  "activityLogCleared": "Activity log cleared.",
+  "activityLogClearFailed": "Couldn't clear the activity log."
 }

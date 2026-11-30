@@ -69,7 +69,7 @@ struct ActivityLogEntry: Decodable, Identifiable {
 
     // packages/shared ActivityLogType, an entry from a newer server reads with the fallback
     private static let knownTypes: Set<String> = [
-        "SERVER_STARTED", "EDIT_SERVER_SETTINGS", "USER_CREATED", "USER_JOINED", "USER_LEFT", "USER_KICKED",
+        "SERVER_STARTED", "EDIT_SERVER_SETTINGS", "ACTIVITY_LOG_CLEARED", "USER_CREATED", "USER_JOINED", "USER_LEFT", "USER_KICKED",
         "USER_BANNED", "USER_UNBANNED", "USER_DELETED", "USER_UPDATED_PASSWORD", "USER_CLAIMED_OWNERSHIP",
         "CREATED_ROLE", "DELETED_ROLE", "UPDATED_ROLE", "UPDATED_DEFAULT_ROLE", "REORDERED_ROLES",
         "CREATED_CHANNEL", "DELETED_CHANNEL", "UPDATED_CHANNEL", "REORDERED_CHANNELS",
@@ -87,6 +87,8 @@ private struct ActivityLogPage: Decodable {
     let entries: [ActivityLogEntry]
     let nextCursor: Int?
 }
+
+private struct EmptyInput: Encodable {}
 
 private struct ActivityLogQuery: Encodable {
     let cursor: Int?
@@ -139,6 +141,7 @@ struct ActivityLogScreen: View {
     @State private var errorMessage: String?
     @State private var category: ActivityLogCategory?
     @State private var member: (id: Int, name: String)?
+    @State private var isConfirmingClear = false
     // a page that lands after the filters changed again belongs to the old filters
     @State private var generation = 0
 
@@ -159,6 +162,11 @@ struct ActivityLogScreen: View {
             ToolbarItem(placement: .primaryAction) {
                 filterMenu
             }
+        }
+        .confirmationDialog("Clear the activity log?", isPresented: $isConfirmingClear, titleVisibility: .visible) {
+            Button("Clear Log", role: .destructive, action: clear)
+        } message: {
+            Text("Every entry is deleted for good. One entry saying you cleared it stays.")
         }
         .task(id: filterKey) {
             await reload()
@@ -225,6 +233,16 @@ struct ActivityLogScreen: View {
                     Text(category.title).tag(ActivityLogCategory?.some(category))
                 }
             }
+
+            if session.can(.manageSettings) {
+                Divider()
+
+                Button(role: .destructive) {
+                    isConfirmingClear = true
+                } label: {
+                    Label("Clear Log", systemImage: "trash")
+                }
+            }
         } label: {
             Label("Filter", systemImage: category == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
         }
@@ -264,6 +282,17 @@ struct ActivityLogScreen: View {
         }
 
         isLoading = false
+    }
+
+    private func clear() {
+        Task {
+            do {
+                try await session.perform("others.clearActivityLog", EmptyInput())
+                await reload()
+            } catch {
+                session.showError(error)
+            }
+        }
     }
 
     private func loadMore() {

@@ -770,6 +770,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} 将 {{plugin}} 的 {{name}} 使用权限设为 {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} 重置了 {{plugin}} 的 {{name}} 使用权限",
     "BLOCKED_UPLOAD": "{{user}} 上传的 {{name}} 已被拦截",
-    "unknown": "{{user}}：{{type}}"
-  }
+    "unknown": "{{user}}：{{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} 清空了活动日志"
+  },
+  "activityLogClear": "清空日志",
+  "activityLogClearTitle": "清空活动日志？",
+  "activityLogClearMessage": "所有条目将被永久删除，只保留一条记录说明是你清空的。",
+  "activityLogClearConfirm": "清空",
+  "activityLogCleared": "活动日志已清空。",
+  "activityLogClearFailed": "无法清空活动日志。"
 }

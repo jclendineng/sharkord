@@ -81,6 +81,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - Server Settings has an Activity Log on the web and in the apps: joins, kicks and bans, changes to roles, channels, invites and emoji, plugin use and blocked uploads, newest first, filtered by kind or by member. Joins and disconnects show only under Members.
   - Seeing it takes the new View activity log permission, given to every role that can manage server settings.
   - Addresses show only to those who can view sensitive user data, and plugin arguments, invite codes and changed setting values are never shown.
+  - Entries are kept for a year and joins and disconnects for 30 days, set with `keepDays` and `connectionsKeepDays` under `[activityLog]` in `config.ini`. 0 keeps them for good.
+  - Clear Log empties it after a confirmation, for those who can also manage settings, and leaves an entry saying who cleared it.
 - Errors from the server and the web client can be reported to a self-hosted Bugsink or another Sentry compatible server, set under `[errors]` in `config.ini`. The web client's reports go through the server, so the reporting server needn't be public. Off by default.
 - A weekly OWASP ZAP scan of the production server runs in GitHub Actions, and a test sends hostile input to every server procedure as a low-permission user, failing on any internal error.
 - A server tries a push notification up to three times when the relay or Apple is down for a moment, instead of dropping it.

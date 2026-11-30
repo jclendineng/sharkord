@@ -284,3 +284,48 @@ describe('others.getActivityLog', () => {
     );
   });
 });
+
+describe('others.clearActivityLog', () => {
+  test('should empty the log and leave one entry saying who cleared it', async () => {
+    const caller = await callerWithEmptyLog(1);
+
+    await tdb
+      .insert(activityLog)
+      .values([row({ type: ActivityLogType.USER_BANNED }), row({})]);
+
+    await caller.others.clearActivityLog();
+    await Bun.sleep(20);
+
+    const left = await tdb
+      .select({ type: activityLog.type, userId: activityLog.userId })
+      .from(activityLog);
+
+    expect(left).toEqual([
+      { type: ActivityLogType.ACTIVITY_LOG_CLEARED, userId: 1 }
+    ]);
+  });
+
+  test('should refuse with only VIEW_ACTIVITY_LOG', async () => {
+    await grantOnly([Permission.VIEW_ACTIVITY_LOG]);
+    const caller = await callerWithEmptyLog(2);
+
+    await tdb.insert(activityLog).values(row({}));
+
+    await expect(caller.others.clearActivityLog()).rejects.toThrow(
+      'Insufficient permissions'
+    );
+    expect(await tdb.select().from(activityLog)).toHaveLength(1);
+  });
+
+  test('should refuse with only MANAGE_SETTINGS', async () => {
+    await grantOnly([Permission.MANAGE_SETTINGS]);
+    const caller = await callerWithEmptyLog(2);
+
+    await tdb.insert(activityLog).values(row({}));
+
+    await expect(caller.others.clearActivityLog()).rejects.toThrow(
+      'Insufficient permissions'
+    );
+    expect(await tdb.select().from(activityLog)).toHaveLength(1);
+  });
+});
