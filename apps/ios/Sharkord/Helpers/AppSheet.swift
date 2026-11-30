@@ -157,7 +157,7 @@ private struct MacDismissLock: ViewModifier {
 }
 
 // the toolbar's own close, a sheet like new message has: glass with the x in the tint colour
-private struct SheetCloseButton: View {
+struct SheetCloseButton: View {
     let action: () -> Void
 
     var body: some View {

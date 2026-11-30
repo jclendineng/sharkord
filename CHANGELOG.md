@@ -296,6 +296,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 ### Changed
 
+- Action sheets on iPhone and iPad (a message, channel, category, member or conversation's actions) have a close button at the top, as well as the swipe down.
 - On a phone, switching servers opens the server's channel list instead of its last channel. iPad and Mac still open the channel beside the list.
 - Settings and lists are laid out the same way in every app.
   - Web: server settings are Overview, Roles, Emoji, Stickers, Soundboard, Members, Invites, Storage and Plugins, in the apps' order. Overview is split into Server Information, Access, Features, AFK, Integrations, Push Notifications and Link Previews.
