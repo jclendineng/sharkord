@@ -117,6 +117,11 @@ const disconnectSessions = (
 
 const getOnlineUserIds = (): number[] => Array.from(userSockets.keys());
 
+// every connection, signed in or not, told why it is closing so it reconnects at once
+const closeAllSockets = (code: number, reason: string) => {
+  wss?.clients.forEach((socket) => socket.close(code, reason));
+};
+
 // the user's socket that joined voice, if any is still open
 const findVoiceSocket = (userId: number): WebSocket | undefined => {
   const sockets = userSockets.get(userId);
@@ -373,6 +378,7 @@ const createWsServer = async (server: http.Server) => {
 
 export {
   clearUserSocketsForTests,
+  closeAllSockets,
   createContext,
   createWsServer,
   disconnectSessions,
