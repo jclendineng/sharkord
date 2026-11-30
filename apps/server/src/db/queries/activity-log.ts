@@ -3,7 +3,7 @@ import {
   type TActivityLogDetailsMap,
   type TBlockedUpload
 } from '@sharkord/shared';
-import { and, desc, eq, inArray, lt, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or, type SQL } from 'drizzle-orm';
 import { db } from '..';
 import { activityLog, categories, channels, roles, users } from '../schema';
 
@@ -49,8 +49,9 @@ type TActivityLogPageInput = {
   userId?: number;
 };
 
-// paged on the id rather than createdAt: entries written in the same millisecond share a
-// createdAt, and the id gives the same newest first order with no ties to skip at a page edge
+// newest first by time, with the id breaking ties between entries written in the same
+// millisecond, which is the order the (user, time) and (time) indexes already hold. the cursor is
+// the last entry's id, and its time is looked up here so a page edge never skips a tie
 const getActivityLogPage = async ({
   limit,
   cursor,
@@ -59,7 +60,27 @@ const getActivityLogPage = async ({
 }: TActivityLogPageInput) => {
   const conditions: SQL[] = [];
 
-  if (cursor) conditions.push(lt(activityLog.id, cursor));
+  if (cursor) {
+    const after = await db
+      .select({ createdAt: activityLog.createdAt })
+      .from(activityLog)
+      .where(eq(activityLog.id, cursor))
+      .limit(1)
+      .get();
+
+    if (!after) return { rows: [], hasMore: false };
+
+    conditions.push(
+      or(
+        lt(activityLog.createdAt, after.createdAt),
+        and(
+          eq(activityLog.createdAt, after.createdAt),
+          lt(activityLog.id, cursor)
+        )
+      )!
+    );
+  }
+
   if (types) conditions.push(inArray(activityLog.type, types));
   if (userId) conditions.push(eq(activityLog.userId, userId));
 
@@ -76,7 +97,7 @@ const getActivityLogPage = async ({
     .from(activityLog)
     .leftJoin(users, eq(users.id, activityLog.userId))
     .where(and(...conditions))
-    .orderBy(desc(activityLog.id))
+    .orderBy(desc(activityLog.createdAt), desc(activityLog.id))
     .limit(limit + 1);
 
   const hasMore = rows.length > limit;

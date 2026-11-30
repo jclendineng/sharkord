@@ -130,13 +130,15 @@ describe('others.getActivityLog', () => {
     expect(entries[0]!.params).toEqual({ name: null, target: null });
   });
 
-  test('should page with a cursor', async () => {
+  test('should page with a cursor without skipping entries that share a time', async () => {
     const caller = await callerWithEmptyLog(1);
+
+    // all written in the same millisecond, so the page edge falls inside a tie
     await tdb
       .insert(activityLog)
       .values(
-        Array.from({ length: ACTIVITY_LOG_PAGE_SIZE + 5 }, (_, i) =>
-          row({ createdAt: 1000 + i })
+        Array.from({ length: ACTIVITY_LOG_PAGE_SIZE + 5 }, () =>
+          row({ createdAt: 5000 })
         )
       );
 
@@ -148,10 +150,44 @@ describe('others.getActivityLog', () => {
     const second = await caller.others.getActivityLog({
       cursor: first.nextCursor!
     });
+    const ids = [...first.entries, ...second.entries].map(({ id }) => id);
 
     expect(second.entries).toHaveLength(5);
     expect(second.nextCursor).toBeNull();
-    expect(second.entries[0]!.id).toBeLessThan(first.nextCursor!);
+    expect(new Set(ids).size).toBe(ACTIVITY_LOG_PAGE_SIZE + 5);
+  });
+
+  test('should order by time, not by when an entry was written', async () => {
+    const caller = await callerWithEmptyLog(1);
+
+    await tdb
+      .insert(activityLog)
+      .values([
+        row({ type: ActivityLogType.USER_JOINED, createdAt: 2000 }),
+        row({ type: ActivityLogType.USER_LEFT, createdAt: 1000 }),
+        row({ type: ActivityLogType.SERVER_STARTED, createdAt: 3000 })
+      ]);
+
+    const { entries } = await caller.others.getActivityLog({});
+
+    expect(entries.map(({ type }) => type)).toEqual([
+      ActivityLogType.SERVER_STARTED,
+      ActivityLogType.USER_JOINED,
+      ActivityLogType.USER_LEFT
+    ]);
+  });
+
+  test('should return nothing after a cursor that no longer exists', async () => {
+    const caller = await callerWithEmptyLog(1);
+
+    await tdb.insert(activityLog).values(row({}));
+
+    const { entries, nextCursor } = await caller.others.getActivityLog({
+      cursor: 999_999
+    });
+
+    expect(entries).toEqual([]);
+    expect(nextCursor).toBeNull();
   });
 
   test('should filter by category', async () => {

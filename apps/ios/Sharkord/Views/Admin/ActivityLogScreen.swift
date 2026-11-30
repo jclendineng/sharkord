@@ -334,7 +334,9 @@ private struct ActivityLogRow: View {
     // the catalog holds one template per wording key, the same text as the web client's with the
     // names put in by hand, since their order differs between languages
     private var sentence: String {
-        var text = String(localized: String.LocalizationValue("activity.\(entry.wordingKey)"))
+        // a plain string, so the catalog looks up this key and not an "activity.%@" template
+        let key = "activity." + entry.wordingKey
+        var text = String(localized: String.LocalizationValue(key))
         var values = [
             "user": entry.userName ?? String(localized: "Unknown User"),
             "type": entry.type
