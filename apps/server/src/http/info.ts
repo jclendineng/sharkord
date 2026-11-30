@@ -1,5 +1,6 @@
 import { SERVER_FEATURES, type TServerInfo } from '@sharkord/shared';
 import http from 'http';
+import { config } from '../config';
 import { getSettings } from '../db/queries/server';
 import { getOidcServerInfo } from '../helpers/oidc/settings';
 import { getPushRelayKey } from '../utils/push-relay-key';
@@ -24,6 +25,7 @@ const infoRouteHandler = async (
     reportEmail: settings.reportEmail,
     pushRelayKey: pushRelayKey?.publicKey ?? null,
     features: SERVER_FEATURES,
+    errorReportingDsn: config.errors.webDsn || undefined,
     ...getOidcServerInfo()
   };
 

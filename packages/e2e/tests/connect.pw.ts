@@ -10,7 +10,7 @@ test.describe('Connect Screen', () => {
     const logo = page.getByAltText('Sharkord');
     await expect(logo).toBeVisible();
 
-    await expect(page.getByText('Identity')).toBeVisible();
+    await expect(page.getByText('Username')).toBeVisible();
     await expect(page.getByText('Password')).toBeVisible();
 
     const identityInput = page.getByTestId(TestId.CONNECT_IDENTITY_INPUT);

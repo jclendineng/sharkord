@@ -1,5 +1,5 @@
 import { TOTP_REQUIRED_MESSAGE } from '@sharkord/shared';
-import { describe, expect, spyOn, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { initTest, login } from '../../__tests__/helpers';
 import { tdb, testsBaseUrl } from '../../__tests__/setup';
@@ -99,17 +99,16 @@ describe('two-factor authentication', () => {
   });
 
   // someone holding the password would otherwise guess codes from one address without end
-  test('should count wrong codes towards locking the address out', async () => {
+  // wrong codes are recorded by the same call as wrong passwords, which counts them for both the
+  // address lockout and the account's backoff. the account's is reached first
+  test('should count wrong codes towards locking sign in out', async () => {
     const { secret } = await enableTwoFactor();
-    let now = Date.now();
 
-    spyOn(Date, 'now').mockImplementation(() => now);
-
-    for (let i = 0; i < config.rateLimiters.loginLockout.maxFailures; i++) {
-      if (i % config.rateLimiters.login.maxRequests === 0) {
-        now += config.rateLimiters.login.windowMs;
-      }
-
+    for (
+      let i = 0;
+      i < config.rateLimiters.loginAccountBackoff.maxFailures;
+      i++
+    ) {
       const response = await loginWithCode('000000');
 
       expect(response.status).toBe(400);

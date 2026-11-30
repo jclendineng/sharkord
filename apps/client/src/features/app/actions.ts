@@ -1,4 +1,5 @@
 import { assertNotificationsPermission } from '@/helpers/assert-notifications-permission';
+import { startErrorReporting } from '@/helpers/error-reporting';
 import { getFileUrl, getUrlFromServer } from '@/helpers/get-file-url';
 import {
   LocalStorageKey,
@@ -91,6 +92,9 @@ export const loadApp = async () => {
   setInfo(info);
   applyServerBranding(info);
   setAppLoading(false);
+  startErrorReporting(info.errorReportingDsn).catch(() => {
+    // reporting is best effort and never holds up the app
+  });
 };
 
 export const setModViewOpen = (isOpen: boolean, userId?: number) =>

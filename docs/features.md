@@ -646,6 +646,48 @@ is used, so the device lands on the sign in screen. Sessions otherwise never exp
 `getUserByToken` in `apps/server/src/db/queries/users.ts`, `sessionIdleDays` in the settings
 table.
 
+## Error reporting
+
+The server and the web client can report errors to a Sentry compatible server, such as a self
+hosted Bugsink. Off by default; set one project for each in `config.ini`:
+
+```ini
+[errors]
+dsn=http://key@bugsink:8000/1
+webDsn=http://key@bugsink:8000/2
+```
+
+(`SHARKORD_ERROR_DSN` and `SHARKORD_ERROR_WEB_DSN` from the environment.) The server reports
+crashes, HTTP route failures and internal errors from tRPC procedures; a route's own refusals,
+such as a missing permission, are not reported. Browsers don't talk to the reporting server: the
+web client sends its reports to the server's `/error-report`, which passes them on only if they
+are for `webDsn`, so the reporting server can stay on the private network. The web client only
+downloads the SDK when `/info` says reporting is on. Request data, the user and the page address
+are dropped before anything is sent. The apps report nothing themselves; their crashes reach
+Xcode's Organizer through Apple. Code `apps/server/src/utils/error-reporting.ts`,
+`apps/server/src/http/error-report.ts`, `apps/client/src/helpers/error-reporting.ts`.
+
+## Scanning uploads for malware
+
+With a ClamAV daemon set, every upload is streamed to it (clamd's `INSTREAM`) once it has been
+received and before it can be attached, set as an avatar or used anywhere else. A file it flags is
+deleted and the upload answered with 422, "This file was blocked because it contains malware.",
+and the server log records who sent it and the signature found. Off by default, since ClamAV
+needs about a gigabyte of memory for its signatures.
+
+```ini
+[uploads]
+clamavHost=clamav
+clamavPort=3310
+clamavFailClosed=false
+```
+
+`SHARKORD_CLAMAV_HOST`, `SHARKORD_CLAMAV_PORT` and `SHARKORD_CLAMAV_FAIL_CLOSED` set the same from
+the environment. When clamd can't be reached the upload goes through with a warning in the log,
+or with `clamavFailClosed=true` is refused with 503 until it's back. The official
+`clamav/clamav` image runs clamd on 3310 and keeps its own signatures up to date. Code
+`apps/server/src/utils/clamav.ts`, `apps/server/src/http/upload.ts`.
+
 ## Daily database backups
 
 Every day at 04:00 (Lisbon time, like the other scheduled jobs) the server copies its database to
@@ -818,6 +860,18 @@ and single sign on are never locked out. Behind a reverse proxy the client's add
 the server when the proxy is in `server.trustedProxies`. Without that, every client shares the
 proxy's address and one of them can lock out all of them. Code
 `apps/server/src/utils/rate-limiters/failed-attempts-limiter.ts`.
+
+### Slowing down guesses at one account
+
+Wrong passwords and two-factor codes are also counted per account, whichever address they come
+from, so spreading guesses across many addresses doesn't get round the lockout above. After five
+in an hour the account answers "Too many failed login attempts" for a minute, then two, doubling
+up to an hour, which leaves about a hundred tries a day. It only ever delays: there is no hard
+lock, so nobody can shut a member out by guessing wrong on purpose, and signed in devices are
+never touched. A successful sign in starts the count over. An unknown username is counted the same
+way, so the delay doesn't show which accounts exist. Each time a delay starts, the account's
+devices get a "Failed sign in attempts" notification. The limits are
+`[rateLimiters.loginAccountBackoff]`. Code `apps/server/src/http/login.ts`.
 
 ### Switching from upstream Sharkord
 

@@ -102,6 +102,19 @@ const zConfig = z.object({
   registration: z.record(z.string(), z.unknown()).default({}),
   storage: z.record(z.string(), z.unknown()).default({}),
   gifs: z.record(z.string(), z.unknown()).default({}),
+  // a sentry compatible server (bugsink, glitchtip, sentry) errors are reported to. dsn is the
+  // server's project, webDsn the web client's, which reaches it through /error-report. empty is off
+  errors: z.object({
+    dsn: z.string().trim(),
+    webDsn: z.string().trim()
+  }),
+  // an optional clamd that every upload is scanned with before it can be used. empty is off
+  uploads: z.object({
+    clamavHost: z.string().trim(),
+    clamavPort: z.coerce.number().int().positive(),
+    // refuse uploads while clamd can't be reached, rather than let them through unscanned
+    clamavFailClosed: z.coerce.boolean()
+  }),
   webRtc: z.object({
     port: z.coerce.number().int().positive(),
     // :: listens on ipv6 as well as ipv4 where the host allows it, opt in since a container
@@ -120,9 +133,11 @@ const zConfig = z.object({
     login: zRateLimiter,
     loginIdentity: zRateLimiter,
     loginLockout: zFailedAttemptsLimiter,
+    loginAccountBackoff: zFailedAttemptsLimiter,
     joinServer: zRateLimiter,
     upload: zRateLimiter,
     dataExport: zRateLimiter,
+    errorReport: zRateLimiter,
     search: zRateLimiter,
     signalTyping: zRateLimiter,
     getMessages: zRateLimiter,
@@ -185,6 +200,15 @@ const defaultConfig: TConfig = {
   registration: {},
   storage: {},
   gifs: {},
+  errors: {
+    dsn: '',
+    webDsn: ''
+  },
+  uploads: {
+    clamavHost: '',
+    clamavPort: 3310,
+    clamavFailClosed: false
+  },
   webRtc: {
     port: 40000,
     listenIp: '0.0.0.0',
@@ -230,6 +254,15 @@ const defaultConfig: TConfig = {
       blockMs: 15 * 60_000,
       maxBlockMs: 24 * 60 * 60_000
     },
+    // wrong passwords for one account from any address. it only ever delays, never locks: a hard
+    // lock would let anyone shut a member out by guessing wrong on purpose. after the first
+    // minute it allows about five tries an hour, a hundred or so a day
+    loginAccountBackoff: {
+      maxFailures: 5,
+      windowMs: 60 * 60_000,
+      blockMs: 60_000,
+      maxBlockMs: 60 * 60_000
+    },
     joinServer: {
       maxRequests: 5,
       windowMs: 60_000
@@ -242,6 +275,11 @@ const defaultConfig: TConfig = {
     dataExport: {
       maxRequests: 3,
       windowMs: 10 * 60_000
+    },
+    // a browser in an error loop shouldn't flood the reporting server
+    errorReport: {
+      maxRequests: 30,
+      windowMs: 60_000
     },
     search: {
       maxRequests: 30,
@@ -404,6 +442,11 @@ const envOverridesMap: Record<string, string> = {
   'oidc.redirectUri': 'SHARKORD_OIDC_REDIRECT_URI',
   'oidc.disableLocalLogin': 'SHARKORD_OIDC_DISABLE_LOCAL_LOGIN',
   'push.relayUrl': 'SHARKORD_PUSH_RELAY_URL',
+  'errors.dsn': 'SHARKORD_ERROR_DSN',
+  'errors.webDsn': 'SHARKORD_ERROR_WEB_DSN',
+  'uploads.clamavHost': 'SHARKORD_CLAMAV_HOST',
+  'uploads.clamavPort': 'SHARKORD_CLAMAV_PORT',
+  'uploads.clamavFailClosed': 'SHARKORD_CLAMAV_FAIL_CLOSED',
   'webRtc.port': 'SHARKORD_WEBRTC_PORT',
   'webRtc.listenIp': 'SHARKORD_WEBRTC_LISTEN_IP',
   'webRtc.announcedAddress': 'SHARKORD_WEBRTC_ANNOUNCED_ADDRESS',

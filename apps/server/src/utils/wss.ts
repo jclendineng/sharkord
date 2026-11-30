@@ -30,6 +30,7 @@ import { eventBus } from '../plugins/event-bus';
 import { enqueueActivityLog } from '../queues/activity-log';
 import { appRouter } from '../routers';
 import { VoiceRuntime } from '../runtimes/voice';
+import { reportError } from './error-reporting';
 import { invariant } from './invariant';
 import { pubsub } from './pubsub';
 import type { Context } from './trpc';
@@ -116,6 +117,11 @@ const disconnectSessions = (
 };
 
 const getOnlineUserIds = (): number[] => Array.from(userSockets.keys());
+
+// every connection, signed in or not, told why it is closing so it reconnects at once
+const closeAllSockets = (code: number, reason: string) => {
+  wss?.clients.forEach((socket) => socket.close(code, reason));
+};
 
 // the user's socket that joined voice, if any is still open
 const findVoiceSocket = (userId: number): WebSocket | undefined => {
@@ -360,6 +366,12 @@ const createWsServer = async (server: http.Server) => {
       wss,
       router: appRouter,
       createContext,
+      // a route's own refusals are expected, an internal error is a bug worth reporting
+      onError: ({ error }) => {
+        if (error.code === 'INTERNAL_SERVER_ERROR') {
+          reportError(error.cause ?? error);
+        }
+      },
       keepAlive: {
         enabled: true,
         pingMs: 30_000,
@@ -373,6 +385,7 @@ const createWsServer = async (server: http.Server) => {
 
 export {
   clearUserSocketsForTests,
+  closeAllSockets,
   createContext,
   createWsServer,
   disconnectSessions,

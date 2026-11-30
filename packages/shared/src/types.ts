@@ -179,6 +179,9 @@ export type TServerInfo = Pick<
   pushRelayKey: string | null;
   // what this fork adds over upstream, which leaves it out
   features: ServerFeature[];
+  // the web client's error reporting project, sent through the server's /error-report. missing
+  // when reporting is off
+  errorReportingDsn?: string;
 };
 
 export enum OidcError {

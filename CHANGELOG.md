@@ -71,6 +71,11 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 #### Server, web and apps
 
 - The server copies its database to `backups/` every day and keeps the last seven, set by `dailyBackups` in `config.ini`.
+- Wrong passwords are also counted per account, from any address: after five in an hour, sign in to that account waits a minute, doubling up to an hour, and its devices are told someone is trying. It never locks the account.
+- Stopping or updating the server closes every connection as a restart, so the apps reconnect at once, and finishes queued notifications and logs (up to 5 seconds) before it exits.
+- Uploads can be scanned with ClamAV before they're kept: set `clamavHost` under `[uploads]` in `config.ini`. A flagged file is refused. Off by default.
+- Errors from the server and the web client can be reported to a self-hosted Bugsink or another Sentry compatible server, set under `[errors]` in `config.ini`. The web client's reports go through the server, so the reporting server needn't be public. Off by default.
+- A weekly OWASP ZAP scan of the production server runs in GitHub Actions, and a test sends hostile input to every server procedure as a low-permission user, failing on any internal error.
 - A server tries a push notification up to three times when the relay or Apple is down for a moment, instead of dropping it.
 - Download Your Data in Account settings, on the web and in the apps: your account, every message you wrote on the server and links to your uploads, as one JSON file.
 - Sign Out Unused Devices in Server Settings, Overview, on the web and in the apps: a device not connected for 7, 30 or 90 days is signed out the next time it tries. Off by default.

@@ -7,7 +7,9 @@ import { getWsInfo } from '../helpers/get-ws-info';
 import { logger } from '../logger';
 import { pluginManager } from '../plugins';
 import { SERVER_VERSION } from '../utils/env';
+import { reportError } from '../utils/error-reporting';
 import { dataExportRouteHandler } from './data-export';
+import { errorReportRouteHandler } from './error-report';
 import { HttpValidationError, PayloadTooLargeError } from './errors';
 import { healthRouteHandler } from './healthz';
 import {
@@ -100,6 +102,7 @@ const routeHandlers: Partial<
   POST: {
     exact: {
       '/upload': uploadFileRouteHandler,
+      '/error-report': errorReportRouteHandler,
       '/login': loginRouteHandler,
       '/login/link': loginLinkRouteHandler,
       '/login/request': loginRequestRouteHandler,
@@ -256,6 +259,7 @@ const createHttpServer = async (
           }
 
           logger.error('HTTP route error: %s', getErrorMessage(error));
+          reportError(error);
 
           sendJsonError(res, 500, 'Internal server error');
           return;
