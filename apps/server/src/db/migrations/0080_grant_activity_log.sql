@@ -1,0 +1,1 @@
+INSERT OR IGNORE INTO `role_permissions` (`role_id`, `permission`, `created_at`) SELECT `role_id`, 'VIEW_ACTIVITY_LOG', unixepoch() FROM `role_permissions` WHERE `permission` = 'MANAGE_SETTINGS';

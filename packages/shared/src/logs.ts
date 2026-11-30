@@ -274,3 +274,94 @@ export type TActivityLogDetails<T extends ActivityLogType = ActivityLogType> = {
   type: T;
   details: TActivityLogDetailsMap[T];
 };
+
+// what the activity log screen filters by, each a group of entry types
+export const ACTIVITY_LOG_CATEGORIES = {
+  server: [
+    ActivityLogType.SERVER_STARTED,
+    ActivityLogType.EDIT_SERVER_SETTINGS
+  ],
+  members: [
+    ActivityLogType.USER_CREATED,
+    ActivityLogType.USER_JOINED,
+    ActivityLogType.USER_LEFT,
+    ActivityLogType.USER_KICKED,
+    ActivityLogType.USER_BANNED,
+    ActivityLogType.USER_UNBANNED,
+    ActivityLogType.USER_DELETED,
+    ActivityLogType.USER_UPDATED_PASSWORD,
+    ActivityLogType.USER_CLAIMED_OWNERSHIP
+  ],
+  roles: [
+    ActivityLogType.CREATED_ROLE,
+    ActivityLogType.DELETED_ROLE,
+    ActivityLogType.UPDATED_ROLE,
+    ActivityLogType.UPDATED_DEFAULT_ROLE,
+    ActivityLogType.REORDERED_ROLES
+  ],
+  channels: [
+    ActivityLogType.CREATED_CHANNEL,
+    ActivityLogType.DELETED_CHANNEL,
+    ActivityLogType.UPDATED_CHANNEL,
+    ActivityLogType.REORDERED_CHANNELS,
+    ActivityLogType.UPDATED_CHANNEL_PERMISSIONS,
+    ActivityLogType.DELETED_CHANNEL_PERMISSIONS,
+    ActivityLogType.CREATED_CATEGORY,
+    ActivityLogType.DELETED_CATEGORY,
+    ActivityLogType.UPDATED_CATEGORY,
+    ActivityLogType.REORDERED_CATEGORIES,
+    ActivityLogType.TOGGLED_MESSAGE_PIN
+  ],
+  invites: [
+    ActivityLogType.CREATED_INVITE,
+    ActivityLogType.DELETED_INVITE,
+    ActivityLogType.USED_INVITE
+  ],
+  expressions: [
+    ActivityLogType.CREATED_EMOJI,
+    ActivityLogType.DELETED_EMOJI,
+    ActivityLogType.UPDATED_EMOJI,
+    ActivityLogType.CREATED_STICKER,
+    ActivityLogType.DELETED_STICKER,
+    ActivityLogType.UPDATED_STICKER,
+    ActivityLogType.CREATED_SOUND,
+    ActivityLogType.DELETED_SOUND,
+    ActivityLogType.UPDATED_SOUND
+  ],
+  plugins: [
+    ActivityLogType.EXECUTED_PLUGIN_COMMAND,
+    ActivityLogType.EXECUTED_PLUGIN_ACTION,
+    ActivityLogType.PLUGIN_TOGGLED,
+    ActivityLogType.PLUGIN_INSTALLED,
+    ActivityLogType.PLUGIN_UPDATED,
+    ActivityLogType.PLUGIN_REMOVED,
+    ActivityLogType.PLUGIN_SETTING_UPDATED,
+    ActivityLogType.PLUGIN_CAPABILITY_ACCESS_UPDATED,
+    ActivityLogType.PLUGIN_CAPABILITY_ACCESS_RESET
+  ],
+  uploads: [ActivityLogType.BLOCKED_UPLOAD]
+} satisfies Record<string, ActivityLogType[]>;
+
+export type TActivityLogCategory = keyof typeof ACTIVITY_LOG_CATEGORIES;
+
+// every reconnect writes one of each, so they stay out of the unfiltered view and show under
+// Members, where the bans and kicks they would otherwise bury are not
+export const ACTIVITY_LOG_HIDDEN_BY_DEFAULT: string[] = [
+  ActivityLogType.USER_JOINED,
+  ActivityLogType.USER_LEFT
+];
+
+export const ACTIVITY_LOG_PAGE_SIZE = 50;
+
+// an entry as the activity log screen gets it. params hold only what is safe to show, picked per
+// type on the server, never the stored details, which can carry plugin arguments or invite codes.
+// a name is null when what it named has since been deleted
+export type TActivityLogEntry = {
+  id: number;
+  type: string;
+  createdAt: number;
+  userId: number | null;
+  userName: string | null;
+  ip: string | null;
+  params: Record<string, string | number | boolean | null>;
+};

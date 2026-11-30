@@ -814,10 +814,30 @@ has the same setting. Code `apps/server/src/utils/add-internal-ice-candidates.ts
 ## Server settings in the app
 
 Overview, roles, members, invites, channels with per channel permissions, emoji, stickers,
-storage and plugins (marketplace, settings, who can use them, logs) are all in the
+storage, the activity log and plugins (marketplace, settings, who can use them, logs) are all in the
 app, each shown only to people with the permission for it. They use the same routes as the
 web client. The web client lists the same pages in the same order, apart from Channels, which
 it manages in the sidebar. On an iPad and a Mac the pages run down the side of the window.
+
+## Activity log
+
+Server Settings, Activity Log lists what has happened on the server, newest first: joins,
+kicks and bans, role, channel, invite and emoji changes, plugin use, blocked uploads and the rest
+of what `ActivityLogType` covers. Joins and disconnects, one of each for every reconnect, are left
+out unless Members is picked (`ACTIVITY_LOG_HIDDEN_BY_DEFAULT`). It loads 50 at a time, filters by a group of entry types and by
+one member (Show only on a row, a hold menu in the apps), and shows the address an entry came
+from only to those with View user sensitive data.
+
+Seeing it takes the View activity log permission, which migration `0080_grant_activity_log`
+gives to every role that can manage server settings. The server never sends an entry's stored
+details: `helpers/activity-log-entries.ts` picks what each type may show, so plugin command
+arguments, invite codes and the values of changed settings stay on the server, and names are
+looked up as they are now, empty when the thing they named has been deleted. The web client and
+the apps word each type from the same templates, and fall back to the type's name for one a newer
+server sends. The apps show the page only on a server that lists the `activity-log` feature.
+Code `apps/server/src/routers/others/get-activity-log.ts`,
+`apps/client/src/components/server-screens/server-settings/activity-log`,
+`apps/ios/Sharkord/Views/Admin/ActivityLogScreen.swift`.
 
 ## Load test
 

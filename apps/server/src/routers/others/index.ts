@@ -1,6 +1,7 @@
 import { t } from '../../utils/trpc';
 import { changeLogoRoute } from './change-logo';
 import { onServerSettingsUpdateRoute } from './events';
+import { getActivityLogRoute } from './get-activity-log';
 import { getSettingsRoute } from './get-settings';
 import { getStorageSettingsRoute } from './get-storage-settings';
 import { handshakeRoute } from './handshake';
@@ -18,5 +19,6 @@ export const othersRouter = t.router({
   onServerSettingsUpdate: onServerSettingsUpdateRoute,
   useSecretToken: useSecretTokenRoute,
   getStorageSettings: getStorageSettingsRoute,
-  setOnboarding: setOnboardingRoute
+  setOnboarding: setOnboardingRoute,
+  getActivityLog: getActivityLogRoute
 });

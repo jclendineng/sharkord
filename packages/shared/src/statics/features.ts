@@ -26,7 +26,8 @@ export enum ServerFeature {
   FILE_SIGNING = 'file-signing',
   BLOCKING = 'blocking',
   REPORTS = 'reports',
-  DATA_EXPORT = 'data-export'
+  DATA_EXPORT = 'data-export',
+  ACTIVITY_LOG = 'activity-log'
 }
 
 export const SERVER_FEATURES = Object.values(ServerFeature);

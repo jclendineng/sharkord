@@ -40,7 +40,8 @@ const ServerDropdownMenu = memo(() => {
       Permission.MANAGE_SOUNDBOARD,
       Permission.MANAGE_STORAGE,
       ...USER_MODERATION_PERMISSIONS,
-      Permission.MANAGE_INVITES
+      Permission.MANAGE_INVITES,
+      Permission.VIEW_ACTIVITY_LOG
     ],
     []
   );
