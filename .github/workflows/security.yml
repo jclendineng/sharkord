@@ -1,0 +1,54 @@
+name: Security Scan
+
+# OWASP ZAP's baseline scan against the production server, built the way a release is and run
+# with a throwaway data folder. it reports what it finds without failing the run for now: the
+# report is the artifact, and a finding worth fixing becomes an issue
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    name: ZAP baseline scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the server
+        working-directory: apps/server
+        run: bun run build
+
+      - name: Start the server
+        run: |
+          mkdir -p "$RUNNER_TEMP/sharkord-data"
+          SHARKORD_DATA_PATH="$RUNNER_TEMP/sharkord-data" ./apps/server/build/out/sharkord-linux-x64 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:4991/healthz && exit 0
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/server.log"
+          exit 1
+
+      - name: Scan
+        uses: zaproxy/action-baseline@6c5a007541891231cd9e0ddec25d4f25c59c9874 # v0.15.0
+        with:
+          target: http://localhost:4991/
+          cmd_options: -I
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-report
