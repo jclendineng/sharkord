@@ -30,6 +30,7 @@ import { eventBus } from '../plugins/event-bus';
 import { enqueueActivityLog } from '../queues/activity-log';
 import { appRouter } from '../routers';
 import { VoiceRuntime } from '../runtimes/voice';
+import { reportError } from './error-reporting';
 import { invariant } from './invariant';
 import { pubsub } from './pubsub';
 import type { Context } from './trpc';
@@ -365,6 +366,12 @@ const createWsServer = async (server: http.Server) => {
       wss,
       router: appRouter,
       createContext,
+      // a route's own refusals are expected, an internal error is a bug worth reporting
+      onError: ({ error }) => {
+        if (error.code === 'INTERNAL_SERVER_ERROR') {
+          reportError(error.cause ?? error);
+        }
+      },
       keepAlive: {
         enabled: true,
         pingMs: 30_000,

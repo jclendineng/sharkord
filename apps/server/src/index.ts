@@ -20,9 +20,13 @@ import { pluginManager } from './plugins';
 import { enqueueActivityLog } from './queues/activity-log';
 import { initVoiceRuntimes } from './runtimes';
 import { createServers } from './utils/create-servers';
+import { initErrorReporting } from './utils/error-reporting';
 import { loadMediasoup } from './utils/mediasoup';
 import { printDebug } from './utils/print-debug';
 import { shutdown } from './utils/shutdown';
+
+// first, so a failure starting up is reported too
+initErrorReporting();
 
 await loadDb();
 await renameStoredFiles();

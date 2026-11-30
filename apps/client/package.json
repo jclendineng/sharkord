@@ -20,6 +20,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@floating-ui/dom": "^1.8.0",
     "@reduxjs/toolkit": "^2.13.0",
+    "@sentry/react": "11.21.0",
     "@sharkord/shared": "workspace:*",
     "@sharkord/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",

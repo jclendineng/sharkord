@@ -646,6 +646,27 @@ is used, so the device lands on the sign in screen. Sessions otherwise never exp
 `getUserByToken` in `apps/server/src/db/queries/users.ts`, `sessionIdleDays` in the settings
 table.
 
+## Error reporting
+
+The server and the web client can report errors to a Sentry compatible server, such as a self
+hosted Bugsink. Off by default; set one project for each in `config.ini`:
+
+```ini
+[errors]
+dsn=http://key@bugsink:8000/1
+webDsn=http://key@bugsink:8000/2
+```
+
+(`SHARKORD_ERROR_DSN` and `SHARKORD_ERROR_WEB_DSN` from the environment.) The server reports
+crashes, HTTP route failures and internal errors from tRPC procedures; a route's own refusals,
+such as a missing permission, are not reported. Browsers don't talk to the reporting server: the
+web client sends its reports to the server's `/error-report`, which passes them on only if they
+are for `webDsn`, so the reporting server can stay on the private network. The web client only
+downloads the SDK when `/info` says reporting is on. Request data, the user and the page address
+are dropped before anything is sent. The apps report nothing themselves; their crashes reach
+Xcode's Organizer through Apple. Code `apps/server/src/utils/error-reporting.ts`,
+`apps/server/src/http/error-report.ts`, `apps/client/src/helpers/error-reporting.ts`.
+
 ## Scanning uploads for malware
 
 With a ClamAV daemon set, every upload is streamed to it (clamd's `INSTREAM`) once it has been

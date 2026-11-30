@@ -45,6 +45,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
+    "@sentry/bun": "11.21.0",
     "@sharkord/plugin-sdk": "workspace:*",
     "@sharkord/shared": "workspace:*",
     "@trpc/server": "^11.19.0",

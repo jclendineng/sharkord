@@ -102,6 +102,12 @@ const zConfig = z.object({
   registration: z.record(z.string(), z.unknown()).default({}),
   storage: z.record(z.string(), z.unknown()).default({}),
   gifs: z.record(z.string(), z.unknown()).default({}),
+  // a sentry compatible server (bugsink, glitchtip, sentry) errors are reported to. dsn is the
+  // server's project, webDsn the web client's, which reaches it through /error-report. empty is off
+  errors: z.object({
+    dsn: z.string().trim(),
+    webDsn: z.string().trim()
+  }),
   // an optional clamd that every upload is scanned with before it can be used. empty is off
   uploads: z.object({
     clamavHost: z.string().trim(),
@@ -131,6 +137,7 @@ const zConfig = z.object({
     joinServer: zRateLimiter,
     upload: zRateLimiter,
     dataExport: zRateLimiter,
+    errorReport: zRateLimiter,
     search: zRateLimiter,
     signalTyping: zRateLimiter,
     getMessages: zRateLimiter,
@@ -193,6 +200,10 @@ const defaultConfig: TConfig = {
   registration: {},
   storage: {},
   gifs: {},
+  errors: {
+    dsn: '',
+    webDsn: ''
+  },
   uploads: {
     clamavHost: '',
     clamavPort: 3310,
@@ -264,6 +275,11 @@ const defaultConfig: TConfig = {
     dataExport: {
       maxRequests: 3,
       windowMs: 10 * 60_000
+    },
+    // a browser in an error loop shouldn't flood the reporting server
+    errorReport: {
+      maxRequests: 30,
+      windowMs: 60_000
     },
     search: {
       maxRequests: 30,
@@ -426,6 +442,8 @@ const envOverridesMap: Record<string, string> = {
   'oidc.redirectUri': 'SHARKORD_OIDC_REDIRECT_URI',
   'oidc.disableLocalLogin': 'SHARKORD_OIDC_DISABLE_LOCAL_LOGIN',
   'push.relayUrl': 'SHARKORD_PUSH_RELAY_URL',
+  'errors.dsn': 'SHARKORD_ERROR_DSN',
+  'errors.webDsn': 'SHARKORD_ERROR_WEB_DSN',
   'uploads.clamavHost': 'SHARKORD_CLAMAV_HOST',
   'uploads.clamavPort': 'SHARKORD_CLAMAV_PORT',
   'uploads.clamavFailClosed': 'SHARKORD_CLAMAV_FAIL_CLOSED',
