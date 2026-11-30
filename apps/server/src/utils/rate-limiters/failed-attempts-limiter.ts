@@ -90,6 +90,11 @@ class FailedAttemptsLimiter {
     return blockMs;
   };
 
+  // a success starts the key over, so its next mistake is not a step towards a block
+  public forget = (key: string) => {
+    this.entries.delete(key);
+  };
+
   public clear = () => {
     this.entries.clear();
   };

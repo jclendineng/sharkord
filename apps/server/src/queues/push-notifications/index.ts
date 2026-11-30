@@ -18,7 +18,11 @@ import {
   getPushMessage,
   getRecipientDevices
 } from './helpers';
-import { buildLoginPayload, getLoginNotificationDevices } from './login';
+import {
+  buildLoginPayload,
+  buildSignInAttemptsPayload,
+  getLoginNotificationDevices
+} from './login';
 
 // apple's answers for a token that will never work again, see "handling notification
 // responses from apns" in its documentation, which the relay passes on, and its own for a
@@ -131,6 +135,17 @@ const sendLoginNotifications = async (
   await deliver(devices, await buildLoginPayload(info));
 };
 
+// the account's devices hear that someone keeps getting its password wrong
+const sendSignInAttemptsNotifications = async (userId: number) => {
+  if (!(await isPushOn())) return;
+
+  const devices = await getLoginNotificationDevices(userId, '');
+
+  if (devices.length === 0) return;
+
+  await deliver(devices, await buildSignInAttemptsPayload());
+};
+
 const enqueuePushNotification = (messageId: number) => {
   pushNotificationsQueue.push(async (callback) => {
     try {
@@ -167,10 +182,26 @@ const enqueueLoginNotification = (
   });
 };
 
+const enqueueSignInAttemptsNotification = (userId: number) => {
+  pushNotificationsQueue.push(async (callback) => {
+    try {
+      await sendSignInAttemptsNotifications(userId);
+    } catch (error) {
+      logger.error(
+        `${chalk.dim('[Push]')} Failed to send the sign in attempts notification: %s`,
+        getErrorMessage(error)
+      );
+    }
+
+    callback?.();
+  });
+};
+
 const drainPushNotificationsQueue = () => drainQueue(pushNotificationsQueue);
 
 export {
   drainPushNotificationsQueue,
   enqueueLoginNotification,
-  enqueuePushNotification
+  enqueuePushNotification,
+  enqueueSignInAttemptsNotification
 };

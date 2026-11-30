@@ -44,4 +44,25 @@ const buildLoginPayload = async (info: TConnectionInfo | undefined) => {
   };
 };
 
-export { buildLoginPayload, getLoginNotificationDevices };
+// the same alert, opening the same place, for passwords being guessed rather than a new login
+const buildSignInAttemptsPayload = async () => {
+  const settings = await getSettings();
+
+  return {
+    aps: {
+      alert: {
+        title: 'Failed sign in attempts',
+        body: `Someone keeps entering the wrong password for your account on ${settings.name}. If it wasn't you, your password is still safe; consider turning on two-factor authentication.`
+      },
+      sound: 'default'
+    },
+    serverId: settings.serverId,
+    kind: 'newLogin'
+  };
+};
+
+export {
+  buildLoginPayload,
+  buildSignInAttemptsPayload,
+  getLoginNotificationDevices
+};

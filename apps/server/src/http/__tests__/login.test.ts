@@ -21,6 +21,16 @@ import {
 } from '../../db/schema';
 import { eventBus } from '../../plugins/event-bus';
 
+// the seeded accounts in turn, so no one account reaches its own backoff and only the address
+// lockout is what these tests see
+const SEEDED_IDENTITIES = [
+  'testowner',
+  'testuser',
+  'usera',
+  'userb',
+  'testmoderator'
+];
+
 const failLoginUntilLocked = async (
   advanceTime: (ms: number) => void,
   headers?: Record<string, string>
@@ -31,7 +41,7 @@ const failLoginUntilLocked = async (
     }
 
     const response = await login(
-      'testowner',
+      SEEDED_IDENTITIES[i % SEEDED_IDENTITIES.length]!,
       'wrongpassword',
       undefined,
       headers
@@ -644,19 +654,17 @@ describe('/login', () => {
     const attempts = config.rateLimiters.login.maxRequests;
 
     for (let i = 0; i < attempts; i++) {
-      await login('testowner', 'wrongpassword', undefined, {
-        'x-forwarded-for': `5.5.5.${i}`
-      });
+      await login(
+        SEEDED_IDENTITIES[i % SEEDED_IDENTITIES.length]!,
+        'wrongpassword',
+        undefined,
+        { 'x-forwarded-for': `5.5.5.${i}` }
+      );
     }
 
-    const differentClient = await login(
-      'testowner',
-      'wrongpassword',
-      undefined,
-      {
-        'x-forwarded-for': '6.6.6.6'
-      }
-    );
+    const differentClient = await login('usera', 'wrongpassword', undefined, {
+      'x-forwarded-for': '6.6.6.6'
+    });
 
     expect(differentClient.status).not.toBe(429);
   });
@@ -679,6 +687,66 @@ describe('/login', () => {
 
     expect(sameAccount.status).toBe(429);
     expect(otherAccount.status).not.toBe(429);
+  });
+
+  test('should delay an account that keeps failing, from any address, with the same answer as for an unknown one', async () => {
+    const advanceTime = mockNow();
+    const { maxFailures, blockMs } = config.rateLimiters.loginAccountBackoff;
+
+    for (let i = 0; i < maxFailures; i++) {
+      const response = await login('testowner', 'wrongpassword', undefined, {
+        'x-forwarded-for': `9.9.9.${i}`
+      });
+
+      expect(response.status).toBe(400);
+    }
+
+    const delayed = await login('testowner', 'password123', undefined, {
+      'x-forwarded-for': '9.9.8.1'
+    });
+
+    expect(delayed.status).toBe(429);
+    expect(Number(delayed.headers.get('retry-after'))).toBe(blockMs / 1000);
+    expect(await delayed.json()).toHaveProperty(
+      'error',
+      'Too many failed login attempts. Please try again later.'
+    );
+
+    const otherAccount = await login('testuser', 'password123', undefined, {
+      'x-forwarded-for': '9.9.8.2'
+    });
+
+    expect(otherAccount.status).toBe(200);
+
+    advanceTime(blockMs);
+
+    const afterDelay = await login('testowner', 'password123', undefined, {
+      'x-forwarded-for': '9.9.8.3'
+    });
+
+    expect(afterDelay.status).toBe(200);
+  });
+
+  test('should start an account over after it signs in', async () => {
+    const { maxFailures } = config.rateLimiters.loginAccountBackoff;
+
+    for (let i = 0; i < maxFailures - 1; i++) {
+      await login('testowner', 'wrongpassword', undefined, {
+        'x-forwarded-for': `9.8.9.${i}`
+      });
+    }
+
+    expect((await login('testowner', 'password123')).status).toBe(200);
+
+    const nextMistake = await login('testowner', 'wrongpassword', undefined, {
+      'x-forwarded-for': '9.8.8.1'
+    });
+    const after = await login('testowner', 'password123', undefined, {
+      'x-forwarded-for': '9.8.8.2'
+    });
+
+    expect(nextMistake.status).toBe(400);
+    expect(after.status).toBe(200);
   });
 
   test('should lock an ip out after repeated failed logins, even with the right password', async () => {
@@ -712,7 +780,9 @@ describe('/login', () => {
 
     await failLoginUntilLocked(advanceTime);
 
-    advanceTime(config.rateLimiters.loginLockout.blockMs);
+    // past the address block and each account's own window, so the second round counts only
+    // against the address
+    advanceTime(config.rateLimiters.loginAccountBackoff.windowMs + 5 * 60_000);
 
     await failLoginUntilLocked(advanceTime);
 

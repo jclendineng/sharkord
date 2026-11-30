@@ -30,6 +30,7 @@ import { logger } from '../logger';
 import { pluginManager } from '../plugins';
 import { runHook } from '../plugins/run-hook';
 import { enqueueActivityLog } from '../queues/activity-log';
+import { enqueueSignInAttemptsNotification } from '../queues/push-notifications';
 import {
   createFailedAttemptsLimiter,
   createRateLimiter,
@@ -68,24 +69,53 @@ const loginLockout = createFailedAttemptsLimiter(
   config.rateLimiters.loginLockout
 );
 
+const accountBackoff = createFailedAttemptsLimiter(
+  config.rateLimiters.loginAccountBackoff
+);
+
+const TOO_MANY_FAILURES_MESSAGE =
+  'Too many failed login attempts. Please try again later.';
+
 const GENERIC_LOGIN_ERROR = 'Invalid credentials';
 
 // a wrong password and a wrong two factor code both count, or someone holding the password
 // could guess codes from one address without end
-const recordLoginFailure = (lockoutKey: string | undefined) => {
-  if (!lockoutKey) return;
+// the account is counted too, whichever address the guesses come from. an unknown identity is
+// counted the same as a real one, so the delay says nothing about which accounts exist
+const recordLoginFailure = (
+  lockoutKey: string | undefined,
+  identity: string,
+  userId?: number
+) => {
+  if (lockoutKey) {
+    const blockMs = loginLockout.recordFailure(lockoutKey);
 
-  const blockMs = loginLockout.recordFailure(lockoutKey);
+    if (blockMs > 0) {
+      logger.warn(
+        `${chalk.dim('[Auth]')} Blocked login attempts from ${lockoutKey} for ${Math.ceil(blockMs / 60_000)} minutes after repeated failures.`
+      );
+    }
+  }
 
-  if (blockMs > 0) {
+  const accountBlockMs = accountBackoff.recordFailure(`account:${identity}`);
+
+  if (accountBlockMs > 0) {
     logger.warn(
-      `${chalk.dim('[Auth]')} Blocked login attempts from ${lockoutKey} for ${Math.ceil(blockMs / 60_000)} minutes after repeated failures.`
+      `${chalk.dim('[Auth]')} Delayed login attempts for "${identity}" by ${Math.ceil(accountBlockMs / 60_000)} minutes after repeated failures.`
     );
+
+    if (userId) {
+      enqueueSignInAttemptsNotification(userId);
+    }
   }
 };
 
-const invalidCredentialsError = (lockoutKey: string | undefined) => {
-  recordLoginFailure(lockoutKey);
+const invalidCredentialsError = (
+  lockoutKey: string | undefined,
+  identity: string,
+  userId?: number
+) => {
+  recordLoginFailure(lockoutKey, identity, userId);
 
   return new HttpValidationError('identity', GENERIC_LOGIN_ERROR);
 };
@@ -118,11 +148,7 @@ const loginRouteHandler = async (
 
     if (retryAfterMs > 0) {
       res.setHeader('Retry-After', getRateLimitRetrySeconds(retryAfterMs));
-      sendJsonError(
-        res,
-        429,
-        'Too many failed login attempts. Please try again later.'
-      );
+      sendJsonError(res, 429, TOO_MANY_FAILURES_MESSAGE);
 
       return;
     }
@@ -180,6 +206,18 @@ const loginRouteHandler = async (
 
   if (!identityAllowed) return;
 
+  // before the password is checked, so a delayed account cannot be guessed at during the delay
+  const accountRetryAfterMs = accountBackoff.getRetryAfterMs(
+    `account:${data.identity}`
+  );
+
+  if (accountRetryAfterMs > 0) {
+    res.setHeader('Retry-After', getRateLimitRetrySeconds(accountRetryAfterMs));
+    sendJsonError(res, 429, TOO_MANY_FAILURES_MESSAGE);
+
+    return;
+  }
+
   // before an account is found or made, so a banned network cannot sign up a new one either
   if (await isIpBanned(connectionInfo?.ip)) {
     throw new HttpValidationError('identity', IP_BANNED_MESSAGE);
@@ -195,7 +233,7 @@ const loginRouteHandler = async (
         `${chalk.dim('[Auth]')} Login attempt for unknown identity blocked. (reason: ${result.error}, IP: ${connectionInfo?.ip || 'unknown'})`
       );
 
-      throw invalidCredentialsError(lockoutKey);
+      throw invalidCredentialsError(lockoutKey, data.identity);
     }
 
     // only consume the invite when one was actually accepted
@@ -266,7 +304,7 @@ const loginRouteHandler = async (
       `${chalk.dim('[Auth]')} Failed login attempt for user "${existingUser.identity}" due to invalid password. (IP: ${connectionInfo?.ip || 'unknown'})`
     );
 
-    throw invalidCredentialsError(lockoutKey);
+    throw invalidCredentialsError(lockoutKey, data.identity, existingUser.id);
   }
 
   if (existingUser.banned) {
@@ -288,10 +326,12 @@ const loginRouteHandler = async (
       `${chalk.dim('[Auth]')} Failed two-factor code for user "${existingUser.identity}". (IP: ${connectionInfo?.ip || 'unknown'})`
     );
 
-    recordLoginFailure(lockoutKey);
+    recordLoginFailure(lockoutKey, data.identity, existingUser.id);
 
     throw new HttpValidationError('totp', "That code isn't right.");
   }
+
+  accountBackoff.forget(`account:${data.identity}`);
 
   const token = await createSessionToken(
     existingUser.id,

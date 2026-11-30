@@ -819,6 +819,18 @@ the server when the proxy is in `server.trustedProxies`. Without that, every cli
 proxy's address and one of them can lock out all of them. Code
 `apps/server/src/utils/rate-limiters/failed-attempts-limiter.ts`.
 
+### Slowing down guesses at one account
+
+Wrong passwords and two-factor codes are also counted per account, whichever address they come
+from, so spreading guesses across many addresses doesn't get round the lockout above. After five
+in an hour the account answers "Too many failed login attempts" for a minute, then two, doubling
+up to an hour, which leaves about a hundred tries a day. It only ever delays: there is no hard
+lock, so nobody can shut a member out by guessing wrong on purpose, and signed in devices are
+never touched. A successful sign in starts the count over. An unknown username is counted the same
+way, so the delay doesn't show which accounts exist. Each time a delay starts, the account's
+devices get a "Failed sign in attempts" notification. The limits are
+`[rateLimiters.loginAccountBackoff]`. Code `apps/server/src/http/login.ts`.
+
 ### Switching from upstream Sharkord
 
 A server running upstream Sharkord can move to this fork and keep everything on it: accounts,

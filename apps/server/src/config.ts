@@ -120,6 +120,7 @@ const zConfig = z.object({
     login: zRateLimiter,
     loginIdentity: zRateLimiter,
     loginLockout: zFailedAttemptsLimiter,
+    loginAccountBackoff: zFailedAttemptsLimiter,
     joinServer: zRateLimiter,
     upload: zRateLimiter,
     dataExport: zRateLimiter,
@@ -229,6 +230,15 @@ const defaultConfig: TConfig = {
       windowMs: 15 * 60_000,
       blockMs: 15 * 60_000,
       maxBlockMs: 24 * 60 * 60_000
+    },
+    // wrong passwords for one account from any address. it only ever delays, never locks: a hard
+    // lock would let anyone shut a member out by guessing wrong on purpose. after the first
+    // minute it allows about five tries an hour, a hundred or so a day
+    loginAccountBackoff: {
+      maxFailures: 5,
+      windowMs: 60 * 60_000,
+      blockMs: 60_000,
+      maxBlockMs: 60 * 60_000
     },
     joinServer: {
       maxRequests: 5,
