@@ -287,7 +287,7 @@ All nine items of the remediation plan shipped on 2026-11-29 and 2026-11-30:
 | 2 | `SECURITY.md`, and GitHub private vulnerability reporting turned on | af887cac |
 | 3 | `bun audit --audit-level=high` in CI for the lockfile's packages. The app has no Swift packages to scan | af887cac |
 | 4 | CORS allows no other origin by default in production; a `config.ini` at the old `*` default moves over once | 4549c99d |
-| 5 | External uptime checks: a GitHub Actions job on `UPTIME_URLS`, and Uptime Kuma on the server and the relay's new `GET /health` | 0713b770, ae5969d3 |
+| 5 | External uptime checks: Uptime Kuma on the server and the relay's new `GET /health`. A GitHub Actions check was tried and removed, since GitHub ran its schedule about once in 14 hours | 0713b770, ae5969d3 |
 | 6 | Push relay sends retried up to three times | 0713b770 |
 | 7 | Download Your Data on the web and in the apps (`GET /export`) | 4a327e63 |
 | 8 | Sign Out Unused Devices, a server setting (never, 7, 30 or 90 days) | 806a27e2 |
