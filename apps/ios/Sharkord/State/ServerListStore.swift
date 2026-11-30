@@ -150,13 +150,14 @@ final class ServerListStore {
     }
 
     // a server picked from the rail or the menu bar, opened on its default channel when it was
-    // not the one already showing
+    // not the one already showing. a phone shows the chat over the list, so there the server
+    // opens on its channel list instead
     func showServer(_ server: SessionStore) {
         let isSameServer = server === selectedSession
 
         select(server)
 
-        if !isSameServer, let channelId = server.defaultChannelId {
+        if !isSameServer, !Platform.isPhone, let channelId = server.defaultChannelId {
             server.requestedChannelId = channelId
         }
     }

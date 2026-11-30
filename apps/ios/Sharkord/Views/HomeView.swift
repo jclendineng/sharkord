@@ -676,7 +676,7 @@ struct HomeView: View {
     }
     #endif
 
-    // a different server opens its default channel straight away, like discord does
+    // a different server opens its default channel beside the list, or its list on a phone
     private func selectServer(_ selected: SessionStore) {
         servers.showServer(selected)
     }
