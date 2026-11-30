@@ -17,6 +17,8 @@ reasoning: [issue 203](https://github.com/jclendineng/sharkord/issues/203).
 - The payload is encrypted by the server to a key only the app holds, so the relay and Apple
   see ciphertext. The answer mirrors Apple's status and reason, plus `BadTicket`,
   `ExpiredTicket` and `TicketNotForServer` (all mean the server should forget the device).
+- `GET /health` answers `{ "status": "ok" }` for an uptime monitor. It touches neither Apple
+  nor the keys, so it only says the worker is running.
 
 Not done yet: App Attest on ticket requests, so only the genuine app can get one.
 

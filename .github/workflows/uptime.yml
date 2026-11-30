@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # any answer below 500 is up: the push relay only takes posts, so a plain get is a 405
+      # any answer below 500 is up, so an address that only takes posts can be listed as it is
       - name: Check each address answers
         env:
           URLS: ${{ vars.UPTIME_URLS }}

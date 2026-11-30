@@ -355,6 +355,13 @@ describe('other requests', () => {
     expect(response.status).toBe(404);
   });
 
+  test('should answer a health check', async () => {
+    const response = await relay.fetch(new Request(`${RELAY}/health`), env);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: 'ok' });
+  });
+
   test('should refuse anything but POST', async () => {
     const response = await relay.fetch(new Request(`${RELAY}/v1/push`), env);
 

@@ -134,6 +134,11 @@ const handlePush = async (request: Request, env: TEnv) => {
 const handleRequest = (request: Request, env: TEnv) => {
   const { pathname } = new URL(request.url);
 
+  // for an uptime monitor. it touches neither apple nor the keys, so it says the worker is up
+  if (pathname === '/health' && request.method === 'GET') {
+    return json(200, { status: 'ok' });
+  }
+
   if (request.method !== 'POST') return json(405, { reason: 'BadMethod' });
 
   if (pathname === '/v1/tickets') return handleTickets(request, env);
