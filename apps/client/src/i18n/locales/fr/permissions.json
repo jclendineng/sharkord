@@ -34,7 +34,8 @@
     "MANAGE_PLUGIN_PERMISSIONS": "Gérer les permissions des plugins",
     "USE_PLUGINS": "Utiliser les plugins",
     "EXECUTE_PLUGIN_COMMANDS": "Exécuter les commandes plugin",
-    "VIEW_USER_SENSITIVE_DATA": "Afficher les données sensibles des utilisateurs"
+    "VIEW_USER_SENSITIVE_DATA": "Afficher les données sensibles des utilisateurs",
+    "VIEW_ACTIVITY_LOG": "Voir le journal d'activité"
   },
   "serverDescriptions": {
     "SEND_MESSAGES": "Permet d'envoyer des messages dans les canaux.",
@@ -66,7 +67,8 @@
     "MANAGE_PLUGIN_PERMISSIONS": "Permet de choisir quels rôles peuvent utiliser chaque commande et action d'un plugin. Celui qui la possède peut s'accorder ces capacités.",
     "USE_PLUGINS": "Permet d'utiliser les plugins, par exemple en exécutant des commandes de plugin ou en voyant des éléments d'interface ajoutés par des plugins.",
     "EXECUTE_PLUGIN_COMMANDS": "Permet d'exécuter des commandes plugin.",
-    "VIEW_USER_SENSITIVE_DATA": "Permet de consulter les données sensibles des utilisateurs, telles que leurs identités, leurs adresses IP et leurs localisations."
+    "VIEW_USER_SENSITIVE_DATA": "Permet de consulter les données sensibles des utilisateurs, telles que leurs identités, leurs adresses IP et leurs localisations.",
+    "VIEW_ACTIVITY_LOG": "Permet de voir le journal d'activité du serveur : modération, paramètres et autres changements."
   },
   "channel": {
     "VIEW_CHANNEL": "Voir le canal",

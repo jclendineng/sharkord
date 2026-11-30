@@ -33,6 +33,7 @@ enum Permission: String, CaseIterable, Codable {
     case managePluginPermissions = "MANAGE_PLUGIN_PERMISSIONS"
     case usePlugins = "USE_PLUGINS"
     case viewUserSensitiveData = "VIEW_USER_SENSITIVE_DATA"
+    case viewActivityLog = "VIEW_ACTIVITY_LOG"
 
     // packages/shared USER_MODERATION_PERMISSIONS: any one opens the members screen
     static let userModeration: [Permission] = [.manageUsers, .kickMembers, .banMembers, .assignRoles]
@@ -56,7 +57,7 @@ enum Permission: String, CaseIterable, Codable {
     }
 
     var isAdmin: Bool {
-        rawValue.hasPrefix("MANAGE_") || self == .moveMembers || self == .viewUserSensitiveData
+        rawValue.hasPrefix("MANAGE_") || self == .moveMembers || self == .viewUserSensitiveData || self == .viewActivityLog
             || Self.userModeration.contains(self)
     }
 }

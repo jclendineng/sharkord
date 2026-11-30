@@ -20,6 +20,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
   - `0075_push_relay` adds the relay ticket and encryption key columns to push devices. Devices registered before it keep going straight to Apple.
   - `0076_push_relay_setting` adds the setting that turns push off, on for every server.
   - `0078_user_blocks` adds the table of who blocked whom.
+  - `0080_grant_activity_log` gives View activity log to every role that can manage server settings.
   - `0077_push_relay_only` deletes the devices registered straight with Apple and drops their `sandbox` column. Those devices get notifications again once the app is updated and opened.
   - `config.ini` loses `[push] enabled` and the `apns` keys at the first start, and gains `relayEnabled`. `SHARKORD_PUSH_ENABLED` and the `SHARKORD_PUSH_APNS_*` variables no longer do anything.
   - `config.ini` rate limits still at their old defaults move up to the new ones at the first start: sending and editing 15 to 60 a minute, message actions 60 to 120, uploads 30 to 60 and search 15 to 30. A limit changed by hand is kept. `[rateLimiters.deleteMessage]` is new, at 120 a minute.
@@ -77,6 +78,9 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
   - Storage settings list the latest blocked uploads, with who sent each and what was found, on the web and in the apps.
   - Each block is also sent to the error reporting server as a warning, so it can alert you.
   - Removing a blocked file in the apps clears its error from the message box.
+- Server Settings has an Activity Log on the web and in the apps: joins, kicks and bans, changes to roles, channels, invites and emoji, plugin use and blocked uploads, newest first, filtered by kind or by member.
+  - Seeing it takes the new View activity log permission, given to every role that can manage server settings.
+  - Addresses show only to those who can view sensitive user data, and plugin arguments, invite codes and changed setting values are never shown.
 - Errors from the server and the web client can be reported to a self-hosted Bugsink or another Sentry compatible server, set under `[errors]` in `config.ini`. The web client's reports go through the server, so the reporting server needn't be public. Off by default.
 - A weekly OWASP ZAP scan of the production server runs in GitHub Actions, and a test sends hostile input to every server procedure as a low-permission user, failing on any internal error.
 - A server tries a push notification up to three times when the relay or Apple is down for a moment, instead of dropping it.

@@ -123,12 +123,13 @@ enum ServerSettingsPage: Hashable {
     case invites
     case channels
     case storage
+    case activityLog
     case plugins
 
     static let sections: [(title: String?, pages: [ServerSettingsPage])] = [
         (nil, [.overview, .roles, .emoji, .stickers, .soundboard]),
         (String(localized: "Community"), [.members, .invites, .channels]),
-        (String(localized: "Server"), [.storage, .plugins])
+        (String(localized: "Server"), [.storage, .activityLog, .plugins])
     ]
 
     var title: String {
@@ -151,6 +152,8 @@ enum ServerSettingsPage: Hashable {
             String(localized: "Channels")
         case .storage:
             String(localized: "Storage")
+        case .activityLog:
+            String(localized: "Activity Log")
         case .plugins:
             String(localized: "Plugins")
         }
@@ -176,6 +179,8 @@ enum ServerSettingsPage: Hashable {
             "number"
         case .storage:
             "internaldrive.fill"
+        case .activityLog:
+            "list.bullet.rectangle.fill"
         case .plugins:
             "puzzlepiece.extension.fill"
         }
@@ -201,6 +206,8 @@ enum ServerSettingsPage: Hashable {
             session.can(.manageChannels) || session.can(.manageCategories) || session.can(.manageChannelPermissions)
         case .storage:
             session.can(.manageStorage)
+        case .activityLog:
+            session.supports(.activityLog) && session.can(.viewActivityLog)
         case .plugins:
             session.can(.managePlugins)
         }
@@ -227,6 +234,8 @@ enum ServerSettingsPage: Hashable {
             ChannelsAdminScreen()
         case .storage:
             StorageSettingsScreen()
+        case .activityLog:
+            ActivityLogScreen()
         case .plugins:
             PluginsScreen()
         }

@@ -7,6 +7,7 @@ import {
   Hash,
   Mail,
   Package,
+  ScrollText,
   Settings,
   Shield,
   Smile,
@@ -18,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import type { TServerScreenBaseProps } from '../screens';
 import { SettingsShell } from '../settings-shell';
 import type { TSettingsEntry } from '../settings-shell/types';
+import { ActivityLog } from './activity-log';
 import { Channels } from './channels';
 import { Emojis } from './emojis';
 import { General } from './general';
@@ -109,6 +111,13 @@ const ServerSettings = memo(({ close, tab }: TServerSettingsProps) => {
         icon: Package,
         content: <Storage />,
         permission: Permission.MANAGE_STORAGE
+      },
+      {
+        id: 'activity',
+        label: t('activityLogTab'),
+        icon: ScrollText,
+        content: <ActivityLog />,
+        permission: Permission.VIEW_ACTIVITY_LOG
       },
       {
         id: 'plugins',

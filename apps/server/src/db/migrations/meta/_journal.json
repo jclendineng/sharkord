@@ -561,6 +561,13 @@
       "when": 1795993889012,
       "tag": "0079_session_idle_days",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1796074170829,
+      "tag": "0080_grant_activity_log",
+      "breakpoints": true
     }
   ]
 }

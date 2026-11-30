@@ -56,6 +56,7 @@ enum ServerFeature: String {
     case blocking
     case reports
     case dataExport = "data-export"
+    case activityLog = "activity-log"
 }
 
 struct Handshake: Decodable {
