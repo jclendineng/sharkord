@@ -219,7 +219,7 @@ struct ActivityLogScreen: View {
     private var filterMenu: some View {
         Menu {
             Picker("Show", selection: $category) {
-                Text("Everything").tag(ActivityLogCategory?.none)
+                Text("All Except Joins").tag(ActivityLogCategory?.none)
 
                 ForEach(ActivityLogCategory.allCases) { category in
                     Text(category.title).tag(ActivityLogCategory?.some(category))

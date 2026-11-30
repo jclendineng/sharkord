@@ -344,6 +344,13 @@ export const ACTIVITY_LOG_CATEGORIES = {
 
 export type TActivityLogCategory = keyof typeof ACTIVITY_LOG_CATEGORIES;
 
+// every reconnect writes one of each, so they stay out of the unfiltered view and show under
+// Members, where the bans and kicks they would otherwise bury are not
+export const ACTIVITY_LOG_HIDDEN_BY_DEFAULT: string[] = [
+  ActivityLogType.USER_JOINED,
+  ActivityLogType.USER_LEFT
+];
+
 export const ACTIVITY_LOG_PAGE_SIZE = 50;
 
 // an entry as the activity log screen gets it. params hold only what is safe to show, picked per

@@ -700,7 +700,7 @@
   "activityLogEmpty": "暂无内容。",
   "activityLogLoadMore": "加载更多",
   "activityLogLoadFailed": "无法加载活动日志。",
-  "activityLogCategoryAll": "全部",
+  "activityLogCategoryAll": "除加入外的全部",
   "activityLogDeleted": "(已删除)",
   "activityLogReason": "原因：{{reason}}",
   "activityLogFields": "已更改：{{fields}}",

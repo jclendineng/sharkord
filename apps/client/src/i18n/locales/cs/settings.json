@@ -708,7 +708,7 @@
   "activityLogEmpty": "Zatím tu nic není.",
   "activityLogLoadMore": "Načíst další",
   "activityLogLoadFailed": "Protokol aktivity se nepodařilo načíst.",
-  "activityLogCategoryAll": "Vše",
+  "activityLogCategoryAll": "Vše kromě připojení",
   "activityLogDeleted": "(smazáno)",
   "activityLogReason": "Důvod: {{reason}}",
   "activityLogFields": "Změněno: {{fields}}",

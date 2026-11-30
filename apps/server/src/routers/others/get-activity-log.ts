@@ -1,5 +1,6 @@
 import {
   ACTIVITY_LOG_CATEGORIES,
+  ACTIVITY_LOG_HIDDEN_BY_DEFAULT,
   ACTIVITY_LOG_PAGE_SIZE,
   Permission,
   type TActivityLogCategory
@@ -32,6 +33,9 @@ const getActivityLogRoute = protectedProcedure
       types: input.category
         ? ACTIVITY_LOG_CATEGORIES[input.category]
         : undefined,
+      excludedTypes: input.category
+        ? undefined
+        : ACTIVITY_LOG_HIDDEN_BY_DEFAULT,
       userId: input.userId
     });
     const entries = await toActivityLogEntries(rows, showIp);

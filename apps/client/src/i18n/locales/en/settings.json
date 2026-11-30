@@ -700,7 +700,7 @@
   "activityLogEmpty": "Nothing here yet.",
   "activityLogLoadMore": "Load More",
   "activityLogLoadFailed": "Couldn't load the activity log.",
-  "activityLogCategoryAll": "Everything",
+  "activityLogCategoryAll": "All Except Joins",
   "activityLogDeleted": "(deleted)",
   "activityLogReason": "Reason: {{reason}}",
   "activityLogFields": "Changed: {{fields}}",

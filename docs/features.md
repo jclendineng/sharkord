@@ -823,7 +823,8 @@ it manages in the sidebar. On an iPad and a Mac the pages run down the side of t
 
 Server Settings, Activity Log lists what has happened on the server, newest first: joins,
 kicks and bans, role, channel, invite and emoji changes, plugin use, blocked uploads and the rest
-of what `ActivityLogType` covers. It loads 50 at a time, filters by a group of entry types and by
+of what `ActivityLogType` covers. Joins and disconnects, one of each for every reconnect, are left
+out unless Members is picked (`ACTIVITY_LOG_HIDDEN_BY_DEFAULT`). It loads 50 at a time, filters by a group of entry types and by
 one member (Show only on a row, a hold menu in the apps), and shows the address an entry came
 from only to those with View user sensitive data.
 

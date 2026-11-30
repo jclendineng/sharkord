@@ -3,7 +3,16 @@ import {
   type TActivityLogDetailsMap,
   type TBlockedUpload
 } from '@sharkord/shared';
-import { and, desc, eq, inArray, lt, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  lt,
+  notInArray,
+  or,
+  type SQL
+} from 'drizzle-orm';
 import { db } from '..';
 import { activityLog, categories, channels, roles, users } from '../schema';
 
@@ -46,6 +55,7 @@ type TActivityLogPageInput = {
   limit: number;
   cursor?: number;
   types?: string[];
+  excludedTypes?: string[];
   userId?: number;
 };
 
@@ -56,6 +66,7 @@ const getActivityLogPage = async ({
   limit,
   cursor,
   types,
+  excludedTypes,
   userId
 }: TActivityLogPageInput) => {
   const conditions: SQL[] = [];
@@ -82,6 +93,9 @@ const getActivityLogPage = async ({
   }
 
   if (types) conditions.push(inArray(activityLog.type, types));
+  if (excludedTypes) {
+    conditions.push(notInArray(activityLog.type, excludedTypes));
+  }
   if (userId) conditions.push(eq(activityLog.userId, userId));
 
   const rows: TActivityLogRow[] = await db

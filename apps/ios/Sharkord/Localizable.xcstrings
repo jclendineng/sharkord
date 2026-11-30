@@ -42688,48 +42688,48 @@
         }
       }
     },
-    "Everything": {
+    "All Except Joins": {
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vše"
+            "value": "Vše kromě připojení"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo"
+            "value": "Todo excepto conexiones"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout"
+            "value": "Tout sauf les connexions"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutto"
+            "value": "Tutto tranne le connessioni"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tudo"
+            "value": "Tudo exceto conexões"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Всё"
+            "value": "Всё, кроме подключений"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部"
+            "value": "除加入外的全部"
           }
         }
       }

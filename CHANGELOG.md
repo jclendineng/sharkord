@@ -78,7 +78,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
   - Storage settings list the latest blocked uploads, with who sent each and what was found, on the web and in the apps.
   - Each block is also sent to the error reporting server as a warning, so it can alert you.
   - Removing a blocked file in the apps clears its error from the message box.
-- Server Settings has an Activity Log on the web and in the apps: joins, kicks and bans, changes to roles, channels, invites and emoji, plugin use and blocked uploads, newest first, filtered by kind or by member.
+- Server Settings has an Activity Log on the web and in the apps: joins, kicks and bans, changes to roles, channels, invites and emoji, plugin use and blocked uploads, newest first, filtered by kind or by member. Joins and disconnects show only under Members.
   - Seeing it takes the new View activity log permission, given to every role that can manage server settings.
   - Addresses show only to those who can view sensitive user data, and plugin arguments, invite codes and changed setting values are never shown.
 - Errors from the server and the web client can be reported to a self-hosted Bugsink or another Sentry compatible server, set under `[errors]` in `config.ini`. The web client's reports go through the server, so the reporting server needn't be public. Off by default.

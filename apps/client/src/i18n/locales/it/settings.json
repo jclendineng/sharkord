@@ -700,7 +700,7 @@
   "activityLogEmpty": "Ancora niente qui.",
   "activityLogLoadMore": "Carica altro",
   "activityLogLoadFailed": "Impossibile caricare il registro attività.",
-  "activityLogCategoryAll": "Tutto",
+  "activityLogCategoryAll": "Tutto tranne le connessioni",
   "activityLogDeleted": "(eliminato)",
   "activityLogReason": "Motivo: {{reason}}",
   "activityLogFields": "Modificato: {{fields}}",

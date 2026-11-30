@@ -700,7 +700,7 @@
   "activityLogEmpty": "Rien pour l'instant.",
   "activityLogLoadMore": "Charger plus",
   "activityLogLoadFailed": "Impossible de charger le journal d'activité.",
-  "activityLogCategoryAll": "Tout",
+  "activityLogCategoryAll": "Tout sauf les connexions",
   "activityLogDeleted": "(supprimé)",
   "activityLogReason": "Raison : {{reason}}",
   "activityLogFields": "Modifié : {{fields}}",

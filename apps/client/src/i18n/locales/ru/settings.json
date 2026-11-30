@@ -717,7 +717,7 @@
   "activityLogEmpty": "Пока ничего нет.",
   "activityLogLoadMore": "Загрузить ещё",
   "activityLogLoadFailed": "Не удалось загрузить журнал действий.",
-  "activityLogCategoryAll": "Всё",
+  "activityLogCategoryAll": "Всё, кроме подключений",
   "activityLogDeleted": "(удалено)",
   "activityLogReason": "Причина: {{reason}}",
   "activityLogFields": "Изменено: {{fields}}",

@@ -16,7 +16,7 @@ type TRow = typeof activityLog.$inferInsert;
 
 const row = (overrides: Partial<TRow>): TRow => ({
   userId: 1,
-  type: ActivityLogType.USER_JOINED,
+  type: ActivityLogType.USER_UPDATED_PASSWORD,
   details: {},
   ip: '203.0.113.7',
   createdAt: 1000,
@@ -163,8 +163,8 @@ describe('others.getActivityLog', () => {
     await tdb
       .insert(activityLog)
       .values([
-        row({ type: ActivityLogType.USER_JOINED, createdAt: 2000 }),
-        row({ type: ActivityLogType.USER_LEFT, createdAt: 1000 }),
+        row({ type: ActivityLogType.USER_CREATED, createdAt: 2000 }),
+        row({ type: ActivityLogType.REORDERED_ROLES, createdAt: 1000 }),
         row({ type: ActivityLogType.SERVER_STARTED, createdAt: 3000 })
       ]);
 
@@ -172,8 +172,8 @@ describe('others.getActivityLog', () => {
 
     expect(entries.map(({ type }) => type)).toEqual([
       ActivityLogType.SERVER_STARTED,
-      ActivityLogType.USER_JOINED,
-      ActivityLogType.USER_LEFT
+      ActivityLogType.USER_CREATED,
+      ActivityLogType.REORDERED_ROLES
     ]);
   });
 
@@ -193,7 +193,7 @@ describe('others.getActivityLog', () => {
   test('should filter by category', async () => {
     const caller = await callerWithEmptyLog(1);
     await tdb.insert(activityLog).values([
-      row({ type: ActivityLogType.USER_JOINED }),
+      row({ type: ActivityLogType.USER_BANNED }),
       row({
         type: ActivityLogType.BLOCKED_UPLOAD,
         details: { fileName: 'a.zip', signature: 'Sig' }
@@ -206,6 +206,32 @@ describe('others.getActivityLog', () => {
 
     expect(entries.map(({ type }) => type)).toEqual([
       ActivityLogType.BLOCKED_UPLOAD
+    ]);
+  });
+
+  test('should leave joins and disconnects out unless Members is picked', async () => {
+    const caller = await callerWithEmptyLog(1);
+
+    await tdb
+      .insert(activityLog)
+      .values([
+        row({ type: ActivityLogType.USER_JOINED }),
+        row({ type: ActivityLogType.USER_BANNED }),
+        row({ type: ActivityLogType.USER_LEFT })
+      ]);
+
+    const everything = await caller.others.getActivityLog({});
+    const members = await caller.others.getActivityLog({
+      category: 'members'
+    });
+
+    expect(everything.entries.map(({ type }) => type)).toEqual([
+      ActivityLogType.USER_BANNED
+    ]);
+    expect(members.entries.map(({ type }) => type)).toEqual([
+      ActivityLogType.USER_LEFT,
+      ActivityLogType.USER_BANNED,
+      ActivityLogType.USER_JOINED
     ]);
   });
 
