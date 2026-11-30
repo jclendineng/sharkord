@@ -58,9 +58,7 @@ struct VoiceChannelSheet: View {
             NavigationStack {
                 VoiceVideoSettingsScreen()
                     .toolbar {
-                        ActionToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark", action: hideSettings)
-                        }
+                        CloseToolbarItem(action: hideSettings)
                     }
             }
             .environment(session)

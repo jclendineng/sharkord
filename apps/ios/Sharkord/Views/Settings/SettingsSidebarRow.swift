@@ -130,13 +130,7 @@ extension View {
             .navigationBarBackgroundVisible()
             .toolbar {
                 if let close {
-                    ActionToolbarItem(placement: .cancellationAction) {
-                        #if os(macOS)
-                        Button("Close", action: close)
-                        #else
-                        Button("Close", systemImage: "xmark", action: close)
-                        #endif
-                    }
+                    CloseToolbarItem(action: close)
                 }
             }
     }

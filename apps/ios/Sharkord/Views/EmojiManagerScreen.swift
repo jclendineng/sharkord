@@ -12,9 +12,7 @@ struct EmojiManagerScreen: View {
         NavigationStack {
             EmojiManagerList()
                 .toolbar {
-                    ActionToolbarItem(placement: .confirmationAction) {
-                        Button("Done", action: close)
-                    }
+                    CloseToolbarItem(action: close)
                 }
         }
         .presentationBackground(Theme.deepBackground)

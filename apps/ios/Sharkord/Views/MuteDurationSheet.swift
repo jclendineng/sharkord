@@ -31,9 +31,7 @@ struct MuteDurationSheet: View {
             .titleWithSubtitle(title, subtitle: subtitle)
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         .sheetDetents([.large])

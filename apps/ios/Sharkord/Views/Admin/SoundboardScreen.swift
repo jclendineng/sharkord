@@ -154,9 +154,7 @@ struct SoundboardScreen: View {
             NavigationStack {
                 SoundEditor(sound: sound)
                     .toolbar {
-                        ActionToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark", action: closeEditor)
-                        }
+                        CloseToolbarItem(action: closeEditor)
                     }
             }
             .environment(session)

@@ -94,8 +94,9 @@ private struct AppSheet: ViewModifier {
 
                         Spacer()
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
+                    // where a toolbar puts its close, so both kinds of sheet line up
+                    .padding(.horizontal, SheetCloseButton.inset.leading)
+                    .padding(.top, SheetCloseButton.inset.top)
                     // clear of the content below, which often starts with a background of its own
                     .padding(.bottom, 8)
                 }
@@ -156,21 +157,24 @@ private struct MacDismissLock: ViewModifier {
     }
 }
 
-// the toolbar's own close, a sheet like new message has: glass with the x in the tint colour
+// apple's own close for a sheet with no toolbar to hold one, drawn as the toolbar's is: an x in
+// a glass circle. CloseToolbarItem is the one a sheet with a toolbar uses
 struct SheetCloseButton: View {
+    // measured against a toolbar's close in the same sheet, on iOS 27
+    static let inset = (leading: CGFloat(8), top: CGFloat(17))
+
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(.tint)
-                .frame(width: 44, height: 44)
+        // outside a toolbar the close role alone is drawn as the word, so the x is given
+        Button(role: .close, action: action) {
+            Label("Close", systemImage: "xmark")
+                .labelStyle(.iconOnly)
+                .font(.system(size: 19, weight: .medium))
         }
-        .buttonStyle(.plain)
-        .floatingGlassCircle()
-        .contentShape(.circle)
-        .accessibilityLabel("Close")
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
     }
 }
 

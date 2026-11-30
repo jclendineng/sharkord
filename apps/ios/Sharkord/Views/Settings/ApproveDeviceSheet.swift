@@ -50,9 +50,7 @@ struct ApproveDeviceSheet: View {
             .navigationTitle("Sign In Another Device")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         .sheetDetents([.medium, .large])

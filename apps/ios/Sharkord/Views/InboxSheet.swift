@@ -42,9 +42,7 @@ struct InboxSheet: View {
                     .navigationTitle("Inbox")
                     .inlineNavigationTitle()
                     .toolbar {
-                        ActionToolbarItem(placement: .confirmationAction) {
-                            Button("Done", action: close)
-                        }
+                        CloseToolbarItem(action: close)
                     }
             }
             .presentationBackground(Theme.deepBackground)

@@ -11,9 +11,7 @@ struct AddFriendsSheet: View {
         NavigationStack {
             AddFriendsScreen()
                 .toolbar {
-                    ActionToolbarItem(placement: .confirmationAction) {
-                        Button("Done", action: close)
-                    }
+                    CloseToolbarItem(action: close)
                 }
         }
         #if os(macOS)

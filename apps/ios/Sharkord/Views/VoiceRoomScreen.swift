@@ -824,9 +824,7 @@ private struct CallSettingsSheet: View {
             .navigationTitle("Voice Settings")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
             .navigationDestination(isPresented: $isFullSettingsShown) {
                 VoiceVideoSettingsScreen()

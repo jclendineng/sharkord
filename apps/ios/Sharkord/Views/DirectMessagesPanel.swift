@@ -675,9 +675,7 @@ private struct NewDirectMessageSheet: View {
             .navigationTitle("New Message")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         #if os(macOS)

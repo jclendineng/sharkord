@@ -175,9 +175,7 @@ private struct CategoryNotificationsSheet: View {
             .navigationTitle("Notifications")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         .sheetDetents([.medium])

@@ -181,9 +181,7 @@ struct InviteSheet: View {
             .navigationTitle("Invite to \(session.displayName)")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         .sheetDetents([.medium, .large])

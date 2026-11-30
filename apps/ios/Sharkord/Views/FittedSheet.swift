@@ -18,9 +18,9 @@ private struct FittedSheet: ViewModifier {
 
                     Spacer()
                 }
-                // the rows are inset by the sheet itself, the button by the sheet's corner
-                .padding(.horizontal, 10)
-                .padding(.top, 10)
+                // where a toolbar puts its close, so both kinds of sheet line up
+                .padding(.horizontal, SheetCloseButton.inset.leading)
+                .padding(.top, SheetCloseButton.inset.top)
             }
 
             content

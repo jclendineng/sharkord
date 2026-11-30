@@ -85,9 +85,7 @@ struct VideoEffectsSheet: View {
             .navigationTitle("Video Effects")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         .sheetDetents([.large])

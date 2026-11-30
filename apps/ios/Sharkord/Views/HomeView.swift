@@ -169,9 +169,7 @@ struct HomeView: View {
             NavigationStack {
                 DevicesScreen()
                     .toolbar {
-                        ActionToolbarItem(placement: .confirmationAction) {
-                            Button("Done", action: closeDevices)
-                        }
+                        CloseToolbarItem(action: closeDevices)
                     }
             }
             .environment(session)

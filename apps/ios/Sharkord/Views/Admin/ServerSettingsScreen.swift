@@ -56,9 +56,7 @@ struct ServerSettingsScreen: View {
             .inlineNavigationTitle()
             #if !os(macOS)
             .toolbar {
-                ActionToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
             #endif
         }

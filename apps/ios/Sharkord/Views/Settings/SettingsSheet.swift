@@ -67,9 +67,7 @@ struct SettingsSheet: View {
             .navigationTitle("Settings")
             .inlineNavigationTitle()
             .toolbar {
-                ActionToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", action: close)
-                }
+                CloseToolbarItem(action: close)
             }
         }
         // a page on ipad, as wide as discord's settings, rather than a narrow card in the middle

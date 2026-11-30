@@ -54,3 +54,21 @@ enum ActionToolbarPlacement {
         }
     }
 }
+
+// every sheet's close. on a phone and an ipad it is apple's own, an x placed and sized by the
+// system so it sits evenly in the sheet's corner; on a mac a sheet ends with Done, as apple's do
+struct CloseToolbarItem: ToolbarContent {
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        #if os(macOS)
+        ActionToolbarItem(placement: .confirmationAction) {
+            Button("Done", action: action)
+        }
+        #else
+        ActionToolbarItem(placement: .cancellationAction) {
+            Button(role: .close, action: action)
+        }
+        #endif
+    }
+}

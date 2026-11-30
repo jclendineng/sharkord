@@ -46,9 +46,7 @@ struct PinnedMessagesSheet: View {
                     .inlineNavigationTitle()
                     .toolbar {
                         if !Platform.isMac {
-                            ActionToolbarItem(placement: .confirmationAction) {
-                                Button("Done", action: close)
-                            }
+                            CloseToolbarItem(action: close)
                         }
                     }
             }
