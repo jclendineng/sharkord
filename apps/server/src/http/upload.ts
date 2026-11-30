@@ -12,6 +12,7 @@ import { getUserByToken } from '../db/queries/users';
 import { fileManager } from '../helpers/file-manager';
 import { getWsInfo } from '../helpers/get-ws-info';
 import { logger } from '../logger';
+import { scanFile } from '../utils/clamav';
 import { createRateLimiter } from '../utils/rate-limiters/rate-limiter';
 import {
   enforceHttpRateLimit,
@@ -29,6 +30,53 @@ const uploadRateLimiter = createRateLimiter({
   maxRequests: config.rateLimiters.upload.maxRequests,
   windowMs: config.rateLimiters.upload.windowMs
 });
+
+// with a clamd configured, a file is only kept once it scans clean. an answer of false means the
+// response has been sent and the file removed
+const passesMalwareScan = async (
+  res: http.ServerResponse,
+  filePath: string,
+  userId: number,
+  originalName: string
+): Promise<boolean> => {
+  const { clamavHost, clamavPort, clamavFailClosed } = config.uploads;
+
+  if (!clamavHost) return true;
+
+  const result = await scanFile(filePath, clamavHost, clamavPort);
+
+  if (result.status === 'clean') return true;
+
+  if (result.status === 'infected') {
+    logger.warn(
+      'Blocked an upload from user %d (%s): %s',
+      userId,
+      originalName,
+      result.signature
+    );
+    await fs.promises.rm(filePath, { force: true });
+    sendJsonError(
+      res,
+      422,
+      'This file was blocked because it contains malware.'
+    );
+
+    return false;
+  }
+
+  logger.warn('Could not scan an upload with ClamAV: %s', result.error);
+
+  if (!clamavFailClosed) return true;
+
+  await fs.promises.rm(filePath, { force: true });
+  sendJsonError(
+    res,
+    503,
+    "Uploads can't be checked for malware right now. Please try again later."
+  );
+
+  return false;
+};
 
 const uploadFileRouteHandler = async (
   req: http.IncomingMessage,
@@ -147,6 +195,10 @@ const uploadFileRouteHandler = async (
         await fs.promises.rm(safePath, { force: true });
         sendJsonError(res, 400, 'Upload did not match the declared size');
 
+        return;
+      }
+
+      if (!(await passesMalwareScan(res, safePath, user.id, originalName))) {
         return;
       }
 

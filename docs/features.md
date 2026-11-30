@@ -646,6 +646,27 @@ is used, so the device lands on the sign in screen. Sessions otherwise never exp
 `getUserByToken` in `apps/server/src/db/queries/users.ts`, `sessionIdleDays` in the settings
 table.
 
+## Scanning uploads for malware
+
+With a ClamAV daemon set, every upload is streamed to it (clamd's `INSTREAM`) once it has been
+received and before it can be attached, set as an avatar or used anywhere else. A file it flags is
+deleted and the upload answered with 422, "This file was blocked because it contains malware.",
+and the server log records who sent it and the signature found. Off by default, since ClamAV
+needs about a gigabyte of memory for its signatures.
+
+```ini
+[uploads]
+clamavHost=clamav
+clamavPort=3310
+clamavFailClosed=false
+```
+
+`SHARKORD_CLAMAV_HOST`, `SHARKORD_CLAMAV_PORT` and `SHARKORD_CLAMAV_FAIL_CLOSED` set the same from
+the environment. When clamd can't be reached the upload goes through with a warning in the log,
+or with `clamavFailClosed=true` is refused with 503 until it's back. The official
+`clamav/clamav` image runs clamd on 3310 and keeps its own signatures up to date. Code
+`apps/server/src/utils/clamav.ts`, `apps/server/src/http/upload.ts`.
+
 ## Daily database backups
 
 Every day at 04:00 (Lisbon time, like the other scheduled jobs) the server copies its database to

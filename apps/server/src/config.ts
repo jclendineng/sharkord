@@ -102,6 +102,13 @@ const zConfig = z.object({
   registration: z.record(z.string(), z.unknown()).default({}),
   storage: z.record(z.string(), z.unknown()).default({}),
   gifs: z.record(z.string(), z.unknown()).default({}),
+  // an optional clamd that every upload is scanned with before it can be used. empty is off
+  uploads: z.object({
+    clamavHost: z.string().trim(),
+    clamavPort: z.coerce.number().int().positive(),
+    // refuse uploads while clamd can't be reached, rather than let them through unscanned
+    clamavFailClosed: z.coerce.boolean()
+  }),
   webRtc: z.object({
     port: z.coerce.number().int().positive(),
     // :: listens on ipv6 as well as ipv4 where the host allows it, opt in since a container
@@ -186,6 +193,11 @@ const defaultConfig: TConfig = {
   registration: {},
   storage: {},
   gifs: {},
+  uploads: {
+    clamavHost: '',
+    clamavPort: 3310,
+    clamavFailClosed: false
+  },
   webRtc: {
     port: 40000,
     listenIp: '0.0.0.0',
@@ -414,6 +426,9 @@ const envOverridesMap: Record<string, string> = {
   'oidc.redirectUri': 'SHARKORD_OIDC_REDIRECT_URI',
   'oidc.disableLocalLogin': 'SHARKORD_OIDC_DISABLE_LOCAL_LOGIN',
   'push.relayUrl': 'SHARKORD_PUSH_RELAY_URL',
+  'uploads.clamavHost': 'SHARKORD_CLAMAV_HOST',
+  'uploads.clamavPort': 'SHARKORD_CLAMAV_PORT',
+  'uploads.clamavFailClosed': 'SHARKORD_CLAMAV_FAIL_CLOSED',
   'webRtc.port': 'SHARKORD_WEBRTC_PORT',
   'webRtc.listenIp': 'SHARKORD_WEBRTC_LISTEN_IP',
   'webRtc.announcedAddress': 'SHARKORD_WEBRTC_ANNOUNCED_ADDRESS',
