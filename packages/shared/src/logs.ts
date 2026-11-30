@@ -60,7 +60,9 @@ export enum ActivityLogType {
   PLUGIN_CAPABILITY_ACCESS_UPDATED = 'PLUGIN_CAPABILITY_ACCESS_UPDATED',
   PLUGIN_CAPABILITY_ACCESS_RESET = 'PLUGIN_CAPABILITY_ACCESS_RESET',
   // -------------------- MESSAGES --------------------
-  TOGGLED_MESSAGE_PIN = 'TOGGLED_MESSAGE_PIN'
+  TOGGLED_MESSAGE_PIN = 'TOGGLED_MESSAGE_PIN',
+  // -------------------- UPLOADS --------------------
+  BLOCKED_UPLOAD = 'BLOCKED_UPLOAD'
 }
 
 export type TActivityLogDetailsMap = {
@@ -260,6 +262,11 @@ export type TActivityLogDetailsMap = {
     channelId: number;
     pinned: boolean;
     pinnedBy?: number;
+  };
+  // -------------------- UPLOADS --------------------
+  [ActivityLogType.BLOCKED_UPLOAD]: {
+    fileName: string;
+    signature: string;
   };
 };
 

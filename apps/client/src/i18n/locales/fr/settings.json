@@ -510,6 +510,8 @@
   "pluginStorageUninstalled": "Désinstallé",
   "pluginStorageFiles_one": "{{count}} fichier",
   "pluginStorageFiles_other": "{{count}} fichiers",
+  "blockedUploadsTitle": "Envois bloqués",
+  "blockedUploadsDesc": "Les derniers envois refusés par l’analyse antivirus. Rien n’en a été conservé.",
   "soundsLabel": "Sons de notification",
   "soundsDesc": "Jouer des sons pour les messages, l'activité des salons vocaux et les changements de connexion.",
   "messageSentSoundLabel": "Son de message envoyé",

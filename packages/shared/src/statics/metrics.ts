@@ -11,3 +11,12 @@ export type TPluginStorageUsage = {
   usedSpace: number;
   installed: boolean;
 };
+
+export type TBlockedUpload = {
+  id: number;
+  userId: number | null;
+  userName: string | null;
+  fileName: string;
+  signature: string;
+  createdAt: number;
+};

@@ -58,6 +58,19 @@ struct StorageSettingsScreen: View {
                 }
             }
 
+            if let blocked = storage.blockedUploads, !blocked.isEmpty {
+                Section {
+                    ForEach(blocked) { upload in
+                        BlockedUploadRow(upload: upload)
+                    }
+                } header: {
+                    Text("Blocked Uploads")
+                } footer: {
+                    Text("The latest uploads the malware scanner refused. Nothing from them was kept.")
+                        .wrappingFooter()
+                }
+            }
+
             Section {
                 Toggle("Allow Uploads", isOn: settings.storageUploadEnabled)
                 Toggle("File Sharing in Direct Messages", isOn: settings.storageFileSharingInDirectMessages)
@@ -371,5 +384,30 @@ private struct SizeRow: View {
         }
 
         value = min(max(number * unit, range.lowerBound), range.upperBound)
+    }
+}
+
+private struct BlockedUploadRow: View {
+    let upload: AdminStorage.BlockedUpload
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(upload.fileName)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                Spacer(minLength: 8)
+
+                Text(upload.date, format: .relative(presentation: .named))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Text("\(upload.userName ?? String(localized: "Unknown User")) · \(upload.signature)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
     }
 }

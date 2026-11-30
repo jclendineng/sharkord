@@ -1,4 +1,5 @@
 import {
+  ActivityLogType,
   getErrorMessage,
   UploadHeaders,
   type TUploadedFile
@@ -12,7 +13,9 @@ import { getUserByToken } from '../db/queries/users';
 import { fileManager } from '../helpers/file-manager';
 import { getWsInfo } from '../helpers/get-ws-info';
 import { logger } from '../logger';
+import { enqueueActivityLog } from '../queues/activity-log';
 import { scanFile } from '../utils/clamav';
+import { reportWarning } from '../utils/error-reporting';
 import { createRateLimiter } from '../utils/rate-limiters/rate-limiter';
 import {
   enforceHttpRateLimit,
@@ -34,6 +37,7 @@ const uploadRateLimiter = createRateLimiter({
 // with a clamd configured, a file is only kept once it scans clean. an answer of false means the
 // response has been sent and the file removed
 const passesMalwareScan = async (
+  req: http.IncomingMessage,
   res: http.ServerResponse,
   filePath: string,
   userId: number,
@@ -54,6 +58,13 @@ const passesMalwareScan = async (
       originalName,
       result.signature
     );
+    enqueueActivityLog({
+      type: ActivityLogType.BLOCKED_UPLOAD,
+      userId,
+      ip: getWsInfo(undefined, req)?.ip,
+      details: { fileName: originalName, signature: result.signature }
+    });
+    reportWarning(`Blocked an upload: ${result.signature}`);
     await fs.promises.rm(filePath, { force: true });
     sendJsonError(
       res,
@@ -198,7 +209,9 @@ const uploadFileRouteHandler = async (
         return;
       }
 
-      if (!(await passesMalwareScan(res, safePath, user.id, originalName))) {
+      if (
+        !(await passesMalwareScan(req, res, safePath, user.id, originalName))
+      ) {
         return;
       }
 

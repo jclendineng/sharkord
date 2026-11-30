@@ -2,6 +2,7 @@ import { getTRPCClient, type TRouterOutputs } from '@/lib/trpc';
 import {
   DELETED_USER_IDENTITY_AND_NAME,
   parseTrpcErrors,
+  type TBlockedUpload,
   type TCategory,
   type TChannel,
   type TChannelRolePermission,
@@ -156,15 +157,17 @@ export const useAdminStorage = () => {
     undefined
   );
   const [pluginStorage, setPluginStorage] = useState<TPluginStorageUsage[]>([]);
+  const [blockedUploads, setBlockedUploads] = useState<TBlockedUpload[]>([]);
 
   const fetchStorageSettings = useCallback(async () => {
     const trpc = getTRPCClient();
-    const { storageSettings, diskMetrics, pluginStorage } =
+    const { storageSettings, diskMetrics, pluginStorage, blockedUploads } =
       await trpc.others.getStorageSettings.query();
 
     setStorageSettings(storageSettings);
     setDiskMetrics(diskMetrics);
     setPluginStorage(pluginStorage);
+    setBlockedUploads(blockedUploads);
   }, []);
 
   const { loading, refetch } = useAdminLoad(fetchStorageSettings);
@@ -173,6 +176,7 @@ export const useAdminStorage = () => {
     storageSettings,
     diskMetrics,
     pluginStorage,
+    blockedUploads,
     refetch,
     loading
   };

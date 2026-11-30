@@ -510,6 +510,8 @@
   "pluginStorageUninstalled": "已卸载",
   "pluginStorageFiles_one": "{{count}} 个文件",
   "pluginStorageFiles_other": "{{count}} 个文件",
+  "blockedUploadsTitle": "已拦截的上传",
+  "blockedUploadsDesc": "恶意软件扫描最近拒绝的上传。这些文件均未保留。",
   "soundsLabel": "通知声音",
   "soundsDesc": "为消息、语音频道活动和连接变化播放声音。",
   "messageSentSoundLabel": "消息发送声音",
