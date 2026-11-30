@@ -111,5 +111,5 @@ matching environment variables in the container template. Restart the container 
 
    Browsers send their reports to the Sharkord server's `/error-report`, which passes them to
    Bugsink, so only Sharkord has to reach it.
-3. Check it: Bugsink shows the server as a release once the container restarts with the new
-   version, and an error from either side arrives as an issue.
+3. Check it: the next error on either side arrives in its Bugsink project as an issue, tagged
+   with the server version.
