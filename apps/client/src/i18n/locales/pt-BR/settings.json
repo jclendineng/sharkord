@@ -770,6 +770,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} definiu quem pode usar {{name}} de {{plugin}} como {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} redefiniu quem pode usar {{name}} de {{plugin}}",
     "BLOCKED_UPLOAD": "O envio {{name}} de {{user}} foi bloqueado",
-    "unknown": "{{user}}: {{type}}"
-  }
+    "unknown": "{{user}}: {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} limpou o registro de atividade"
+  },
+  "activityLogClear": "Limpar registro",
+  "activityLogClearTitle": "Limpar o registro de atividade?",
+  "activityLogClearMessage": "Todas as entradas são excluídas para sempre. Fica uma dizendo que você o limpou.",
+  "activityLogClearConfirm": "Limpar",
+  "activityLogCleared": "Registro de atividade limpo.",
+  "activityLogClearFailed": "Não foi possível limpar o registro de atividade."
 }

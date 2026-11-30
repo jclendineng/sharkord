@@ -1,7 +1,10 @@
+import { requestConfirmation } from '@/features/dialogs/actions';
+import { useCan } from '@/features/server/hooks';
 import { getTRPCClient } from '@/lib/trpc';
 import {
   ACTIVITY_LOG_CATEGORIES,
   getTrpcError,
+  Permission,
   type TActivityLogCategory,
   type TActivityLogEntry
 } from '@sharkord/shared';
@@ -14,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@sharkord/ui';
-import { X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -30,6 +33,8 @@ type TMemberFilter = { id: number; name: string };
 
 const ActivityLog = memo(() => {
   const { t } = useTranslation('settings');
+  const can = useCan();
+  const canClear = can(Permission.MANAGE_SETTINGS);
   const [entries, setEntries] = useState<TActivityLogEntry[]>([]);
   const [nextCursor, setNextCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,6 +91,27 @@ const ActivityLog = memo(() => {
     setMember(undefined);
   }, []);
 
+  const onClearLog = useCallback(async () => {
+    const confirmed = await requestConfirmation({
+      title: t('activityLogClearTitle'),
+      message: t('activityLogClearMessage'),
+      confirmLabel: t('activityLogClearConfirm'),
+      variant: 'danger'
+    });
+
+    if (!confirmed) return;
+
+    try {
+      const trpc = getTRPCClient();
+
+      await trpc.others.clearActivityLog.mutate();
+      toast.success(t('activityLogCleared'));
+      await fetchPage();
+    } catch (error) {
+      toast.error(getTrpcError(error, t('activityLogClearFailed')));
+    }
+  }, [fetchPage, t]);
+
   const filters = (
     <div className="flex flex-wrap items-center gap-2">
       <Select value={category} onValueChange={setCategory}>
@@ -105,6 +131,12 @@ const ActivityLog = memo(() => {
         <Button variant="outline" size="sm" onClick={onClearMember}>
           {member.name}
           <X className="h-3 w-3" />
+        </Button>
+      )}
+      {canClear && (
+        <Button variant="outline" size="sm" onClick={onClearLog}>
+          <Trash2 className="h-3 w-3" />
+          {t('activityLogClear')}
         </Button>
       )}
     </div>

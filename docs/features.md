@@ -835,7 +835,21 @@ arguments, invite codes and the values of changed settings stay on the server, a
 looked up as they are now, empty when the thing they named has been deleted. The web client and
 the apps word each type from the same templates, and fall back to the type's name for one a newer
 server sends. The apps show the page only on a server that lists the `activity-log` feature.
-Code `apps/server/src/routers/others/get-activity-log.ts`,
+Entries are kept for a year, joins and disconnects for 30 days. A daily job at 04:00 deletes
+older ones in batches of 5,000; a limit of 0 keeps that kind for good:
+
+```ini
+[activityLog]
+keepDays=365
+connectionsKeepDays=30
+```
+
+`SHARKORD_ACTIVITY_LOG_KEEP_DAYS` and `SHARKORD_ACTIVITY_LOG_CONNECTIONS_KEEP_DAYS` set the same
+from the environment. Clear Log (the header on the web, the filter menu in the apps) empties the
+log for good after a confirmation. It takes both View activity log and Manage settings, and it
+leaves one entry saying who cleared it, so a cleared log can't pass for a quiet one. Code
+`apps/server/src/crons/prune-activity-log.ts`, `apps/server/src/helpers/clear-activity-log.ts`,
+`apps/server/src/routers/others/get-activity-log.ts`,
 `apps/client/src/components/server-screens/server-settings/activity-log`,
 `apps/ios/Sharkord/Views/Admin/ActivityLogScreen.swift`.
 

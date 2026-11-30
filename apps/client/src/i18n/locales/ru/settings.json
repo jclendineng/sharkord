@@ -787,6 +787,13 @@
     "PLUGIN_CAPABILITY_ACCESS_UPDATED": "{{user}} установил(а) доступ к {{name}} из {{plugin}}: {{mode}}",
     "PLUGIN_CAPABILITY_ACCESS_RESET": "{{user}} сбросил(а) доступ к {{name}} из {{plugin}}",
     "BLOCKED_UPLOAD": "Загрузка {{name}} от {{user}} заблокирована",
-    "unknown": "{{user}}: {{type}}"
-  }
+    "unknown": "{{user}}: {{type}}",
+    "ACTIVITY_LOG_CLEARED": "{{user}} очистил(а) журнал действий"
+  },
+  "activityLogClear": "Очистить журнал",
+  "activityLogClearTitle": "Очистить журнал действий?",
+  "activityLogClearMessage": "Все записи будут удалены навсегда. Останется одна запись о том, что вы его очистили.",
+  "activityLogClearConfirm": "Очистить",
+  "activityLogCleared": "Журнал действий очищен.",
+  "activityLogClearFailed": "Не удалось очистить журнал действий."
 }

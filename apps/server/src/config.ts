@@ -108,6 +108,12 @@ const zConfig = z.object({
     dsn: z.string().trim(),
     webDsn: z.string().trim()
   }),
+  // how many days activity log entries are kept, 0 keeps them for good. joins and disconnects,
+  // one of each for every reconnect, have a shorter limit of their own
+  activityLog: z.object({
+    keepDays: z.coerce.number().int().min(0),
+    connectionsKeepDays: z.coerce.number().int().min(0)
+  }),
   // an optional clamd that every upload is scanned with before it can be used. empty is off
   uploads: z.object({
     clamavHost: z.string().trim(),
@@ -203,6 +209,10 @@ const defaultConfig: TConfig = {
   errors: {
     dsn: '',
     webDsn: ''
+  },
+  activityLog: {
+    keepDays: 365,
+    connectionsKeepDays: 30
   },
   uploads: {
     clamavHost: '',
@@ -444,6 +454,9 @@ const envOverridesMap: Record<string, string> = {
   'push.relayUrl': 'SHARKORD_PUSH_RELAY_URL',
   'errors.dsn': 'SHARKORD_ERROR_DSN',
   'errors.webDsn': 'SHARKORD_ERROR_WEB_DSN',
+  'activityLog.keepDays': 'SHARKORD_ACTIVITY_LOG_KEEP_DAYS',
+  'activityLog.connectionsKeepDays':
+    'SHARKORD_ACTIVITY_LOG_CONNECTIONS_KEEP_DAYS',
   'uploads.clamavHost': 'SHARKORD_CLAMAV_HOST',
   'uploads.clamavPort': 'SHARKORD_CLAMAV_PORT',
   'uploads.clamavFailClosed': 'SHARKORD_CLAMAV_FAIL_CLOSED',
