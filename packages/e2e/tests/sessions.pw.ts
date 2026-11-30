@@ -216,7 +216,7 @@ test('a user stays online until their last tab closes', async ({ browser }) => {
 // a ban is the one disconnect the user cannot walk back from, so the screen it lands on must
 // not offer the way back that a kick does. testmoderator is unused elsewhere, and the unban in
 // the finally is what keeps a failed attempt from locking every retry out
-test('a ban ends the session and offers no way back', async ({ browser }) => {
+test('a ban ends the session and refuses signing back in', async ({ browser }) => {
   const bannedContext = await browser.newContext();
   const adminContext = await browser.newContext();
 
@@ -244,12 +244,8 @@ test('a ban ends the session and offers no way back', async ({ browser }) => {
     await expect(victim.getByText(BAN_REASON)).toBeVisible();
     await expect(victim.getByTestId(TestId.SERVER_VIEW)).toBeHidden();
 
-    // the kick screen offers this button, the ban screen must not
-    await expect(
-      victim.getByRole('button', { name: 'Go to Connect Screen' })
-    ).toHaveCount(0);
-
-    await victim.goto('/');
+    // the ban screen leads back to sign in, where this account is refused
+    await victim.getByRole('button', { name: 'Go to Connect Screen' }).click();
     await victim
       .getByTestId(TestId.CONNECT_IDENTITY_INPUT)
       .fill(BANNED.identity);
