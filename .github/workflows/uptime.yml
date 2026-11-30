@@ -4,8 +4,10 @@ name: Uptime
 # (space separated) answers. a failed run emails whoever owns the schedule, the way a failed CI
 # run does. nothing runs while the variable is empty, so a fork without one is left alone
 on:
+  # off the quarter hours, which github's scheduler delays or drops under load. schedules are
+  # best effort, so a run can still be late: this is a backstop, not the main monitor
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions: {}
