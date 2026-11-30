@@ -838,6 +838,11 @@ struct ComposerView: View {
     private func remove(_ attachment: PendingAttachment) {
         attachments.removeAll { $0.id == attachment.id }
 
+        // the error line is the failed upload's, so it goes with the last failed file
+        if attachment.state == .failed && !attachments.contains(where: { $0.state == .failed }) {
+            errorMessage = nil
+        }
+
         if let uploaded = attachment.uploaded {
             Task { await session.deleteTemporaryFile(uploaded) }
         }

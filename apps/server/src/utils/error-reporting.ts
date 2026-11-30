@@ -33,4 +33,12 @@ const reportError = (error: unknown) => {
   Sentry.captureException(error);
 };
 
-export { initErrorReporting, reportError };
+// for something that went right but someone should hear about. the message is what groups the
+// reports, so it names the kind of event and never the person or file behind it
+const reportWarning = (message: string) => {
+  if (!isEnabled) return;
+
+  Sentry.captureMessage(message, 'warning');
+};
+
+export { initErrorReporting, reportError, reportWarning };

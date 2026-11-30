@@ -521,6 +521,8 @@
   "pluginStorageUninstalled": "Удалён",
   "pluginStorageFiles_one": "{{count}} файл",
   "pluginStorageFiles_other": "{{count}} файлов",
+  "blockedUploadsTitle": "Заблокированные загрузки",
+  "blockedUploadsDesc": "Последние загрузки, отклонённые проверкой на вредоносное ПО. Из них ничего не сохранено.",
   "soundsLabel": "Звуки уведомлений",
   "soundsDesc": "Воспроизводить звуки для сообщений, активности в голосовых каналах и изменений подключения.",
   "messageSentSoundLabel": "Звук отправки сообщения",

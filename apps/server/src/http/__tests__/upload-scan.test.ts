@@ -1,8 +1,13 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { ActivityLogType } from '@sharkord/shared';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
+import { eq } from 'drizzle-orm';
 import net from 'net';
 import { uploadFile } from '../../__tests__/helpers';
+import { tdb } from '../../__tests__/setup';
 import { config } from '../../config';
+import { activityLog } from '../../db/schema';
 import { createSessionToken } from '../../helpers/sessions';
+import * as errorReporting from '../../utils/error-reporting';
 
 const originalUploads = { ...config.uploads };
 
@@ -54,7 +59,8 @@ describe('/upload with ClamAV', () => {
     }
   });
 
-  test('should refuse a file clamd finds malware in', async () => {
+  test('should refuse a file clamd finds malware in, log it and report it', async () => {
+    const reportWarning = spyOn(errorReporting, 'reportWarning');
     const clamd = await startFakeClamd((body) =>
       body.includes('EICAR')
         ? 'stream: Eicar-Test-Signature FOUND'
@@ -72,6 +78,23 @@ describe('/upload with ClamAV', () => {
       expect(await response.json()).toHaveProperty(
         'error',
         'This file was blocked because it contains malware.'
+      );
+
+      await Bun.sleep(20);
+
+      const entries = await tdb
+        .select({ userId: activityLog.userId, details: activityLog.details })
+        .from(activityLog)
+        .where(eq(activityLog.type, ActivityLogType.BLOCKED_UPLOAD));
+
+      expect(entries).toEqual([
+        {
+          userId: 1,
+          details: { fileName: 'note.txt', signature: 'Eicar-Test-Signature' }
+        }
+      ]);
+      expect(reportWarning).toHaveBeenCalledWith(
+        'Blocked an upload: Eicar-Test-Signature'
       );
     } finally {
       clamd.close();

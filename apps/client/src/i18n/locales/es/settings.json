@@ -510,6 +510,8 @@
   "pluginStorageUninstalled": "Desinstalado",
   "pluginStorageFiles_one": "{{count}} archivo",
   "pluginStorageFiles_other": "{{count}} archivos",
+  "blockedUploadsTitle": "Subidas bloqueadas",
+  "blockedUploadsDesc": "Las últimas subidas que rechazó el análisis de malware. No se guardó nada de ellas.",
   "soundsLabel": "Sonidos de notificación",
   "soundsDesc": "Reproducir sonidos para mensajes, actividad en canales de voz y cambios de conexión.",
   "messageSentSoundLabel": "Sonido de mensaje enviado",
