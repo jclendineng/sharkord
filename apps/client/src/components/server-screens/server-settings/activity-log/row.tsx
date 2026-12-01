@@ -60,7 +60,7 @@ const ActivityLogRow = memo(
             {entry.userId && (
               <button
                 type="button"
-                className="hover:underline"
+                className="text-left hover:underline"
                 onClick={onUserClick}
               >
                 {t('activityLogOnlyMember', { user: userName })}
