@@ -673,8 +673,8 @@ With a ClamAV daemon set, every upload is streamed to it (clamd's `INSTREAM`) on
 received and before it can be attached, set as an avatar or used anywhere else. A file it flags is
 deleted and the upload answered with 422, "This file was blocked because it contains malware.",
 and the server log records who sent it and the signature found. Each block is also written to the
-activity log, and Server Settings, Storage lists the latest 20 with who sent the file, its name, the
-signature and when, on the web and in the apps. With error reporting set, every block is sent as a
+activity log, where Blocked Uploads shows who sent the file, its name, the signature and when, on
+the web and in the apps. With error reporting set, every block is sent as a
 warning named after the signature, so the reporting server can alert on the first of each kind.
 Off by default, since ClamAV
 needs about a gigabyte of memory for its signatures.

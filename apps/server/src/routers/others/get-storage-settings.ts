@@ -1,5 +1,4 @@
 import { Permission, type TStorageSettings } from '@sharkord/shared';
-import { getRecentBlockedUploads } from '../../db/queries/activity-log';
 import { getStorageUsageByPlugin } from '../../db/queries/files';
 import { getSettings } from '../../db/queries/server';
 import { getDiskMetrics } from '../../utils/metrics';
@@ -8,13 +7,11 @@ import { protectedProcedure } from '../../utils/trpc';
 const getStorageSettingsRoute = protectedProcedure.query(async ({ ctx }) => {
   await ctx.needsPermission(Permission.MANAGE_STORAGE);
 
-  const [settings, diskMetrics, pluginStorage, blockedUploads] =
-    await Promise.all([
-      getSettings(),
-      getDiskMetrics(),
-      getStorageUsageByPlugin(),
-      getRecentBlockedUploads()
-    ]);
+  const [settings, diskMetrics, pluginStorage] = await Promise.all([
+    getSettings(),
+    getDiskMetrics(),
+    getStorageUsageByPlugin()
+  ]);
 
   const storageSettings: TStorageSettings = {
     storageUploadEnabled: settings.storageUploadEnabled,
@@ -32,7 +29,7 @@ const getStorageSettingsRoute = protectedProcedure.query(async ({ ctx }) => {
     storageImageOptimizationQuality: settings.storageImageOptimizationQuality
   };
 
-  return { storageSettings, diskMetrics, pluginStorage, blockedUploads };
+  return { storageSettings, diskMetrics, pluginStorage };
 });
 
 export { getStorageSettingsRoute };

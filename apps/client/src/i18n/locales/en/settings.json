@@ -510,8 +510,6 @@
   "pluginStorageUninstalled": "Uninstalled",
   "pluginStorageFiles_one": "{{count}} file",
   "pluginStorageFiles_other": "{{count}} files",
-  "blockedUploadsTitle": "Blocked uploads",
-  "blockedUploadsDesc": "The latest uploads the malware scanner refused. Nothing from them was kept.",
   "soundsLabel": "Notification Sounds",
   "soundsDesc": "Play sounds for messages, voice channel activity and connection changes.",
   "messageSentSoundLabel": "Message Sent Sound",
