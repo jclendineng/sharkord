@@ -150,8 +150,9 @@ const ActivityLog = memo(() => {
     <SettingsSection
       title={t('activityLogTitle')}
       description={t('activityLogDesc')}
-      action={filters}
     >
+      {filters}
+
       {entries.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('activityLogEmpty')}</p>
       )}
