@@ -1,6 +1,9 @@
 import { resetApp } from '@/features/app/actions';
 import { resetDialogs } from '@/features/dialogs/actions';
-import { resetServerScreens } from '@/features/server-screens/actions';
+import {
+  forgetServerScreen,
+  resetServerScreens
+} from '@/features/server-screens/actions';
 import {
   cancelReconnect,
   clearServerSnapshot,
@@ -174,6 +177,7 @@ const cleanup = () => {
     // the tab's own session too, which a refresh picks back up whatever login automatically says
     removeSessionStorageItem(SessionStorageKey.TOKEN);
     clearServerSnapshot();
+    forgetServerScreen();
 
     // same reasoning, for a server that redirects straight to its identity provider
     suppressOidcAutoRedirect();

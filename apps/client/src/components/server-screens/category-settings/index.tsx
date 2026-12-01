@@ -8,10 +8,11 @@ import { General } from './general';
 
 type TCategorySettingsProps = TServerScreenBaseProps & {
   categoryId: number;
+  tab?: string;
 };
 
 const CategorySettings = memo(
-  ({ close, categoryId }: TCategorySettingsProps) => {
+  ({ close, categoryId, tab }: TCategorySettingsProps) => {
     const { t } = useTranslation('settings');
 
     const entries = useMemo<TSettingsEntry[]>(
@@ -31,6 +32,7 @@ const CategorySettings = memo(
         title={t('categorySettingsTitle')}
         close={close}
         entries={entries}
+        initialId={tab}
       />
     );
   }

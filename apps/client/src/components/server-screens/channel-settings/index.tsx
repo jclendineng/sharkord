@@ -12,50 +12,54 @@ import { Webhooks } from './webhooks';
 
 type TChannelSettingsProps = TServerScreenBaseProps & {
   channelId: number;
+  tab?: string;
 };
 
-const ChannelSettings = memo(({ close, channelId }: TChannelSettingsProps) => {
-  const { t } = useTranslation('settings');
+const ChannelSettings = memo(
+  ({ close, channelId, tab }: TChannelSettingsProps) => {
+    const { t } = useTranslation('settings');
 
-  const can = useCan();
+    const can = useCan();
 
-  const entries = useMemo<TSettingsEntry[]>(() => {
-    const all = [
-      {
-        id: 'general',
-        label: t('generalTab'),
-        icon: Settings,
-        content: <General channelId={channelId} />,
-        permission: Permission.MANAGE_CHANNELS
-      },
-      {
-        id: 'permissions',
-        label: t('permissionsTab'),
-        icon: Shield,
-        content: <ChannelPermissions channelId={channelId} />,
-        permission: Permission.MANAGE_CHANNEL_PERMISSIONS
-      },
-      {
-        id: 'webhooks',
-        label: t('webhooksTab'),
-        icon: Webhook,
-        content: <Webhooks channelId={channelId} />,
-        permission: Permission.MANAGE_CHANNELS
-      }
-    ];
+    const entries = useMemo<TSettingsEntry[]>(() => {
+      const all = [
+        {
+          id: 'general',
+          label: t('generalTab'),
+          icon: Settings,
+          content: <General channelId={channelId} />,
+          permission: Permission.MANAGE_CHANNELS
+        },
+        {
+          id: 'permissions',
+          label: t('permissionsTab'),
+          icon: Shield,
+          content: <ChannelPermissions channelId={channelId} />,
+          permission: Permission.MANAGE_CHANNEL_PERMISSIONS
+        },
+        {
+          id: 'webhooks',
+          label: t('webhooksTab'),
+          icon: Webhook,
+          content: <Webhooks channelId={channelId} />,
+          permission: Permission.MANAGE_CHANNELS
+        }
+      ];
 
-    return all
-      .filter((entry) => can(entry.permission))
-      .map(({ id, label, icon, content }) => ({ id, label, icon, content }));
-  }, [t, can, channelId]);
+      return all
+        .filter((entry) => can(entry.permission))
+        .map(({ id, label, icon, content }) => ({ id, label, icon, content }));
+    }, [t, can, channelId]);
 
-  return (
-    <SettingsShell
-      title={t('channelSettingsTitle')}
-      close={close}
-      entries={entries}
-    />
-  );
-});
+    return (
+      <SettingsShell
+        title={t('channelSettingsTitle')}
+        close={close}
+        entries={entries}
+        initialId={tab}
+      />
+    );
+  }
+);
 
 export { ChannelSettings };

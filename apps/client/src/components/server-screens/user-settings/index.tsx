@@ -27,9 +27,11 @@ import { Password } from './password';
 import { TwoFactor } from './password/two-factor';
 import { Profile } from './profile';
 
-type TUserSettingsProps = TServerScreenBaseProps;
+type TUserSettingsProps = TServerScreenBaseProps & {
+  tab?: string;
+};
 
-const UserSettings = memo(({ close }: TUserSettingsProps) => {
+const UserSettings = memo(({ close, tab }: TUserSettingsProps) => {
   const { t } = useTranslation('settings');
   const can = useCan();
   const userSettingsPlugins = useUserSettingsPlugins();
@@ -114,6 +116,7 @@ const UserSettings = memo(({ close }: TUserSettingsProps) => {
       close={close}
       entries={entries}
       pluginEntries={pluginEntries}
+      initialId={tab}
     />
   );
 });
