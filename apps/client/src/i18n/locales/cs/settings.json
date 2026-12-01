@@ -512,8 +512,6 @@
   "pluginStorageUninstalled": "Odinstalováno",
   "pluginStorageFiles_one": "{{count}} soubor",
   "pluginStorageFiles_other": "{{count}} souborů",
-  "blockedUploadsTitle": "Zablokovaná nahrávání",
-  "blockedUploadsDesc": "Poslední nahrávání, která antivirová kontrola odmítla. Nic z nich nebylo uloženo.",
   "soundsLabel": "Zvuky oznámení",
   "soundsDesc": "Přehrávat zvuky pro zprávy, aktivitu v hlasových kanálech a změny připojení.",
   "messageSentSoundLabel": "Zvuk odeslané zprávy",

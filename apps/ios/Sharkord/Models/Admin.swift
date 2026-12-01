@@ -225,24 +225,9 @@ struct AdminStorage: Decodable {
         var id: String { pluginId }
     }
 
-    // TBlockedUpload, uploads the malware scanner refused
-    struct BlockedUpload: Decodable, Identifiable {
-        let id: Int
-        let userName: String?
-        let fileName: String
-        let signature: String
-        let createdAt: Int
-
-        var date: Date {
-            Date(timeIntervalSince1970: TimeInterval(createdAt) / 1000)
-        }
-    }
-
     let storageSettings: Settings
     let diskMetrics: Disk
     let pluginStorage: [PluginUsage]
-    // missing on servers from before the list existed
-    let blockedUploads: [BlockedUpload]?
 }
 
 // plugins.get, TPluginInfo

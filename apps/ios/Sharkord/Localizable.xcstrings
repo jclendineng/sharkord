@@ -39644,52 +39644,6 @@
         }
       }
     },
-    "The latest uploads the malware scanner refused. Nothing from them was kept.": {
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Poslední nahrávání, která antivirová kontrola odmítla. Nic z nich nebylo uloženo."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las últimas subidas que rechazó el análisis de malware. No se guardó nada de ellas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les derniers envois refusés par l’analyse antivirus. Rien n’en a été conservé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli ultimi caricamenti rifiutati dalla scansione antimalware. Non è stato conservato nulla."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os últimos envios recusados pela verificação de malware. Nada deles foi mantido."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Последние загрузки, отклонённые проверкой на вредоносное ПО. Из них ничего не сохранено."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "恶意软件扫描最近拒绝的上传。这些文件均未保留。"
-          }
-        }
-      }
-    },
     "Unknown User": {
       "localizations": {
         "cs": {

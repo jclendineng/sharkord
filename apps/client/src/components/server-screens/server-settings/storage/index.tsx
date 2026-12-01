@@ -43,7 +43,6 @@ import {
 import { filesize } from 'filesize';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BlockedUploads } from './blocked-uploads';
 import { DiskMetrics } from './metrics';
 import { NumberInput } from './number-input';
 import { PluginStorageUsage } from './plugin-usage';
@@ -81,13 +80,8 @@ const toSizeLabel = (value: unknown) =>
 
 const Storage = memo(() => {
   const { t } = useTranslation('settings');
-  const {
-    storageSettings,
-    diskMetrics,
-    pluginStorage,
-    blockedUploads,
-    loading
-  } = useAdminStorage();
+  const { storageSettings, diskMetrics, pluginStorage, loading } =
+    useAdminStorage();
 
   const onSave = useCallback(async (values: TStorageSettings) => {
     const trpc = getTRPCClient();
@@ -243,8 +237,6 @@ const Storage = memo(() => {
       <DiskMetrics diskMetrics={diskMetrics!} />
 
       <PluginStorageUsage pluginStorage={pluginStorage} />
-
-      <BlockedUploads blockedUploads={blockedUploads} />
 
       <Group
         label={t('allowUploadsLabel')}

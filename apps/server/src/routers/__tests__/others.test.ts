@@ -18,7 +18,7 @@ import {
 import { TEST_SECRET_TOKEN } from '../../__tests__/seed';
 import { tdb } from '../../__tests__/setup';
 import { getSettings } from '../../db/queries/server';
-import { activityLog, logins, rolePermissions, users } from '../../db/schema';
+import { activityLog, logins, rolePermissions } from '../../db/schema';
 import * as loginHelpers from '../../helpers/logins';
 import { pluginManager } from '../../plugins';
 import { drainLoginsQueue } from '../../queues/logins';
@@ -355,71 +355,6 @@ describe('others router', () => {
       await expect(caller.others.getStorageSettings()).rejects.toThrow(
         'Insufficient permissions'
       );
-    });
-
-    test('should list blocked uploads newest first, with who sent them', async () => {
-      await tdb.insert(activityLog).values([
-        {
-          userId: 2,
-          type: ActivityLogType.BLOCKED_UPLOAD,
-          details: { fileName: 'old.zip', signature: 'Old-Signature' },
-          createdAt: 1000
-        },
-        {
-          userId: 2,
-          type: ActivityLogType.USER_KICKED,
-          details: { reason: undefined },
-          createdAt: 2000
-        },
-        {
-          userId: 1,
-          type: ActivityLogType.BLOCKED_UPLOAD,
-          details: { fileName: 'new.exe', signature: 'New-Signature' },
-          createdAt: 3000
-        }
-      ]);
-
-      const { caller } = await initTest(1);
-      const { blockedUploads } = await caller.others.getStorageSettings();
-      const [owner, member] = await Promise.all([
-        tdb
-          .select({ name: users.name })
-          .from(users)
-          .where(eq(users.id, 1))
-          .get(),
-        tdb
-          .select({ name: users.name })
-          .from(users)
-          .where(eq(users.id, 2))
-          .get()
-      ]);
-
-      expect(
-        blockedUploads.map(
-          ({ userId, userName, fileName, signature, createdAt }) => ({
-            userId,
-            userName,
-            fileName,
-            signature,
-            createdAt
-          })
-        )
-      ).toEqual([
-        {
-          userId: 1,
-          userName: owner!.name,
-          fileName: 'new.exe',
-          signature: 'New-Signature',
-          createdAt: 3000
-        },
-        {
-          userId: 2,
-          userName: member!.name,
-          fileName: 'old.zip',
-          signature: 'Old-Signature',
-          createdAt: 1000
-        }
-      ]);
     });
 
     test('should require both when the update mixes the two', async () => {
