@@ -76,7 +76,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - Stopping or updating the server closes every connection as a restart, so the apps reconnect at once, and finishes queued notifications and logs (up to 5 seconds) before it exits.
 - Uploads can be scanned with ClamAV before they're kept: set `clamavHost` under `[uploads]` in `config.ini`. A flagged file is refused. Off by default.
   - Each blocked upload shows in the activity log, under Blocked Uploads.
-  - Each block is also sent to the error reporting server as a warning, so it can alert you.
+  - Each block is also sent to the error reporting server as a warning, so it can alert you. A block of the same file as the last one is sent too.
   - Removing a blocked file in the apps clears its error from the message box.
 - A refresh in the web app reopens the settings screen and page you were on.
 - Server Settings has an Activity Log on the web and in the apps: joins, kicks and bans, changes to roles, channels, invites and emoji, plugin use and blocked uploads, newest first, filtered by kind or by member. Joins and disconnects show only under Members.

@@ -66,6 +66,10 @@ const initErrorReporting = () => {
     release: SERVER_VERSION,
     environment: IS_PRODUCTION ? 'production' : 'development',
     transport: loggingTransport,
+    // dedupe drops a report identical to the one before it, so a second blocked upload of the same
+    // file never arrived. the reporting server already groups repeats into one issue
+    integrations: (defaults) =>
+      defaults.filter(({ name }) => name !== 'Dedupe'),
     beforeSend: (event) => {
       logger.info(
         'Sending a %s report to the error reporting server',
