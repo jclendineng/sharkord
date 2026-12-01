@@ -1033,3 +1033,8 @@ and the open channel's first page replaces the saved messages, so ones deleted m
 linger. The copy lives only as long as the tab, is dropped on signing out, and a copy over 2 MB is
 not kept. Code `saveServerSnapshot` and `restoreServerSnapshot` in
 `apps/client/src/features/server/actions.ts`.
+
+An open settings screen (server, user, channel or category settings) and the page picked on it
+are kept in the same session storage, and open again once joining returns. Closing the screen or
+signing out forgets them, and a new tab starts on the channel. Code `restoreServerScreen` in
+`apps/client/src/features/server-screens/actions.ts`.

@@ -1,4 +1,5 @@
 import { useIsAppLoading, useIsPluginsLoading } from '@/features/app/hooks';
+import { restoreServerScreen } from '@/features/server-screens/actions';
 import {
   clearServerSnapshot,
   connect,
@@ -75,6 +76,8 @@ const AutoLoginController = memo(() => {
     setSessionStorageItem(SessionStorageKey.TOKEN, token);
 
     connect({ auto: true })
+      // a refresh comes back to the settings screen it was on, which needs the server joined
+      .then(restoreServerScreen)
       .catch((error) => {
         if (restored) {
           resetServerState();

@@ -1,6 +1,7 @@
 import { useModViewOpen } from '@/features/app/hooks';
 import { requestConfirmation } from '@/features/dialogs/actions';
 import { useDialogInfo } from '@/features/dialogs/hooks';
+import { rememberServerScreenTab } from '@/features/server-screens/actions';
 import { usePreventExit } from '@/hooks/use-prevent-exit';
 import { cn } from '@/lib/utils';
 import { Button, IconButton } from '@sharkord/ui';
@@ -76,6 +77,7 @@ const SettingsShell = memo(
         setForm(null);
         setSelectedId(id);
         setIsDrawerOpen(false);
+        rememberServerScreenTab(id);
       },
       [confirmLeave, selectedId]
     );
