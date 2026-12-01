@@ -7,6 +7,15 @@ let isEnabled = false;
 
 // the sdk drops a report it couldn't deliver without a word, so a wrong address or a reporting
 // server that refuses it would look the same as nothing going wrong
+// an envelope also carries session updates, only the ones holding a report are worth a line
+const hasEvent = (
+  envelope: Parameters<ReturnType<typeof Sentry.makeFetchTransport>['send']>[0]
+) => {
+  const [, items] = envelope;
+
+  return items.some(([header]) => header.type === 'event');
+};
+
 const loggingTransport = (
   options: Parameters<typeof Sentry.makeFetchTransport>[0]
 ) => {
@@ -24,6 +33,8 @@ const loggingTransport = (
             'The error reporting server refused a report (HTTP %d)',
             statusCode
           );
+        } else if (hasEvent(envelope)) {
+          logger.info('The error reporting server accepted a report');
         }
 
         return response;
@@ -56,6 +67,11 @@ const initErrorReporting = () => {
     environment: IS_PRODUCTION ? 'production' : 'development',
     transport: loggingTransport,
     beforeSend: (event) => {
+      logger.info(
+        'Sending a %s report to the error reporting server',
+        event.level ?? 'error'
+      );
+
       delete event.request;
       delete event.user;
       delete event.server_name;
@@ -87,7 +103,9 @@ const reportError = (error: unknown) => {
 const reportWarning = (message: string) => {
   if (!isEnabled) return;
 
-  Sentry.captureMessage(message, 'warning');
+  const eventId = Sentry.captureMessage(message, 'warning');
+
+  logger.info('Queued a warning for the error reporting server (%s)', eventId);
 };
 
 export { initErrorReporting, reportError, reportWarning };
