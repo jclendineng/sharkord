@@ -664,7 +664,10 @@ web client sends its reports to the server's `/error-report`, which passes them 
 are for `webDsn`, so the reporting server can stay on the private network. The web client only
 downloads the SDK when `/info` says reporting is on. Request data, the user and the page address
 are dropped before anything is sent. The apps report nothing themselves; their crashes reach
-Xcode's Organizer through Apple. Code `apps/server/src/utils/error-reporting.ts`,
+Xcode's Organizer through Apple. The server log says at startup whether reporting is on and
+which host and project it sends to (never the key), and warns whenever a report is refused or
+can't be delivered, which the SDK would otherwise drop without a word. Code
+`apps/server/src/utils/error-reporting.ts`,
 `apps/server/src/http/error-report.ts`, `apps/client/src/helpers/error-reporting.ts`.
 
 ## Scanning uploads for malware
