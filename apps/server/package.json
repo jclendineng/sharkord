@@ -58,7 +58,7 @@
     "ipaddr.js": "^2.5.0",
     "jsonwebtoken": "^9.0.3",
     "link-preview-js": "^5.0.1",
-    "mediasoup": "3.31.0",
+    "mediasoup": "3.34.1",
     "openid-client": "^6.8.8",
     "queue": "^7.0.0",
     "sanitize-html": "^2.18.1",
