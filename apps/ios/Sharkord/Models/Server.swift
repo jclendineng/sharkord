@@ -21,6 +21,12 @@ struct ServerInfo: Decodable {
         features?.contains(feature.rawValue) == true
     }
 
+    // upstream's server ends an sso sign in on its own web page and never hands it back to the
+    // app, so only a server that lists features can sign the app in through sso
+    var offersAppSSO: Bool {
+        oidcEnabled == true && features != nil
+    }
+
     // through the relay, the only way a server reaches the app
     var offersPush: Bool {
         pushRelayKey != nil && PushRelay.url != nil
