@@ -444,6 +444,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 ### Fixed
 
+- iPhone, iPad and Mac: Log in with SSO is hidden on upstream Sharkord servers, whose SSO finishes on their web page and never returns to the app. A server that only allows SSO says to sign in on the web instead.
 - iPad: the message box no longer sits off the bottom of the screen after signing in.
 - iPhone, iPad and Mac: the screens for adding a server and signing in are in every language the app speaks, not only English.
 - iPhone, iPad and Mac: a local address typed without http://, like 192.168.1.5:4991 or localhost:4991, connects over plain HTTP instead of failing. Names and addresses on the internet still default to HTTPS.

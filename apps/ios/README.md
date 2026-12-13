@@ -287,6 +287,9 @@ The app opens `/login/oidc` in an `ASWebAuthenticationSession` and the server re
 to `sharkord://oidc`. The browser's state cookie is not shared with the app, so the login is
 bound to a PKCE style challenge the app sends up and proves with its verifier on exchange.
 
+Upstream Sharkord's server ignores the challenge and always finishes on its web page, so the
+app only offers SSO on a server that lists `features` (`ServerInfo.offersAppSSO`).
+
 ## Push notifications
 
 Through the push relay, on any server whose `/info` publishes a `pushRelayKey`; a server whose

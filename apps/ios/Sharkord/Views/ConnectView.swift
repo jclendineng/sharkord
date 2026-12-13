@@ -411,7 +411,7 @@ struct ConnectView: View {
 
     @ViewBuilder
     private func ssoOption(title: String) -> some View {
-        if serverInfo?.oidcEnabled == true {
+        if serverInfo?.offersAppSSO == true {
             if serverInfo?.oidcDisableLocalLogin != true {
                 HStack(spacing: 12) {
                     Rectangle().fill(Theme.divider).frame(height: 1)
@@ -432,6 +432,10 @@ struct ConnectView: View {
                     .background(Theme.inputBackground, in: .rect(cornerRadius: 12))
             }
             .buttonStyle(.plain)
+        } else if serverInfo?.oidcEnabled == true && serverInfo?.oidcDisableLocalLogin == true {
+            Text("This server only allows signing in with SSO, which needs a newer server to work in the app. Sign in on the web for now, or ask an administrator to update the server.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.text)
         }
     }
 

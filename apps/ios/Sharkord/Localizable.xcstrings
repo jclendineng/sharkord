@@ -43337,6 +43337,52 @@
           }
         }
       }
+    },
+    "This server only allows signing in with SSO, which needs a newer server to work in the app. Sign in on the web for now, or ask an administrator to update the server.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento server povoluje přihlášení jen přes SSO, které v aplikaci vyžaduje novější server. Zatím se přihlaste na webu, nebo požádejte správce o aktualizaci serveru."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servidor solo permite iniciar sesión con SSO, que necesita un servidor más reciente para funcionar en la app. Por ahora inicia sesión en la web o pide a un administrador que actualice el servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce serveur n'autorise que la connexion par SSO, qui nécessite un serveur plus récent pour fonctionner dans l'app. Connectez-vous sur le web pour l'instant, ou demandez à un administrateur de mettre à jour le serveur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo server consente l'accesso solo con SSO, che nell'app richiede un server più recente. Per ora accedi dal web, oppure chiedi a un amministratore di aggiornare il server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servidor só permite entrar com SSO, que precisa de um servidor mais recente para funcionar no app. Por enquanto, entre pela web ou peça a um administrador para atualizar o servidor."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот сервер разрешает вход только через SSO, а для него в приложении нужен более новый сервер. Пока войдите через веб или попросите администратора обновить сервер."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此服务器仅允许通过 SSO 登录，而在应用中使用 SSO 需要更新的服务器。请暂时在网页上登录，或请管理员更新服务器。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
