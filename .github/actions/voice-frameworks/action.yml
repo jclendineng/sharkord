@@ -1,0 +1,26 @@
+name: 'Voice frameworks'
+description: 'Downloads the prebuilt voice frameworks the iOS and Mac app links'
+
+inputs:
+  token:
+    description: 'GitHub token to download the release with'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      working-directory: apps/ios/Packages/Mediasoup
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        # the voice frameworks are too big for git, they live on this release, see apps/ios/Packages/Mediasoup/README.md
+        FRAMEWORKS_RELEASE: mediasoup-0.13.2-mac2
+        MEDIASOUP_SHA256: 3ba43a06e09e898ef64489ecb00f555fa3fb42fceeb9d04313fae92a63602a20
+        WEBRTC_SHA256: 4fcb100582c6b225a94082a219ca3d7e19bdc78bb1ded5d2f52c94b5e4f84476
+      run: |
+        gh release download "$FRAMEWORKS_RELEASE" -R "$GITHUB_REPOSITORY" -p '*.xcframework.zip'
+        echo "$MEDIASOUP_SHA256  Mediasoup.xcframework.zip" | shasum -a 256 -c
+        echo "$WEBRTC_SHA256  WebRTC.xcframework.zip" | shasum -a 256 -c
+        ditto -x -k Mediasoup.xcframework.zip .
+        ditto -x -k WebRTC.xcframework.zip .
+        rm *.xcframework.zip
