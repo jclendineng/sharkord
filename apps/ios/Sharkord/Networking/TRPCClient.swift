@@ -3,6 +3,8 @@ import Foundation
 struct TRPCError: LocalizedError {
     let message: String
     let code: String?
+    // the route itself is missing, where a missing message or channel has the same code
+    var isMissingRoute = false
 
     var errorDescription: String? { message }
 
@@ -14,11 +16,6 @@ struct TRPCError: LocalizedError {
         }
 
         return !["TIMEOUT", "TOO_MANY_REQUESTS", "INTERNAL_SERVER_ERROR"].contains(code)
-    }
-
-    // the route itself is missing, where a missing message or channel has the same code
-    var isMissingRoute: Bool {
-        code == "NOT_FOUND" && message.hasPrefix("No procedure found")
     }
 }
 
@@ -284,12 +281,13 @@ final class TRPCClient {
             let code = error.data?.code
             // a route this server does not have yet, it runs an older sharkord than the app. an
             // input it does not take yet comes back as zod's issues, raw JSON, for the same reason
-            let isOlderServer = code == "NOT_FOUND" && error.message?.contains("-procedure on path") == true
+            let isMissingRoute = code == "NOT_FOUND" && error.message?.contains("-procedure on path") == true
+            let isOlderServer = isMissingRoute
                 || code == "BAD_REQUEST" && error.message?.hasPrefix("[") == true
             let message = isOlderServer
                 ? "This server needs to be updated to use this."
                 : error.message ?? "Unknown error"
-            let trpcError = TRPCError(message: message, code: code)
+            let trpcError = TRPCError(message: message, code: code, isMissingRoute: isMissingRoute)
 
             if pending[id] != nil {
                 resolve(id, with: .failure(trpcError))
