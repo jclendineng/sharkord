@@ -336,7 +336,12 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             return
         }
 
-        try? session.setPreferredInput(headset)
+        // already there, and asking would only hold the call on it
+        let input = session.currentRoute.inputs.first
+
+        if input?.uid != headset.uid {
+            try? session.setPreferredInput(headset)
+        }
     }
 
     // ios's processing, its voice isolation with it, cannot be turned down by the app, only passed

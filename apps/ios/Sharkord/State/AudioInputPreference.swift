@@ -36,6 +36,7 @@ enum AudioInputPreference {
     #if os(iOS)
     nonisolated private static let headsets: Set<AVAudioSession.Port> = [.bluetoothHFP, .headsetMic, .usbAudio]
     private static var observer: NSObjectProtocol?
+    private static var inputsObserver: NSObjectProtocol?
     nonisolated private static let hold = OSAllocatedUnfairLock(initialState: HeadsetHold())
     // a call's audio starting is a route change, and while it starts every session call waits on
     // the system's audio server: answered on the main thread, it froze the call sheet's rise for
@@ -64,13 +65,29 @@ enum AudioInputPreference {
             let reason = (notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
             let previousRoute = notification.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription
             let previousId = previousRoute?.inputs.first?.uid
+            let previousPort = previousRoute?.outputs.first?.portType.rawValue ?? "none"
 
             MainActor.assumeIsolated {
                 let gain = Float(AppSettings.shared.inputGain)
                 let pickedId = AppSettings.shared.inputDeviceId
 
                 queue.async {
+                    let currentPort = AVAudioSession.sharedInstance().currentRoute.outputs.first?.portType.rawValue ?? "none"
+
+                    Log.voice.notice("audio route \(previousPort, privacy: .public) to \(currentPort, privacy: .public), reason \(reason?.rawValue ?? 0)")
                     apply(gain: gain, pickedId: pickedId, reason: reason, previousId: previousId)
+                }
+            }
+        }
+
+        // all an app hears when airpods leave the ears. ios moves the call only once the app no
+        // longer prefers them, and a call that started on them had no route change to let go at
+        inputsObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.availableInputsChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                let pickedId = AppSettings.shared.inputDeviceId
+
+                queue.async {
+                    letGo(pickedId: pickedId)
                 }
             }
         }
@@ -167,8 +184,24 @@ enum AudioInputPreference {
         if isWanted {
             try? session.setPreferredInput(target)
         } else if picked == nil, session.preferredInput != nil {
-            // asked for once, then let go: a headset kept as the preferred one held the call after
-            // it was out of the ears, until the app was closed
+            try? session.setPreferredInput(nil)
+        }
+    }
+
+    // a headset is asked for once, then let go: kept as the preferred one it held the call after it
+    // was out of the ears, until the app was closed. never before the call is on it, which would
+    // leave a starting call on the speaker
+    nonisolated private static func letGo(pickedId: String?) {
+        let session = AVAudioSession.sharedInstance()
+
+        guard let preferred = session.preferredInput, preferred.uid != pickedId else {
+            return
+        }
+
+        let input = session.currentRoute.inputs.first
+
+        if input?.uid == preferred.uid {
+            Log.voice.notice("letting go of \(preferred.portType.rawValue, privacy: .public)")
             try? session.setPreferredInput(nil)
         }
     }

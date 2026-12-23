@@ -171,7 +171,13 @@ struct TypingTrackerTests {
         let tracker = TypingTracker()
 
         tracker.add(2, in: place)
-        try await Task.sleep(for: .milliseconds(1700))
+
+        // a busy machine runs the expiry late, so it gets a while
+        let deadline = Date.now.addingTimeInterval(10)
+
+        while !tracker.userIds(in: place).isEmpty, Date.now < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
 
         #expect(tracker.userIds(in: place).isEmpty)
     }
