@@ -259,8 +259,8 @@ anyone's camera), started from the voice bar, drawn through a sample buffer laye
 stays blank there. The native Mac app starts it when the window is minimized or the app is hidden,
 and has the rest of the call too: picking the mic and camera, hearing yourself, app audio,
 fit and fill, and a mirrored own camera. The call headers show signal bars from the connection's round trip and the
-packets lost in the last two seconds, with the numbers on a tap. The call sheet opens the
-system's Mic Mode panel and the app's own Video Effects sheet: the camera's preview, a grid of
+packets lost in the last two seconds, with the numbers on a tap. The call sheet opens
+the app's own Video Effects sheet: the camera's preview, a grid of
 reactions played with `performEffect(for:)`, Center Stage switched in the cooperative control
 mode, and Portrait and Studio Light shown as on or off (apps can only read those two, so a row
 opens the system panel to change them). Hand gestures play reactions too, since the camera picks

@@ -593,6 +593,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
   - A softer echo stays while both have their mic and speaker on. Deafen one of them, or use headphones on both.
 - Voice Isolation, a new noise suppression choice, keeps your voice and takes out the rest, like a baby crying or a fan.
   - Turn it on in Voice & Video or on the call card. It works on iPhone, iPad and Mac, and can change how you sound a little.
+  - Mic Mode is gone from the call card. It is still in Control Center during a call.
 - The mic meter in Voice & Video shows your mic during a call. It stayed empty until you left.
 - A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
   - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.

@@ -446,18 +446,6 @@ struct VoiceSheetSettings: View {
                 .onChange(of: settings.hearYourselfInCalls) { _, hears in
                     session.setHearsYourself(hears)
                 }
-
-                CardDivider()
-
-                // ios fills these panels only for a mic and a camera in use, before that they
-                // came up empty
-                SystemPanelRow(
-                    title: "Mic Mode",
-                    subtitle: "Voice Isolation or Wide Spectrum",
-                    systemImage: "mic.badge.plus",
-                    panel: .microphoneModes,
-                    unavailableReason: session.currentVoiceChannelId == nil ? "Join a voice channel first" : nil
-                )
             }
 
             SettingsCard(title: "Video", footnote: footnote) {
@@ -690,49 +678,6 @@ private struct NoiseSuppressionRow: View {
         .tint(Theme.header)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-    }
-}
-
-// the system's own panel for the mic or the camera, the ones control center shows during a call
-private struct SystemPanelRow: View {
-    let title: String
-    let subtitle: String
-    let systemImage: String
-    let panel: AVCaptureDevice.SystemUserInterface
-    // why it cannot open yet, shown in place of the subtitle
-    var unavailableReason: String?
-
-    var body: some View {
-        Button(action: show) {
-            HStack(spacing: 14) {
-                SettingIcon(systemImage: systemImage)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-
-                    Text(unavailableReason ?? subtitle)
-                        .font(.caption)
-                        .foregroundStyle(Theme.muted)
-                }
-
-                Spacer()
-
-                Image(systemName: "arrow.up.forward.app")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.muted)
-            }
-            .foregroundStyle(Theme.header)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .contentShape(.rect)
-            .opacity(unavailableReason == nil ? 1 : 0.5)
-        }
-        .buttonStyle(.plain)
-        .disabled(unavailableReason != nil)
-    }
-
-    private func show() {
-        AVCaptureDevice.showSystemUserInterface(panel)
     }
 }
 
