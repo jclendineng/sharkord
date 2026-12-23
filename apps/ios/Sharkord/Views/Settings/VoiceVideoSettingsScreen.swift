@@ -7,7 +7,8 @@ struct VoiceVideoSettingsScreen: View {
 
     @State private var settings = AppSettings.shared
     @State private var tester = MicrophoneTester()
-    @State private var hearYourself = false
+    // for the mic test only: it starts as calls have it, but a test does not change them
+    @State private var hearYourself = AppSettings.shared.hearYourselfInCalls
     @State private var isCameraPreviewOn = false
     @State private var cameraPosition = AVCaptureDevice.Position.front
     @State private var cameras: [AVCaptureDevice] = []
@@ -144,7 +145,7 @@ struct VoiceVideoSettingsScreen: View {
 
                         Spacer()
 
-                        Toggle("Hear Yourself", isOn: $hearYourself)
+                        Toggle("Hear Yourself", isOn: isInCall ? $settings.hearYourselfInCalls : $hearYourself)
                             .font(.subheadline)
                             .fixedSize()
                             .disabled(tester.isRunning)
@@ -244,9 +245,6 @@ struct VoiceVideoSettingsScreen: View {
                     subtitle: hearYourselfFooter,
                     isOn: $settings.hearYourselfInCalls
                 )
-                .onChange(of: settings.hearYourselfInCalls) { _, hears in
-                    servers.voiceSession?.setHearsYourself(hears)
-                }
             } header: {
                 SectionTitle("Voice Processing")
             } footer: {
@@ -314,6 +312,10 @@ struct VoiceVideoSettingsScreen: View {
         .onChange(of: settings.outputVolume) { _, volume in
             servers.voiceSession?.setOutputVolume(volume)
             tester.setOutputVolume(volume)
+        }
+        .onChange(of: settings.hearYourselfInCalls) { _, hears in
+            hearYourself = hears
+            servers.voiceSession?.setHearsYourself(hears)
         }
         .onChange(of: settings.noiseSuppression) { _, suppression in
             servers.voiceSession?.setVoiceIsolation(suppression == .isolation)

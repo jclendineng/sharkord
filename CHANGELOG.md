@@ -597,6 +597,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
   - With headphones on an iPhone it takes the place of the system's own processing, so the two never run on top of each other.
   - Mic Mode is gone from the call card. It is still in Control Center during a call.
 - The mic meter in Voice & Video shows your mic during a call. It stayed empty until you left.
+  - Hear Yourself next to it follows the setting for calls. It was always off.
 - A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
   - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.
 - A call moves to the phone when you take your AirPods out, or pick another output, and stays there. It went straight back to the AirPods until the app was closed.
