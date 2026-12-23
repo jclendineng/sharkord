@@ -22316,54 +22316,54 @@
         }
       }
     },
-    "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones.": {
+    "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones on both.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Run the mic test and set the level just above your room’s noise. Two devices in one room can still echo, so deafen one or use headphones."
+            "value": "Run the mic test and set the level just above your room’s noise. Two devices in one room can still echo, so deafen one or use headphones on both."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spusťte test mikrofonu a nastavte úroveň těsně nad hluk místnosti. Dvě zařízení v jedné místnosti mohou stále vytvářet ozvěnu, proto na jednom vypněte zvuk nebo použijte sluchátka."
+            "value": "Spusťte test mikrofonu a nastavte úroveň těsně nad hluk místnosti. Dvě zařízení v jedné místnosti mohou stále vytvářet ozvěnu, proto na jednom vypněte zvuk nebo použijte sluchátka na obou."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz la prueba de micro y pon el nivel justo por encima del ruido de la sala. Dos dispositivos en la misma sala aún pueden hacer eco, así que ensordece uno o usa auriculares."
+            "value": "Haz la prueba de micro y pon el nivel justo por encima del ruido de la sala. Dos dispositivos en la misma sala aún pueden hacer eco, así que ensordece uno o usa auriculares en ambos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lancez le test du micro et réglez le niveau juste au-dessus du bruit de la pièce. Deux appareils dans la même pièce peuvent encore créer un écho : coupez le son de l’un ou utilisez un casque."
+            "value": "Lancez le test du micro et réglez le niveau juste au-dessus du bruit de la pièce. Deux appareils dans la même pièce peuvent encore créer un écho : coupez le son de l’un ou utilisez un casque sur les deux."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvia la prova microfono e imposta il livello appena sopra il rumore della stanza. Due dispositivi nella stessa stanza possono ancora creare eco: disattiva l’audio di uno o usa le cuffie."
+            "value": "Avvia la prova microfono e imposta il livello appena sopra il rumore della stanza. Due dispositivi nella stessa stanza possono ancora creare eco: disattiva l’audio di uno o usa le cuffie su entrambi."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faça o teste de microfone e defina o nível logo acima do ruído do ambiente. Dois aparelhos no mesmo ambiente ainda podem causar eco, então silencie o som de um ou use fones."
+            "value": "Faça o teste de microfone e defina o nível logo acima do ruído do ambiente. Dois aparelhos no mesmo ambiente ainda podem causar eco, então silencie o som de um ou use fones nos dois."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запустите проверку микрофона и задайте уровень чуть выше шума в комнате. Два устройства в одной комнате всё равно могут давать эхо: отключите звук на одном или используйте наушники."
+            "value": "Запустите проверку микрофона и задайте уровень чуть выше шума в комнате. Два устройства в одной комнате всё равно могут давать эхо: отключите звук на одном или используйте наушники на обоих."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "运行麦克风测试，将电平设在略高于房间噪声的位置。同一房间内的两台设备仍可能产生回声，请将其中一台静听或使用耳机。"
+            "value": "运行麦克风测试，将电平设在略高于房间噪声的位置。同一房间内的两台设备仍可能产生回声，请将其中一台静听，或两台都使用耳机。"
           }
         }
       }

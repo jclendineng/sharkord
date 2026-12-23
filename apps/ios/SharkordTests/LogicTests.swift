@@ -261,11 +261,14 @@ struct CameraStartTests {
 
         session.voice = left
 
+        // held, so the start cannot finish before the call ends under it
+        left.queue.suspend()
+
         let start = Task { await session.startCamera(on: left, ownUserId: 1) }
 
-        // the start runs up to its wait, then the call ends under it
         await Task.yield()
         session.stopVoice()
+        left.queue.resume()
         await start.value
 
         #expect(!session.cameraEnabled)
@@ -320,5 +323,39 @@ struct NoiseGateTests {
 
     @Test func aGateThatIsOffPassesTheQuietestSound() {
         #expect(run([Float](repeating: 0.001, count: 20), threshold: nil).allSatisfy { $0 == 0.001 })
+    }
+}
+
+struct HowlGuardTests {
+    // readings a tenth of a second apart, each given as how loud it was in decibels, played at
+    // the guard's own gain as in a call
+    private func gain(after levels: [Double]) -> Double {
+        var howlGuard = HowlGuard()
+        var energy = 0.0
+
+        for (index, level) in levels.enumerated() {
+            energy += pow(10, level / 10) * howlGuard.gain * howlGuard.gain * 0.1
+            howlGuard.add(totalEnergy: energy, totalDuration: Double(index + 1) * 0.1, volume: howlGuard.gain)
+        }
+
+        return howlGuard.gain
+    }
+
+    // as loud as speech got in simulated calls, where it never held that for two seconds
+    @Test func speechPlaysAtFullVolume() {
+        let sentence = [Double](repeating: -2, count: 15) + [-8, -40]
+
+        #expect(gain(after: sentence + sentence + sentence) == 1)
+    }
+
+    @Test func aHowlIsTurnedDownUntilItIsBarelyHeard() {
+        #expect(gain(after: [Double](repeating: -1, count: 25)) == 0.5)
+        #expect(gain(after: [Double](repeating: -1, count: 90)) == 0.1)
+    }
+
+    @Test func theVolumeComesBackOnceItIsQuiet() {
+        let howl = [Double](repeating: -1, count: 25)
+
+        #expect(gain(after: howl + [Double](repeating: -50, count: 320)) == 1)
     }
 }

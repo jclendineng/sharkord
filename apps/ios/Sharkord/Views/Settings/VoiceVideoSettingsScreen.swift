@@ -43,7 +43,7 @@ struct VoiceVideoSettingsScreen: View {
             return String(localized: "The noise gate applies the next time you join a voice channel.")
         }
 
-        return String(localized: "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones.")
+        return String(localized: "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones on both.")
     }
 
     private var micFooter: String {

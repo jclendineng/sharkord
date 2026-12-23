@@ -589,6 +589,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- Two devices side by side in a call no longer howl without end. The app turns the other device's sound down within a few seconds, and back up once it has been quiet.
+  - A softer echo stays while both have their mic and speaker on. Deafen one of them, or use headphones on both.
 - A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
   - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.
 - A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.

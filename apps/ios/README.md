@@ -325,11 +325,16 @@ in `ServerListStore` until that server has loaded. Signing out drops that server
 [mediasoup-client-swift](https://github.com/VLprojects/mediasoup-client-swift). One send
 transport for the microphone, one receive transport for everyone else.
 
-Who is talking comes from webrtc's own stats: four times a second `audioLevels()` reads the
+Who is talking comes from webrtc's own stats: ten times a second `audioLevels()` reads the
 `audioLevel` of each audio consumer's `inbound-rtp` entry and of the microphone producer's
 `media-source`, and `SessionStore.speakingUserIds` lights anyone above a speech threshold for a
 moment after they stop. The app mixes everyone into one playback device, so it cannot measure
 each person's sound the way the web client's analysers do.
+
+The same readings feed a `HowlGuard` for each microphone heard. Two devices in one room play each
+other's mic back into it, and echo cancellation only knows a device's own speaker. Sound that
+stays at full level for two seconds, which speech never does, is turned down a step at a time until
+the loop dies, and comes back a step after 30 seconds without a howl.
 
 A lowered call is `VoiceBar` above the user bar on every device. It alone presents the call,
 through `ServerListStore.isCallPresented`, with a zoom transition whose source is the bar, so

@@ -775,7 +775,7 @@ extension SessionStore {
 
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: .milliseconds(250))
+                    try await Task.sleep(for: HowlGuard.interval)
                 } catch {
                     return
                 }
@@ -790,7 +790,7 @@ extension SessionStore {
 
                 tick += 1
 
-                if tick % 8 == 0 {
+                if tick % 20 == 0 {
                     let stats = await voice.networkStats()
 
                     self?.updateConnectionQuality(stats)
