@@ -61,6 +61,9 @@ const publishMessage = async (
 
   pubsub.publishFor(affectedUserIds, targetEvent, { ...message, clientNonce });
 
+  // an edit, a reaction or a finished link preview is not another message to read
+  if (type !== 'create') return;
+
   // thread replies should not increment the channel's unread count
   if (message.parentMessageId) return;
 

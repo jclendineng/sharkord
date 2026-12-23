@@ -347,6 +347,34 @@ describe('roles router', () => {
     expect(roles.find((r) => r.id === roleId)!.permissions.length).toBe(0);
   });
 
+  test('should not let a role manager delete a role holding a permission they lack or make it the default', async () => {
+    const { caller: owner } = await initTest();
+    const roleId = await owner.roles.add();
+
+    await owner.roles.update({
+      roleId,
+      name: 'Admins',
+      color: '#00ff00',
+      permissions: [Permission.MANAGE_SETTINGS],
+      storageQuotaOverrideEnabled: false,
+      storageSpaceQuota: 0
+    });
+
+    const { caller } = await initTest(5);
+
+    await expect(caller.roles.delete({ roleId })).rejects.toThrow(
+      'You cannot delete a role with permissions that you do not have.'
+    );
+    await expect(caller.roles.setDefault({ roleId })).rejects.toThrow(
+      'You cannot make a role default with permissions that you do not have.'
+    );
+
+    const roles = await owner.roles.getAll();
+    const role = roles.find((r) => r.id === roleId);
+
+    expect(role?.isDefault).toBe(false);
+  });
+
   test('should let a role manager edit a role holding a permission they lack', async () => {
     const { caller: owner } = await initTest();
     const roleId = await owner.roles.add();

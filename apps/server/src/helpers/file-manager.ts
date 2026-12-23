@@ -35,7 +35,8 @@ import { runHook } from '../plugins/run-hook';
  * 5. Storage limits are checked before finalizing save
  */
 
-const TEMP_FILE_TTL = 1000 * 60 * 1; // 1 minute
+// a file is uploaded when it is attached, so this has to outlast writing the message
+const TEMP_FILE_TTL = 1000 * 60 * 15; // 15 minutes
 
 const MAX_EXTENSION_BYTES = 32;
 

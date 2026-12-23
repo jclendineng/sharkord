@@ -912,6 +912,11 @@ export { onLoad, onUnload };
       expect('apiKey' in after.values).toBe(false);
       expect(after.secretsSet).toEqual(['apiKey']);
       expect(JSON.stringify(after)).not.toContain('super-secret-token');
+
+      const logs = pluginManager.getLogs('plugin-with-settings');
+
+      expect(JSON.stringify(logs)).toContain("Setting 'apiKey' updated to");
+      expect(JSON.stringify(logs)).not.toContain('super-secret-token');
     });
 
     // the plugin itself still reads the real value
