@@ -469,6 +469,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### Server and web client
 
+- Edits, reactions, pins, poll votes and link previews no longer add to the unread count.
+- A file attached to a message is kept for 15 minutes while the message is written, up from one.
 - Kicking and banning work again. Both failed with "First argument must be a valid error code number" and a ban was never saved, since Bun 1.4.4 refuses the close codes the server sent. A reason over 123 bytes failed the same way, and is now shortened for the kicked person's screen while the ban keeps it whole.
 - A sign in lasts until it is signed out, ended from the devices list or ended by a password change. Devices left unopened for a week were signed out, and come back signed in once the server is updated.
 - An app whose session was ended shows the sign in screen, where it sat on Reconnecting for good.
@@ -560,6 +562,11 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 - vite 8.4.5, domutils 4.1.2 and parse5 8.1.1, for a remote code execution in vite's development server and denial of service in the HTML parsing behind link previews and messages.
   - domutils carries a one line patch in `patches/`, putting back an export cheerio still needs. It can go once cheerio supports domutils 4.
+- Fixes brought over from upstream Sharkord:
+  - Someone with Manage Roles can no longer delete a role, or make it the default, when it holds permissions they don't have.
+  - Someone with Manage Channels can no longer read, edit or delete a private channel they can't see.
+  - A link preview connects to the address that was checked, so a host can't point the server at its own network by changing its answer in between.
+  - A plugin's secret settings are hidden in its log.
 - The owner role can no longer be made the default role, which would have made every new account an owner.
 - Development builds seed a random access token instead of `dev`, and warn when they listen on the network with rate limiting off.
 - Channel permissions can only be read or changed by someone who can see the channel, and only for permissions they hold, deleting a row included.

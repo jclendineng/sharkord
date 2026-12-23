@@ -41,6 +41,13 @@ const setDefaultRoleRoute = protectedProcedure
       message: 'The owner role cannot be the default role'
     });
 
+    // the same for any role above the caller's own, which would reach them too
+    invariant(await ctx.hasPermission(newDefaultRole.permissions), {
+      code: 'FORBIDDEN',
+      message:
+        'You cannot make a role default with permissions that you do not have.'
+    });
+
     db.transaction((tx) => {
       tx.update(roles)
         .set({ isDefault: false })

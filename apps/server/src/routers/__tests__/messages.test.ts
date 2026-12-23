@@ -25,6 +25,7 @@ import {
 } from '../../db/schema';
 import { eventBus } from '../../plugins/event-bus';
 import { pubsub } from '../../utils/pubsub';
+import * as wss from '../../utils/wss';
 
 describe('messages router', () => {
   test('should throw when user lacks permissions (edit - not own message)', async () => {
@@ -2770,6 +2771,38 @@ describe('messages.send client nonce', () => {
     });
 
     expect((await published).clientNonce).toBe('a-nonce');
+  });
+});
+
+describe('unread counts', () => {
+  test('should count a new message once, however often it changes after', async () => {
+    const { caller } = await initTest();
+    const events: ServerEvents[] = [];
+
+    spyOn(wss, 'getOnlineUserIds').mockReturnValue([1, 2]);
+
+    spyOn(pubsub, 'publishFor').mockImplementation(((
+      _userIds: unknown,
+      event: ServerEvents
+    ) => {
+      events.push(event);
+    }) as typeof pubsub.publishFor);
+
+    const messageId = await sendMessage(caller, {
+      channelId: 1,
+      content: '<p>hello</p>',
+      files: []
+    });
+
+    await caller.messages.edit({ messageId, content: '<p>hello there</p>' });
+    await caller.messages.toggleReaction({ messageId, emoji: 'thumbsup' });
+    await Bun.sleep(50);
+
+    const count = (wanted: ServerEvents) =>
+      events.filter((event) => event === wanted).length;
+
+    expect(count(ServerEvents.MESSAGE_UPDATE)).toBeGreaterThanOrEqual(2);
+    expect(count(ServerEvents.CHANNEL_READ_STATES_DELTA)).toBe(1);
   });
 });
 
