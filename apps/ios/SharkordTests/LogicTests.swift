@@ -329,6 +329,13 @@ struct HeadsetHoldTests {
 }
 
 struct VoiceIsolationTests {
+    @Test func itIsTheDefaultButNoPickIsLost() {
+        #expect(AppSettings.NoiseSuppression(saved: nil, oldSwitch: true) == .isolation)
+        #expect(AppSettings.NoiseSuppression(saved: nil, oldSwitch: false) == .none)
+        #expect(AppSettings.NoiseSuppression(saved: "standard", oldSwitch: true) == .standard)
+        #expect(AppSettings.NoiseSuppression(saved: "none", oldSwitch: true) == .none)
+    }
+
     // the rates of a phone or mac mic and of a bluetooth headset
     @Test(arguments: [48_000.0, 24_000, 16_000]) func aToneThatIsNoVoiceIsTakenOut(sampleRate: Double) throws {
         let isolation = try #require(VoiceIsolation(sampleRate: sampleRate, maxFrames: 8192))

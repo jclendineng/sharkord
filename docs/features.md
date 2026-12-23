@@ -274,7 +274,7 @@ call is torn down. A lowered call is the voice bar above the user bar on every d
 call zooms out of the bar and back into it, joining from a voice channel's sheet included. Each person under a voice
 channel is a row of its own: a tap opens their profile, a long press the member menu, which in a
 voice channel adds Move To for anyone with Move Members. The Voice & Video settings page follows
-the sections of Discord's. Its noise suppression is Voice Isolation, Standard or None: Voice
+the sections of Discord's. Its noise suppression is Voice Isolation (the default), Standard or None: Voice
 Isolation runs Apple's sound isolation on the mic inside the app, so a baby crying or a fan is taken
 out, on a Mac too. On an iPhone it takes the place of
 iOS's own processing on headphones, and stands back on the speaker while iOS isolates the voice

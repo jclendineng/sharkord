@@ -41,6 +41,11 @@ final class AppSettings {
         case standard
         // apple's sound isolation, see VoiceIsolation
         case isolation
+
+        // voice isolation until something else is picked. whoever had the switch off stays without
+        init(saved: String?, oldSwitch: Bool) {
+            self = saved.flatMap(Self.init(rawValue:)) ?? (oldSwitch ? .isolation : .none)
+        }
     }
 
     static let shared = AppSettings()
@@ -84,7 +89,7 @@ final class AppSettings {
     }
 
     // sends the mic only while it is louder than the threshold. on ios it needs MixingAudioDevice,
-    // so it is off by default and other calls keep webrtc's own device
+    // like voice isolation
     var noiseGate: Bool {
         didSet { defaults.set(noiseGate, forKey: Key.noiseGate) }
     }
@@ -182,8 +187,10 @@ final class AppSettings {
         ])
 
         echoCancellation = defaults.bool(forKey: Key.echoCancellation)
-        noiseSuppression = defaults.string(forKey: Key.noiseSuppressionMode).flatMap(NoiseSuppression.init(rawValue:))
-            ?? (defaults.bool(forKey: Key.noiseSuppression) ? .standard : .none)
+        noiseSuppression = NoiseSuppression(
+            saved: defaults.string(forKey: Key.noiseSuppressionMode),
+            oldSwitch: defaults.bool(forKey: Key.noiseSuppression)
+        )
         autoGainControl = defaults.bool(forKey: Key.autoGainControl)
         noiseGate = defaults.bool(forKey: Key.noiseGate)
         noiseGateThreshold = defaults.double(forKey: Key.noiseGateThreshold)

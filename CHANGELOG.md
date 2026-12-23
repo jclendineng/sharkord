@@ -592,7 +592,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - Two devices side by side in a call no longer howl without end. The app turns the other device's sound down within a few seconds, and back up once it has been quiet.
   - A softer echo stays while both have their mic and speaker on. Deafen one of them, or use headphones on both.
 - Voice Isolation, a new noise suppression choice, keeps your voice and takes out the rest, like a baby crying or a fan.
-  - Turn it on in Voice & Video or on the call card. It works on iPhone, iPad and Mac, and can change how you sound a little.
+  - It is on by default on iPhone, iPad and Mac, and can change how you sound a little. If you had picked something else or turned noise suppression off, that stays.
+  - Pick Standard or None in Voice & Video or on the call card, for example to play music in a call.
   - With headphones on an iPhone it takes the place of the system's own processing, so the two never run on top of each other.
   - Mic Mode is gone from the call card. It is still in Control Center during a call.
 - The mic meter in Voice & Video shows your mic during a call. It stayed empty until you left.

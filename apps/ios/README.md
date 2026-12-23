@@ -173,7 +173,7 @@ starts its engine again after a route change or an interruption, and builds it a
 sample rate moved.
 
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
-on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
+(so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
 user in Control Center, and does nothing for a Mac call. Run over the system's
 own, with AirPods, it cut into speech, so only one runs: on headphones the system's processing is
 bypassed for this one, on the speaker, where it cancels the echo, this one stands back. It adds about 60 ms, which the device
