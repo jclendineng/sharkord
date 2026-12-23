@@ -168,6 +168,15 @@ extension SessionStore {
             )
             #if os(iOS)
             AudioInputPreference.startOver()
+
+            if !Platform.isMac {
+                await reportCall(channelId, options: audioOptions)
+
+                // left, from the lock screen too, while ios took it
+                guard callPhase == .signalling(channelId) else {
+                    return
+                }
+            }
             #endif
 
             // a mac always needs it, it is what records the mic picked in voice settings
@@ -252,6 +261,41 @@ extension SessionStore {
         }
     }
 
+    #if os(iOS)
+    private func reportCall(_ channelId: Int, options: VoiceConnection.AudioOptions) async {
+        let partner = directMessagePartner(for: channelId)
+
+        await CallReporter.shared.start(
+            name: partner?.name ?? channel(channelId)?.name ?? "Sharkord",
+            isMuted: micMuted,
+            options: options,
+            handlers: CallReporter.Handlers(
+                onEnd: { [weak self] in
+                    Task { await self?.leaveVoice() }
+                },
+                onMute: { [weak self] muted in
+                    Task { await self?.followSystemMute(muted) }
+                },
+                onAudio: { [weak self] isActive in
+                    self?.mixingDevice?.setHeld(!isActive)
+                }
+            )
+        )
+
+        // a moderator can have muted it meanwhile
+        CallReporter.shared.setMuted(micMuted)
+    }
+
+    // a mic that has to stay closed, deafened or muted by a moderator, shows as muted again
+    private func followSystemMute(_ muted: Bool) async {
+        if muted != micMuted {
+            await toggleMicMuted()
+        }
+
+        CallReporter.shared.setMuted(micMuted)
+    }
+    #endif
+
     // the call's sheet slides off first and the call is left once it has: leaving at the tap
     // emptied the tiles and dropped the video while the sheet was still on its way down
     func leaveVoiceAfterClosing() async {
@@ -292,6 +336,10 @@ extension SessionStore {
                 self.joinSoundConnection = nil
 
                 #if os(iOS)
+                if AppSettings.shared.speakerByDefault {
+                    AudioInputPreference.leaveEarpiece()
+                }
+
                 await AudioInputPreference.settled()
                 #endif
 
@@ -668,15 +716,30 @@ extension SessionStore {
 
         producerSubscriptions = nil
 
+        #if os(iOS)
+        // another server's store stops too when it signs out, with the call not its own
+        let reportedId = currentVoiceChannelId == nil ? nil : CallReporter.shared.currentId
+        #endif
+
         // closing the call takes its audio down, which cut the leave sound short, so the call is
         // closed once the sound is over. its state goes now, as it would have
-        if playsLeaveSound, let voice {
+        let close: () -> Void = { [voice] in
+            voice?.close()
+
+            #if os(iOS)
+            if let reportedId {
+                CallReporter.shared.end(reportedId)
+            }
+            #endif
+        }
+
+        if playsLeaveSound {
             Task {
                 try? await Task.sleep(for: .milliseconds(350))
-                voice.close()
+                close()
             }
         } else {
-            voice?.close()
+            close()
         }
 
         voice = nil

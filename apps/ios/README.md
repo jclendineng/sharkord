@@ -174,6 +174,11 @@ sample rate moved. While Siri or a phone call has the sound the engine stays sto
 it takes the sound back and closes Siri. On AirPods Siri still closes: they end its recording
 themselves, just after they leave the call.
 
+On an iPhone or iPad `CallReporter` tells iOS about the call with CallKit, which is what the `voip`
+background mode is for. iOS then activates the audio session itself, so a join waits for that, two
+seconds at most. A phone call holds the call by taking the session away, and it is taken off hold
+when the phone call ends. A call iOS refuses goes on without it. It stays out of recents.
+
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 (so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
 user in Control Center, and does nothing for a Mac call. Run over the system's

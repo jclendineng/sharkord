@@ -430,6 +430,20 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         observers += [observer, returnObserver]
     }
+
+    // a phone call holding this one: ios takes the session away and gives it back, without an
+    // interruption to go by
+    func setHeld(_ isHeld: Bool) {
+        flags.withLock { $0.isInterrupted = isHeld }
+
+        delegate?.dispatchAsync { [weak self] in
+            if isHeld {
+                self?.engine.pause()
+            } else {
+                self?.followConfigurationChange()
+            }
+        }
+    }
     #endif
 
     // a mic plugged in or out, or the default one changing, stops the engine, and the new device

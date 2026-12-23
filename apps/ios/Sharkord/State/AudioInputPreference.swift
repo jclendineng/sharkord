@@ -132,6 +132,18 @@ enum AudioInputPreference {
         hold.withLock { $0.reset() }
     }
 
+    // a call ios activates the audio of can come up on the earpiece, default to speaker or not.
+    // any other output was picked, or is a headset
+    static func leaveEarpiece() {
+        queue.async {
+            let session = AVAudioSession.sharedInstance()
+
+            if session.currentRoute.outputs.first?.portType == .builtInReceiver {
+                try? session.overrideOutputAudioPort(.speaker)
+            }
+        }
+    }
+
     // the route changes a call's audio starting sets off, and the input picked after them, done.
     // a sound started before then was swallowed as the route moved under it
     static func settled() async {

@@ -194,7 +194,15 @@ final class SessionStore {
     // the channel this device was in until the account joined voice from another one, for
     // discord's banner offering to take it back
     var voiceTakenOverChannelId: Int?
-    var micMuted = false
+    var micMuted = false {
+        didSet {
+            #if os(iOS)
+            if currentVoiceChannelId != nil {
+                CallReporter.shared.setMuted(micMuted)
+            }
+            #endif
+        }
+    }
     var soundMuted = false
     @ObservationIgnored var wasMicOpenBeforeDeafen = false
     var isServerMuted = false

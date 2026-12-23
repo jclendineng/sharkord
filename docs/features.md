@@ -271,7 +271,9 @@ and incoming video, then audio and video cards. Joining and leaving a call play 
 join and leave chimes, and muting, deafening, the camera and screen sharing its clicks, and
 someone else joining, leaving or sharing in your call its softer sounds for them. Leaving a call lets its sheet slide away before the
 call is torn down. A lowered call is the voice bar above the user bar on every device, and the
-call zooms out of the bar and back into it, joining from a voice channel's sheet included. Each person under a voice
+call zooms out of the bar and back into it, joining from a voice channel's sheet included. On an
+iPhone or iPad iOS knows about the call too (CallKit), so it is on the lock screen, a phone call can hold
+it, and Siri or a headset's button can mute or end it. Each person under a voice
 channel is a row of its own: a tap opens their profile, a long press the member menu, which in a
 voice channel adds Move To for anyone with Move Members. The Voice & Video settings page follows
 the sections of Discord's. Its noise suppression is Voice Isolation (the default), Standard or None: Voice
