@@ -589,6 +589,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
+- Turning on the camera before a call has connected says to wait. It showed as on without sending anything.
 - Reactions and emoji management are left out for an account without the permission for them, as on the web. They showed, and only gave an error.
 - Quick reactions, the Add Reaction menu and Frequently Used only offer emoji the open server has. A custom emoji used on another server showed as its `:name:`.
 - On the Mac, a plugin's settings name each field once, and a number no longer has a stray 0 beside it.

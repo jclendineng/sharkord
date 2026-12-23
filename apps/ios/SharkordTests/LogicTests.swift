@@ -237,3 +237,52 @@ struct AvatarInitialsTests {
     }
 }
 
+@MainActor
+struct CameraStartTests {
+    private func connection() -> VoiceConnection {
+        VoiceConnection(
+            audioOptions: VoiceConnection.AudioOptions(
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                speakerByDefault: true,
+                outputVolume: 1
+            ),
+            mixingDevice: nil,
+            signal: { _, _ in Data() },
+            onFailure: {},
+            onVideo: { _, _ in }
+        )
+    }
+
+    @Test func aCallLeftWhileTheCameraStartsLeavesItOff() async {
+        let session = SessionStore(address: nil)
+        let left = connection()
+
+        session.voice = left
+
+        let start = Task { await session.startCamera(on: left, ownUserId: 1) }
+
+        // the start runs up to its wait, then the call ends under it
+        await Task.yield()
+        session.stopVoice()
+        await start.value
+
+        #expect(!session.cameraEnabled)
+        #expect(session.videoTracks.isEmpty)
+        #expect(session.toastMessage == nil)
+    }
+
+    @Test func theCameraStaysOffUntilTheCallConnects() async {
+        let session = SessionStore(address: nil)
+        let connecting = connection()
+
+        session.voice = connecting
+        await session.startCamera(on: connecting, ownUserId: 1)
+
+        #expect(!session.cameraEnabled)
+        #expect(session.toastMessage != nil)
+
+        session.stopVoice()
+    }
+}

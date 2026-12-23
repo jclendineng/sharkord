@@ -233,10 +233,10 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
         }
     }
 
-    // the local preview comes back through the handler under the caller's own id
-    func startCamera(ownUserId: Int) async throws {
-        try await onQueue {
-            try self.produceCamera(ownUserId: ownUserId)
+    // the own picture, for the tile
+    func startCamera() async throws -> VideoTrackBox {
+        try await onQueueResult {
+            try self.produceCamera()
         }
     }
 
@@ -622,9 +622,13 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
         screenSession?.isOnVP8 = true
     }
 
-    private func produceCamera(ownUserId: Int) throws {
-        guard let sendTransport, cameraSession == nil else {
-            return
+    private func produceCamera() throws -> VideoTrackBox {
+        if let cameraSession {
+            return VideoTrackBox(track: cameraSession.track)
+        }
+
+        guard let sendTransport else {
+            throw VoiceError(message: "Wait for the call to connect before turning on your camera.")
         }
 
         guard let device = captureDevice() else {
@@ -658,12 +662,7 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
 
         cameraSession = CameraSession(capturer: capturer, rotation: rotation, track: track, producer: producer, device: device)
 
-        let onVideo = onVideo
-        let box = VideoTrackBox(track: track)
-
-        Task { @MainActor in
-            onVideo(VoiceStreamKey(kind: .video, remoteId: ownUserId), box)
-        }
+        return VideoTrackBox(track: track)
     }
 
     // every camera a call can film with, which voice settings lists on a mac. webrtc's own list
