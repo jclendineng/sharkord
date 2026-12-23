@@ -444,6 +444,18 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 ### Fixed
 
+- iPhone, iPad and Mac: a busy or restarting server no longer signs you out. The app keeps trying instead, and waits the right time between tries.
+- iPhone, iPad and Mac: custom emoji sent from the app show as pictures on the web, and stay when the message is edited in the app.
+- Web: custom emoji sent from earlier versions of the app show as pictures.
+- iPhone, iPad and Mac, on upstream Sharkord servers:
+  - Joining works when a plugin has a conversation with you.
+  - Pinning and unpinning messages work on 0.0.35.
+  - Moderators with Manage Users see Kick, Ban and Assign Roles, and Pin Messages covers direct messages too.
+  - Saving a role works, permissions the server doesn't have are left out.
+  - Changing your picture or banner works without permission to upload files.
+  - A new account's recovery code is shown.
+  - A kick or ban shows its reason.
+  - Plugin settings that pick channels, roles or several options can be changed.
 - iPhone, iPad and Mac: Log in with SSO is hidden on upstream Sharkord servers, whose SSO finishes on their web page and never returns to the app. A server that only allows SSO says to sign in on the web instead.
 - iPad: the message box no longer sits off the bottom of the screen after signing in.
 - iPhone, iPad and Mac: the screens for adding a server and signing in are in every language the app speaks, not only English.

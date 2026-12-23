@@ -1,5 +1,5 @@
 import type { TJoinedMessage } from '@sharkord/shared';
-import { getPlainTextFromHtml } from '@sharkord/shared';
+import { getPlainTextFromHtml, MessageNodeType } from '@sharkord/shared';
 import { htmlToDOM, type DOMNode, type Element } from 'html-react-parser';
 import type {
   TFoundMedia,
@@ -72,6 +72,25 @@ const getYoutubeInfo = (
 // html-dom-parser builds its nodes from its own bundled copy of domhandler, so they are never
 // instances of the Element that html-react-parser exports and `instanceof` is always false
 const isElementNode = (node: DOMNode): node is Element => 'attribs' in node;
+
+// the name of an emoji whose element holds only :name:, never one that holds its own character
+const getEmojiNameFromText = (node: DOMNode): string | undefined => {
+  const parent = node.parent as DOMNode | null;
+
+  if (!parent || !isElementNode(parent) || !('data' in node)) return undefined;
+
+  const name = parent.attribs['data-name'];
+
+  if (
+    !name ||
+    parent.attribs['data-type'] !== MessageNodeType.EMOJI ||
+    node.data !== `:${name}:`
+  ) {
+    return undefined;
+  }
+
+  return name;
+};
 
 const collectLinkHrefs = (nodes: DOMNode[]): string[] =>
   nodes.flatMap((node) => {
@@ -192,6 +211,7 @@ export {
   extractMessageOpenGraph,
   extractYoutubeVideoIds,
   getDisplayHostname,
+  getEmojiNameFromText,
   getYoutubeInfo,
   getYoutubeVideoId,
   hasSpecializedLinkOverride,

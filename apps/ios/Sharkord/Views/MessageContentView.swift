@@ -96,11 +96,20 @@ struct MessageContentView: View {
             return Text(character)
         }
 
-        if let url = resolve(imageSource), let image = emojiCache.image(for: url, pointSize: size) {
+        if let url = customEmojiURL(name: name, imageSource: imageSource) ?? resolve(imageSource), let image = emojiCache.image(for: url, pointSize: size) {
             return Text("\(Image(platformImage: image))").baselineOffset(-size * 0.2)
         }
 
         return Text(":\(name):")
+    }
+
+    // the server's own copy of the emoji while it has one: the link a message keeps runs out
+    private func customEmojiURL(name: String, imageSource: String?) -> URL? {
+        guard imageSource?.contains("/public/") ?? true, let emoji = session.customEmoji(named: name) else {
+            return nil
+        }
+
+        return session.address?.fileURL(emoji.file)
     }
 
     // custom emoji are stored as a server relative /public path

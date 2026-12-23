@@ -290,6 +290,16 @@ bound to a PKCE style challenge the app sends up and proves with its verifier on
 Upstream Sharkord's server ignores the challenge and always finishes on its web page, so the
 app only offers SSO on a server that lists `features` (`ServerInfo.offersAppSSO`).
 
+## Upstream servers
+
+`SessionStore.isUpstreamServer` is true for a server whose `/info` lists no `features`. What the
+app does differently there:
+
+- Pins go through `messages.setPinned`, falling back to `messages.togglePin` before 0.0.35.
+- `Permission.upstreamEquivalent` maps the permissions this fork split off back to the wider one,
+  and the role editor offers only those with `existsUpstream`.
+- Kicks and bans close the socket with 4000 and 4001 rather than 4100 and 4101.
+
 ## Push notifications
 
 Through the push relay, on any server whose `/info` publishes a `pushRelayKey`; a server whose

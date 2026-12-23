@@ -1,6 +1,52 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@\n\nIf you forget your password, this code lets you set a new one. It is only shown once, so keep it somewhere safe.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\nPokud zapomenete heslo, tímto kódem si nastavíte nové. Zobrazí se pouze jednou, proto si jej uložte na bezpečné místo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\nSi olvidas tu contraseña, este código te permite establecer una nueva. Solo se muestra una vez, así que guárdalo en un lugar seguro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\nSi vous oubliez votre mot de passe, ce code vous permet d'en définir un nouveau. Il n'est affiché qu'une seule fois, conservez-le en lieu sûr."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\nSe dimentichi la password, questo codice ti permette di impostarne una nuova. Viene mostrato una sola volta, quindi conservalo in un posto sicuro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\nSe você esquecer sua senha, este código permite definir uma nova. Ele é exibido apenas uma vez, então guarde-o em um lugar seguro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\nЕсли вы забудете пароль, этот код позволит задать новый. Он показывается только один раз, поэтому сохраните его в надёжном месте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n\n如果你忘记了密码，可以用此恢复码设置新密码。它只会显示一次，请妥善保存。"
+          }
+        }
+      }
+    },
     "Check your other device": {
       "localizations": {
         "cs": {
@@ -89,6 +135,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "在显示代码的设备上批准登录。它在“设置”的“登录另一台设备”中等待。"
+          }
+        }
+      }
+    },
+    "I've saved it": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložil(a) jsem si ho"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya lo he guardado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je l'ai enregistré"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ho salvato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já salvei"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я сохранил(а) код"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已保存"
+          }
+        }
+      }
+    },
+    "Save your recovery code": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložte si obnovovací kód"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda tu código de recuperación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez votre code de récupération"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva il tuo codice di recupero"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salve seu código de recuperação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраните код восстановления"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存你的恢复码"
           }
         }
       }

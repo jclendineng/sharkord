@@ -211,12 +211,16 @@ private struct RoleEditor: View {
     @State private var isSaving = false
     @State private var isConfirmingDelete = false
 
+    private var offeredPermissions: [Permission] {
+        session.isUpstreamServer ? Permission.allCases.filter(\.existsUpstream) : Permission.allCases
+    }
+
     private var memberPermissions: [Permission] {
-        Permission.allCases.filter { !$0.isAdmin }
+        offeredPermissions.filter { !$0.isAdmin }
     }
 
     private var adminPermissions: [Permission] {
-        Permission.allCases.filter(\.isAdmin)
+        offeredPermissions.filter(\.isAdmin)
     }
 
     var body: some View {

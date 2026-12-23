@@ -238,7 +238,7 @@ extension SessionStore {
         var fileId: String?
 
         if let fileURL {
-            fileId = try await UploadAPI.upload(fileAt: fileURL, name: fileURL.lastPathComponent, to: address, token: token).id
+            fileId = try await UploadAPI.upload(fileAt: fileURL, name: fileURL.lastPathComponent, to: address, token: token, isProfileImage: true).id
         }
 
         try await client.mutation(kind.rawValue, input: ImageInput(fileId: fileId))

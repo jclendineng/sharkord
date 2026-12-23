@@ -43,7 +43,7 @@ extension SessionStore {
             }
 
             try await join(handshakeHash: handshake.handshakeHash, password: nil, on: client)
-        } catch let error as TRPCError where error.code != nil {
+        } catch let error as TRPCError where error.refusesSignIn {
             // a connection replaced meanwhile, coming back to the app while reconnecting, is
             // not a reason to sign out of the one that took over
             guard client === self.client else {
@@ -53,7 +53,9 @@ extension SessionStore {
             // the server answered and refused, retrying with the same token will not help
             signOut(message: error.message)
         } catch {
-            guard client === self.client else {
+            // a socket that closed has already been told to handleClose, a second reconnect here
+            // counted every drop twice
+            guard client === self.client, !client.isClosed else {
                 return
             }
 
@@ -530,6 +532,7 @@ extension SessionStore {
             directMessages[index] = DirectMessageConversation(
                 channelId: conversation.channelId,
                 userId: conversation.userId,
+                pluginId: conversation.pluginId,
                 lastMessageAt: message.createdAt,
                 lastMessagePreview: HTMLText.plainText(from: message.content ?? ""),
                 lastMessageUserId: message.userId,
@@ -571,11 +574,11 @@ extension SessionStore {
             signOut(message: String(localized: "Your session has ended. Sign in again."))
         // the token went with the kick, so a reconnect could only be refused, and the reason
         // would never be seen. the web shows the same on its disconnected screen
-        case .connectionLost(let code, let reason) where code == TRPCClient.kickedCloseCode:
+        case .connectionLost(let code, let reason) where TRPCClient.kickedCloseCodes.contains(code):
             signOut(message: reason.isEmpty
                 ? String(localized: "You were kicked from the server.")
                 : String(localized: "You were kicked from the server: \(reason)"))
-        case .connectionLost(let code, let reason) where code == TRPCClient.bannedCloseCode:
+        case .connectionLost(let code, let reason) where TRPCClient.bannedCloseCodes.contains(code):
             signOut(message: reason.isEmpty
                 ? String(localized: "You were banned from the server.")
                 : String(localized: "You were banned from the server: \(reason)"))

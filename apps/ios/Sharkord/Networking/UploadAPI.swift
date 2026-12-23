@@ -8,7 +8,7 @@ enum UploadAPI {
         let error: String
     }
 
-    static func upload(fileAt fileURL: URL, name: String, to address: ServerAddress, token: String) async throws -> TemporaryFile {
+    static func upload(fileAt fileURL: URL, name: String, to address: ServerAddress, token: String, isProfileImage: Bool = false) async throws -> TemporaryFile {
         let mimeType = UTType(filenameExtension: (name as NSString).pathExtension)?.preferredMIMEType
             ?? "application/octet-stream"
 
@@ -21,6 +21,11 @@ enum UploadAPI {
             name.trimmingCharacters(in: .whitespaces).addingPercentEncoding(withAllowedCharacters: .urlUnreservedAllowed),
             forHTTPHeaderField: "x-file-name"
         )
+
+        // upstream lets someone who can't upload files still change their own picture
+        if isProfileImage {
+            request.setValue("profile-image", forHTTPHeaderField: "x-upload-purpose")
+        }
 
         let (data, response) = try await URLSession.shared.upload(for: request, fromFile: fileURL)
 

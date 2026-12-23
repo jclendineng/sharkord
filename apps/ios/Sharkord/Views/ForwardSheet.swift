@@ -14,7 +14,7 @@ struct ForwardSheet: View {
 
     private var conversations: [DirectMessageConversation] {
         session.directMessages.filter { conversation in
-            query.isEmpty || session.usersById[conversation.userId]?.name.localizedCaseInsensitiveContains(query) == true
+            query.isEmpty || session.conversationTitle(for: conversation.channelId).localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -43,9 +43,9 @@ struct ForwardSheet: View {
                         ForEach(conversations) { conversation in
                             destination(conversation.channelId) {
                                 HStack(spacing: 12) {
-                                    AvatarView(user: session.usersById[conversation.userId], size: 30, showsStatus: true)
+                                    AvatarView(user: session.directMessagePartner(for: conversation.channelId), size: 30, showsStatus: true)
 
-                                    Text(session.usersById[conversation.userId]?.name ?? "Unknown")
+                                    Text(session.conversationTitle(for: conversation.channelId))
                                 }
                             }
                         }

@@ -3,8 +3,20 @@ import Foundation
 struct TRPCError: LocalizedError {
     let message: String
     let code: String?
+    // the route itself is missing, where a missing message or channel has the same code
+    var isMissingRoute = false
 
     var errorDescription: String? { message }
+
+    // whether the server turned this account or its token down. a timeout, a rate limit or a
+    // server error passes, and signing out over one lost a token that still worked
+    var refusesSignIn: Bool {
+        guard let code else {
+            return false
+        }
+
+        return !["TIMEOUT", "TOO_MANY_REQUESTS", "INTERNAL_SERVER_ERROR"].contains(code)
+    }
 }
 
 // speaks the tRPC v11 websocket protocol the server exposes through applyWSSHandler.
@@ -30,7 +42,7 @@ final class TRPCClient {
     private var subscriptions: [Int: (Data) -> Void] = [:]
     private var receiveTask: Task<Void, Never>?
     private var keepAliveTask: Task<Void, Never>?
-    private var isClosed = false
+    private(set) var isClosed = false
     // the server turning the connection itself down, a revoked or expired token, so every call
     // still to come fails with that answer instead of looking like a dropped connection
     private var refusal: TRPCError?
@@ -269,12 +281,13 @@ final class TRPCClient {
             let code = error.data?.code
             // a route this server does not have yet, it runs an older sharkord than the app. an
             // input it does not take yet comes back as zod's issues, raw JSON, for the same reason
-            let isOlderServer = code == "NOT_FOUND" && error.message?.contains("-procedure on path") == true
+            let isMissingRoute = code == "NOT_FOUND" && error.message?.contains("-procedure on path") == true
+            let isOlderServer = isMissingRoute
                 || code == "BAD_REQUEST" && error.message?.hasPrefix("[") == true
             let message = isOlderServer
                 ? "This server needs to be updated to use this."
                 : error.message ?? "Unknown error"
-            let trpcError = TRPCError(message: message, code: code)
+            let trpcError = TRPCError(message: message, code: code, isMissingRoute: isMissingRoute)
 
             if pending[id] != nil {
                 resolve(id, with: .failure(trpcError))
@@ -325,9 +338,9 @@ final class TRPCClient {
     // the close code the server signs a refused token with, DisconnectCode.UNAUTHORIZED. the
     // refusal it also sends can arrive after the close, or not at all
     static let unauthorizedCloseCode = 4401
-    // DisconnectCode.KICKED and BANNED, sent with the moderator's reason
-    static let kickedCloseCode = 4100
-    static let bannedCloseCode = 4101
+    // DisconnectCode.KICKED and BANNED, sent with the moderator's reason, this fork's and upstream's
+    static let kickedCloseCodes = [4100, 4000]
+    static let bannedCloseCodes = [4101, 4001]
 
     // a refused token fails what was waiting as unauthorized, so connect signs out rather
     // than retrying the same token for good

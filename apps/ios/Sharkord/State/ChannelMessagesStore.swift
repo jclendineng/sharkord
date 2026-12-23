@@ -262,7 +262,7 @@ final class ChannelMessagesStore {
         unreadMarker = nil
 
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let content = trimmed.isEmpty ? "" : customEmojiSpans(in: HTMLText.messageHTML(fromMarkdown: trimmed, mentions: mentions))
+        let content = trimmed.isEmpty ? "" : messageHTML(from: trimmed, mentions: mentions)
         let replyTo = replyingTo
         // text alone shows at once. files have nothing to draw until the server has saved them,
         // and a slash command comes back as something else
@@ -364,32 +364,43 @@ final class ChannelMessagesStore {
     }
 
     // built once, rather than for every message sent
-    private static let emojiPattern = try? NSRegularExpression(pattern: ":([A-Za-z0-9_]+):")
+    private static let emojiPattern = try? NSRegularExpression(pattern: ":([A-Za-z0-9_-]+):")
 
     // the server's own emoji are picked as :name:, the web client stores them as spans it can
     // draw, so a name that matches one becomes that span. other colons stay text
-    private func customEmojiSpans(in html: String) -> String {
-        guard
-            !session.customEmojis.isEmpty,
-            let pattern = Self.emojiPattern
-        else {
+    private func messageHTML(from text: String, mentions: [ComposerMention]) -> String {
+        let html = HTMLText.messageHTML(fromMarkdown: text, mentions: mentions)
+
+        guard let address = session.address else {
             return html
         }
 
-        let names = Set(session.customEmojis.map(\.name))
+        return Self.customEmojiSpans(in: html, emojis: session.customEmojis, address: address)
+    }
+
+    static func customEmojiSpans(in html: String, emojis: [CustomEmoji], address: ServerAddress) -> String {
+        guard !emojis.isEmpty, let pattern = emojiPattern else {
+            return html
+        }
+
+        let emojisByName = Dictionary(emojis.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
         var result = html
 
         for match in pattern.matches(in: html, range: NSRange(html.startIndex..., in: html)).reversed() {
             guard
                 let whole = Range(match.range, in: html),
                 let nameRange = Range(match.range(at: 1), in: html),
-                names.contains(String(html[nameRange]))
+                let emoji = emojisByName[String(html[nameRange])]
             else {
                 continue
             }
 
-            // the name stays inside as text, a message of one emoji is then not an empty one
-            result.replaceSubrange(whole, with: "<span data-type=\"emoji\" data-name=\"\(html[nameRange])\">\(html[whole])</span>")
+            // the picture as the web's editor writes it, which is all the web draws a custom emoji
+            // from. relative, since the server drops a link to itself under a subpath
+            let query = address.fileURL(emoji.file).query().map { "?\($0)" } ?? ""
+            let source = "/public/\(emoji.file.name)\(query)".replacingOccurrences(of: "&", with: "&amp;")
+
+            result.replaceSubrange(whole, with: "<span data-name=\"\(emoji.name)\" data-type=\"emoji\" class=\"emoji-image\"><img src=\"\(source)\" alt=\"\(emoji.name) emoji\" draggable=\"false\"></span>")
         }
 
         return result
@@ -433,7 +444,7 @@ final class ChannelMessagesStore {
 
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        try await client.mutation("messages.edit", input: EditInput(messageId: message.id, content: HTMLText.messageHTML(fromMarkdown: trimmed, mentions: mentions)))
+        try await client.mutation("messages.edit", input: EditInput(messageId: message.id, content: messageHTML(from: trimmed, mentions: mentions)))
         composerMode = .composing
     }
 

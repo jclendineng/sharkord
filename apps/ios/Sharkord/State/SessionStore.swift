@@ -114,6 +114,8 @@ final class SessionStore {
     var ownUserHasPassword = true
     // set when a password sign in was right but two-factor is on, so the code field shows
     var needsTwoFactorCode = false
+    // a new account's recovery code from upstream's server, until it has been seen
+    var recoveryCode: String?
     // TOTP_REQUIRED_MESSAGE in packages/shared
     static let twoFactorRequiredMessage = "Enter the code from your authenticator app."
     var categories: [ChannelCategory] = []
@@ -286,8 +288,22 @@ final class SessionStore {
         ownUser?.roleIds.contains(Self.ownerRoleId) == true
     }
 
+    // upstream's server, or this fork's from before it listed its features. false until /info says
+    var isUpstreamServer: Bool {
+        serverInfo.map { $0.features == nil } ?? false
+    }
+
     func can(_ permission: Permission) -> Bool {
-        isOwner || ownPermissions.contains(permission.rawValue)
+        if isOwner || ownPermissions.contains(permission.rawValue) {
+            return true
+        }
+
+        // what this fork split off is still part of a wider permission on upstream's server
+        guard isUpstreamServer, let upstream = permission.upstreamEquivalent else {
+            return false
+        }
+
+        return ownPermissions.contains(upstream.rawValue)
     }
 
     // direct messages have their own pin permission, so pinning there can be allowed alone
@@ -370,6 +386,24 @@ final class SessionStore {
         Task {
             try? await perform("messages.signalTyping", TypingInput(channelId: channelId, parentMessageId: parentMessageId))
         }
+    }
+
+    // upstream replaced togglePin with setPinned in 0.0.35. this fork and older ones have only the
+    // toggle, which a missing setPinned falls back to
+    func setPinned(_ pinned: Bool, messageId: Int) async throws {
+        struct PinnedInput: Encodable {
+            let messageId: Int
+            let pinned: Bool
+        }
+
+        if serverInfo?.features == nil {
+            do {
+                try await perform("messages.setPinned", PinnedInput(messageId: messageId, pinned: pinned))
+                return
+            } catch let error as TRPCError where error.isMissingRoute {}
+        }
+
+        try await perform("messages.togglePin", ["messageId": messageId])
     }
 
     func perform<Input: Encodable>(_ path: String, _ input: Input) async throws {

@@ -339,7 +339,7 @@ private struct UnreadRow: View {
                         .frame(width: 32)
                 }
 
-                Text(channel.isDm ? partner?.name ?? "Direct Message" : channel.name)
+                Text(session.placeName(channelId: channel.id, channelName: channel.name))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.header)
                     .lineLimit(1)

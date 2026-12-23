@@ -4,9 +4,12 @@ import { getUrlFromServer } from '@/helpers/get-file-url';
 import { MessageNodeType, parseDomCommand } from '@sharkord/shared';
 import { type DOMNode } from 'html-react-parser';
 import { CommandOverride } from '../overrides/command';
-import { CustomEmojiOverride } from '../overrides/custom-emoji';
+import {
+  CustomEmojiOverride,
+  NamedCustomEmoji
+} from '../overrides/custom-emoji';
 import { MentionOverride } from '../overrides/mention';
-import { isElementNode } from './helpers';
+import { getEmojiNameFromText, isElementNode } from './helpers';
 
 const serializer = (domNode: DOMNode, messageId: number) => {
   try {
@@ -38,6 +41,12 @@ const serializer = (domNode: DOMNode, messageId: number) => {
       domNode.attribs.src = src;
 
       return undefined;
+    }
+
+    const namedEmoji = getEmojiNameFromText(domNode);
+
+    if (namedEmoji) {
+      return <NamedCustomEmoji name={namedEmoji} />;
     }
 
     if (isElementNode(domNode) && domNode.name === 'command') {
