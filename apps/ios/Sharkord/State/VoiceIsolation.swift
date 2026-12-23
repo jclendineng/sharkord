@@ -5,12 +5,27 @@ import AVFoundation
 // stays. the system's own Voice Isolation can only be turned on by the user, in control center,
 // and not at all for a mac call, which records without the system's voice processing
 nonisolated final class VoiceIsolation {
+    // out of complete silence the unit cuts the first 100 ms of a word, which it does not after the
+    // faintest noise. this one, about -75 dB, it takes out itself
+    private struct Hiss {
+        private var state: UInt32 = 1
+
+        // no system random numbers, this runs on the realtime input thread
+        mutating func next() -> Float {
+            state = state &* 1_664_525 &+ 1_013_904_223
+
+            return (Float(state) / Float(UInt32.max) * 2 - 1) * 0.0003
+        }
+    }
+
     // in seconds, what the unit holds the mic back by
     let latency: Double
 
     private let unit: AUAudioUnit
     private let render: AURenderBlock
+    private let scratch: UnsafeMutablePointer<Float>
     private var time = AudioTimeStamp()
+    private var hiss = Hiss()
 
     private static let description = AudioComponentDescription(
         componentType: kAudioUnitType_Effect,
@@ -53,7 +68,37 @@ nonisolated final class VoiceIsolation {
         self.unit = unit
         render = unit.renderBlock
         latency = unit.latency
+        scratch = .allocate(capacity: maxFrames)
         time.mFlags = .sampleTimeValid
+
+        // a second of it ahead of the call, or the call's first word would be cut
+        let silence = [Float](repeating: 0, count: 480)
+        var output = silence
+
+        for _ in 0..<Int(sampleRate) / silence.count {
+            _ = process(silence, into: &output, frames: silence.count)
+        }
+    }
+
+    deinit {
+        scratch.deallocate()
+    }
+
+    // the hiss for effect(), mixed into the mic ahead of it
+    static func hissNode(format: AVAudioFormat) -> AVAudioSourceNode {
+        var hiss = Hiss()
+
+        return AVAudioSourceNode(format: format) { _, _, frameCount, bufferList in
+            for buffer in UnsafeMutableAudioBufferListPointer(bufferList) {
+                let samples = buffer.mData?.assumingMemoryBound(to: Float.self)
+
+                for index in 0..<Int(frameCount) {
+                    samples?[index] = hiss.next()
+                }
+            }
+
+            return noErr
+        }
     }
 
     private static func setUp(_ unit: AUAudioUnit) {
@@ -67,6 +112,11 @@ nonisolated final class VoiceIsolation {
 
     // on the realtime input thread
     func process(_ input: UnsafePointer<Float>, into output: UnsafeMutablePointer<Float>, frames: Int) -> Bool {
+        for index in 0..<frames {
+            scratch[index] = input[index] + hiss.next()
+        }
+
+        let input = scratch
         let size = UInt32(frames * MemoryLayout<Float>.size)
         var flags = AudioUnitRenderActionFlags()
         var buffers = AudioBufferList(
@@ -80,7 +130,7 @@ nonisolated final class VoiceIsolation {
             if let data = buffer.mData {
                 memcpy(data, input, Int(size))
             } else {
-                wanted.pointee.mBuffers.mData = UnsafeMutableRawPointer(mutating: input)
+                wanted.pointee.mBuffers.mData = UnsafeMutableRawPointer(input)
             }
 
             return noErr

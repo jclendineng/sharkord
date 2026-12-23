@@ -17789,48 +17789,48 @@
         }
       }
     },
-    "Leave the voice channel to test your mic.": {
+    "The meter shows your mic in this call. Leave the voice channel to run the test.": {
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opusťte hlasový kanál, abyste mohli vyzkoušet mikrofon."
+            "value": "Ukazatel zobrazuje váš mikrofon v tomto hovoru. Test spustíte po opuštění hlasového kanálu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sal del canal de voz para probar tu micro."
+            "value": "El medidor muestra tu micrófono en esta llamada. Sal del canal de voz para hacer la prueba."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quittez le salon vocal pour tester votre micro."
+            "value": "L’indicateur montre votre micro dans cet appel. Quittez le salon vocal pour lancer le test."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esci dal canale vocale per provare il microfono."
+            "value": "L’indicatore mostra il tuo microfono in questa chiamata. Esci dal canale vocale per avviare il test."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saia do canal de voz para testar seu microfone."
+            "value": "O medidor mostra seu microfone nesta chamada. Saia do canal de voz para fazer o teste."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выйдите из голосового канала, чтобы проверить микрофон."
+            "value": "Индикатор показывает ваш микрофон в этом звонке. Чтобы запустить проверку, выйдите из голосового канала."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请离开语音频道以测试麦克风。"
+            "value": "电平表显示你在此通话中的麦克风。离开语音频道即可进行测试。"
           }
         }
       }

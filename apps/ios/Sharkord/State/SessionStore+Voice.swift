@@ -818,6 +818,8 @@ extension SessionStore {
         let threshold = 0.015
         let now = Date()
 
+        micLevel = micMuted ? 0 : own ?? 0
+
         for (userId, level) in remote where level > threshold {
             lastSpokeAt[userId] = now
         }

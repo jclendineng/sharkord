@@ -63,9 +63,15 @@ final class MicrophoneTester {
             // the unit gives silence for an interface with more channels than a stereo mic
             if settings.noiseSuppression == .isolation, format.channelCount <= 2 {
                 let isolation = VoiceIsolation.effect()
+                let hiss = VoiceIsolation.hissNode(format: format)
+                let mixer = AVAudioMixerNode()
 
                 engine.attach(isolation)
-                try engine.connectNode(input, to: isolation, format: format)
+                engine.attach(hiss)
+                engine.attach(mixer)
+                try engine.connectNode(input, to: mixer, format: format)
+                try engine.connectNode(hiss, to: mixer, format: format)
+                try engine.connectNode(mixer, to: isolation, format: format)
                 mic = isolation
             }
 

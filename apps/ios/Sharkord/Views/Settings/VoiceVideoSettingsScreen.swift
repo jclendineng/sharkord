@@ -61,7 +61,7 @@ struct VoiceVideoSettingsScreen: View {
 
     private var micFooter: String {
         if isInCall {
-            return String(localized: "Leave the voice channel to test your mic.")
+            return String(localized: "The meter shows your mic in this call. Leave the voice channel to run the test.")
         }
 
         return String(localized: "Talk and watch the meter move. Use headphones to hear yourself without feedback.")
@@ -128,7 +128,11 @@ struct VoiceVideoSettingsScreen: View {
                     Text("Mic Test")
                         .foregroundStyle(Theme.header)
 
-                    MicLevelMeter(level: tester.level, gateThreshold: settings.activeNoiseGateThreshold)
+                    if let voiceSession = servers.voiceSession {
+                        CallMicLevelMeter(session: voiceSession, gateThreshold: settings.activeNoiseGateThreshold)
+                    } else {
+                        MicLevelMeter(level: tester.level, gateThreshold: settings.activeNoiseGateThreshold)
+                    }
 
                     HStack {
                         Button(tester.isRunning ? "Stop Testing" : "Let's Check", action: toggleMicTest)
@@ -530,6 +534,18 @@ private struct RadioRow: View {
         .buttonStyle(.plain)
         .padding(.vertical, 4)
         .sensoryFeedback(.selection, trigger: isSelected)
+    }
+}
+
+private struct CallMicLevelMeter: View {
+    let session: SessionStore
+    let gateThreshold: Double?
+
+    var body: some View {
+        MicLevelMeter(
+            level: MicrophoneTester.meterLevel(decibels: 20 * log10(max(Float(session.micLevel), 0.000_001))),
+            gateThreshold: gateThreshold
+        )
     }
 }
 
