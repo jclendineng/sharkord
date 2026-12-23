@@ -575,6 +575,12 @@ Not yet: a server setting that makes it required
   sign up does. The web client passes the page's `?invite=` along, and the app sends the
   invite link pasted or opened on the sign up screen
   ([#840](https://github.com/Sharkord/sharkord/issues/840)).
+- **SSO on an existing account**: the first SSO sign in whose verified email matches an account
+  links the two and leaves nothing the account could be entered with before, since anyone can
+  sign up with an address that is not theirs (`helpers/oidc/link-account.ts`). The password stops
+  working, open sessions end, and two-factor, reset links and approved QR sign ins are removed.
+  Someone who wants a password as well needs a password reset link from a moderator, and an owner
+  can make their own. Accounts linked before this keep what they had.
 - **Generated avatars**: a member with no picture and no profile color of their own gets a
   two tone gradient whose hue comes from their id, `getAvatarGradient` in `packages/shared`,
   mirrored in the app's `AvatarView` ([#867](https://github.com/Sharkord/sharkord/issues/867)).

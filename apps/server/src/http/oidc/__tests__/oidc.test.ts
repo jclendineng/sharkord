@@ -1,5 +1,6 @@
 import {
   ActivityLogType,
+  DisconnectCode,
   MAX_USER_NAME_LENGTH,
   OidcError,
   sha256
@@ -10,6 +11,7 @@ import {
   beforeEach,
   describe,
   expect,
+  spyOn,
   test
 } from 'bun:test';
 import { createHash } from 'crypto';
@@ -24,19 +26,30 @@ import {
 import { TEST_SECRET_TOKEN } from '../../../__tests__/seed';
 import { findTestLog, tdb, testsBaseUrl } from '../../../__tests__/setup';
 import { config } from '../../../config';
+import { getUserByToken } from '../../../db/queries/users';
 import {
   activityLog,
   channelReadStates,
   files,
   invites,
+  loginRequests,
   oidcTransactions,
+  sessions,
   settings,
   userRoles,
-  users
+  users,
+  userTotp
 } from '../../../db/schema';
 import { createInvite } from '../../../helpers/invites';
+import {
+  answerLoginLink,
+  claimLoginLink,
+  createLoginLink
+} from '../../../helpers/login-links';
 import { oidcManager } from '../../../helpers/oidc/manager';
+import { createPasswordReset } from '../../../helpers/password-resets';
 import { appRouter } from '../../../routers';
+import * as wss from '../../../utils/wss';
 
 /**
  * Driven against a real provider (see fake-oidc-provider.ts) rather than a mocked
@@ -1018,6 +1031,150 @@ describe('using the issued token', () => {
     expect(
       initialData.users.find((user) => user.id === created!.id)?.name
     ).toBe('oidcuser');
+  });
+});
+
+// anyone can sign up with an address that is not theirs, so whoever made the account first has
+// to be left with no way into it once its owner signs in through the provider
+describe('linking an account someone made first', () => {
+  const USER_ID = 2;
+  const IDENTITY = 'testuser';
+  const PASSWORD = 'password123';
+
+  const post = (path: string, body: object) =>
+    fetch(`${testsBaseUrl}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+  const passwordLogin = () =>
+    post('/login', { identity: IDENTITY, password: PASSWORD });
+
+  const passwordToken = async () => {
+    const response = await passwordLogin();
+
+    expect(response.status).toBe(200);
+
+    const { token } = (await response.json()) as { token: string };
+
+    return token;
+  };
+
+  const getAccount = () =>
+    tdb.select().from(users).where(eq(users.id, USER_ID)).get();
+
+  beforeEach(() => {
+    provider.setClaims({ ...DEFAULT_CLAIMS, email: IDENTITY });
+  });
+
+  test('should refuse the old password and mark the account as having none', async () => {
+    await passwordToken();
+    await signIn();
+
+    const response = await passwordLogin();
+    const account = await getAccount();
+
+    expect(response.status).toBe(400);
+    expect(account!.oidcSub).toBe('oidc-subject-1');
+    expect(account!.passwordSet).toBe(false);
+  });
+
+  test('should end the old sessions and keep only the new one', async () => {
+    const oldToken = await passwordToken();
+    const newToken = await signIn();
+
+    const oldUser = await getUserByToken(oldToken);
+    const newUser = await getUserByToken(newToken);
+    const left = await tdb
+      .select()
+      .from(sessions)
+      .where(eq(sessions.userId, USER_ID));
+
+    expect(oldUser).toBeUndefined();
+    expect(newUser!.id).toBe(USER_ID);
+    expect(left).toHaveLength(1);
+  });
+
+  test('should close connections that are already open', async () => {
+    const disconnectUser = spyOn(wss, 'disconnectUser');
+
+    await signIn();
+
+    expect(disconnectUser).toHaveBeenCalledWith(
+      USER_ID,
+      DisconnectCode.KICKED,
+      'This account now signs in with single sign on'
+    );
+  });
+
+  test('should refuse a qr sign in approved before the link', async () => {
+    const { id, token } = await createLoginLink(USER_ID);
+    const claimKey = await claimLoginLink(id, {});
+
+    await answerLoginLink(id, true);
+    await signIn();
+
+    const response = await post('/login/link', { token, claimKey });
+
+    expect(response.status).toBe(400);
+  });
+
+  test('should drop two-factor, reset links and approved sign in requests', async () => {
+    const now = Date.now();
+    const reset = await createPasswordReset(USER_ID, 1);
+
+    await tdb.insert(userTotp).values({
+      userId: USER_ID,
+      secret: 'secret',
+      enabledAt: now,
+      createdAt: now
+    });
+    await tdb.insert(loginRequests).values({
+      id: 'request',
+      secretHash: 'hash',
+      pollKeyHash: 'hash',
+      userId: USER_ID,
+      status: 'approved',
+      createdAt: now,
+      expiresAt: now + 60_000
+    });
+
+    await signIn();
+
+    const response = await post('/password-reset', {
+      token: reset.token,
+      password: 'anotherpassword'
+    });
+    const totp = await tdb
+      .select()
+      .from(userTotp)
+      .where(eq(userTotp.userId, USER_ID));
+    const requests = await tdb
+      .select()
+      .from(loginRequests)
+      .where(eq(loginRequests.userId, USER_ID));
+
+    expect(response.status).toBe(400);
+    expect(totp).toHaveLength(0);
+    expect(requests).toHaveLength(0);
+  });
+
+  test('should keep earlier sessions when signing in again once linked', async () => {
+    const first = await signIn();
+
+    await signIn();
+
+    const user = await getUserByToken(first);
+
+    expect(user!.id).toBe(USER_ID);
+  });
+
+  test('should keep both sessions when two first sign ins cross', async () => {
+    const tokens = await Promise.all([signIn(), signIn()]);
+    const found = await Promise.all(tokens.map((t) => getUserByToken(t)));
+
+    expect(found.map((user) => user?.id)).toEqual([USER_ID, USER_ID]);
   });
 });
 
