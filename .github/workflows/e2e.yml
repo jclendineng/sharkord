@@ -2,8 +2,18 @@ name: E2E Tests
 
 on:
   pull_request:
+    # nothing here reads the app or the docs
+    paths-ignore:
+      - 'apps/ios/**'
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
   workflow_call:
+
+# a new push to a pull request replaces its run, any other run is its own
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

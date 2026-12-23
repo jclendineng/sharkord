@@ -894,7 +894,8 @@ The fork's server image is published to `ghcr.io/jclendineng/sharkord` by
 | `sha-<commit>` (e.g. `sha-7f99652`) | every build | pinning one exact build, or rolling back to it |
 | `<version>`, `<major>.<minor>` | a pushed `v*` git tag | a numbered release |
 
-`latest` and `development` move with every build; a `sha-` or version tag never changes. A
+A push that only changes the iOS and Mac app or the docs builds no image. `latest` and
+`development` move with every build; a `sha-` or version tag never changes. A
 `v*` tag pushed by the release workflow doesn't start this one (GitHub doesn't run workflows
 from the workflow token's pushes), so version tags come from a tag pushed by hand. The old
 `push` tag is gone: point a container still on it at `development`.

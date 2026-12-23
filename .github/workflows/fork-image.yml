@@ -9,6 +9,11 @@ on:
   push:
     branches: [main, development]
     tags: ['v*']
+    # the image has nothing from the app or the docs. a tag always builds
+    paths-ignore:
+      - 'apps/ios/**'
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 concurrency:

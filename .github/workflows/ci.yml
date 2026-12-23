@@ -1,11 +1,17 @@
 name: CI
 
 on:
+  # development only takes pull requests that passed here while up to date with it
   push:
-    branches: [main, development]
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
+
+# a new push to a pull request replaces its run, any other run is its own
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
