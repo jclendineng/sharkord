@@ -14,6 +14,7 @@ import { getUserByIdentity, getUserByOidcSub } from '../../db/queries/users';
 import { enqueueActivityLog } from '../../queues/activity-log';
 import { importOidcAvatar } from './avatar';
 import { OidcCallbackError } from './error';
+import { linkAccountToOidc } from './link-account';
 
 type TOidcClaims = Record<string, unknown>;
 
@@ -131,7 +132,14 @@ const resolveOidcUser = async (
       );
     }
 
-    await linkOidcSub(existingByIdentity.id, sub, issuer);
+    const unusablePasswordHash = await createUnusablePasswordHash();
+
+    linkAccountToOidc(
+      existingByIdentity.id,
+      sub,
+      issuer,
+      unusablePasswordHash.toString()
+    );
 
     const linked = await getUserByOidcSub(sub);
 
