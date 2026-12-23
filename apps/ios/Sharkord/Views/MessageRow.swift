@@ -438,21 +438,23 @@ private struct MessageHoverBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(FrequentExpressions.emoji.filter(session.hasEmoji).prefix(3), id: \.self) { shortcode in
-                Button {
-                    actions.onReact(shortcode)
-                } label: {
-                    EmojiView(value: shortcode, size: 18)
-                        .frame(width: 30, height: 30)
-                        .contentShape(.rect)
+            if session.can(.reactToMessages) {
+                ForEach(FrequentExpressions.emoji.filter(session.hasEmoji).prefix(3), id: \.self) { shortcode in
+                    Button {
+                        actions.onReact(shortcode)
+                    } label: {
+                        EmojiView(value: shortcode, size: 18)
+                            .frame(width: 30, height: 30)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel("React with \(shortcode)")
+                    .pointerTooltip(":\(shortcode):")
                 }
-                .accessibilityLabel("React with \(shortcode)")
-                .pointerTooltip(":\(shortcode):")
-            }
 
-            Theme.divider
-                .frame(width: 1, height: 18)
-                .padding(.horizontal, 2)
+                Theme.divider
+                    .frame(width: 1, height: 18)
+                    .padding(.horizontal, 2)
+            }
 
             Button(action: actions.onReply) {
                 barIcon("arrowshape.turn.up.left")

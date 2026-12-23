@@ -43,6 +43,10 @@ struct MessageActionsSheet: View {
         isOwn || session.can(.manageMessages)
     }
 
+    private var canReact: Bool {
+        session.can(.reactToMessages)
+    }
+
     private var canReport: Bool {
         !isOwn && session.supports(.reports)
     }
@@ -50,41 +54,43 @@ struct MessageActionsSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: isPointerMenu ? 0 : 16) {
-                VStack(spacing: 10) {
-                    HStack(spacing: isPointerMenu ? 6 : 10) {
-                        ForEach(rowReactions, id: \.self) { shortcode in
-                            Button(action: { react(shortcode) }) {
-                                EmojiView(value: shortcode, size: isPointerMenu ? 20 : 28)
+                if canReact {
+                    VStack(spacing: 10) {
+                        HStack(spacing: isPointerMenu ? 6 : 10) {
+                            ForEach(rowReactions, id: \.self) { shortcode in
+                                Button(action: { react(shortcode) }) {
+                                    EmojiView(value: shortcode, size: isPointerMenu ? 20 : 28)
+                                        .frame(maxWidth: .infinity, minHeight: isPointerMenu ? 34 : 52)
+                                        .background(Theme.listBackground, in: .rect(cornerRadius: isPointerMenu ? 17 : 14))
+                                        .hoverBrighten(cornerRadius: isPointerMenu ? 17 : 14)
+                                }
+                                .buttonStyle(.plain)
+                                .pointerTooltip(":\(shortcode):")
+                            }
+
+                            Button(action: openPicker) {
+                                Label("Add Reaction", systemImage: "face.smiling")
+                                    .labelStyle(.iconOnly)
+                                    .font(isPointerMenu ? .body : .title2)
+                                    .foregroundStyle(Theme.text)
                                     .frame(maxWidth: .infinity, minHeight: isPointerMenu ? 34 : 52)
                                     .background(Theme.listBackground, in: .rect(cornerRadius: isPointerMenu ? 17 : 14))
+                                    .contentShape(.rect(cornerRadius: isPointerMenu ? 17 : 14))
                                     .hoverBrighten(cornerRadius: isPointerMenu ? 17 : 14)
                             }
                             .buttonStyle(.plain)
-                            .pointerTooltip(":\(shortcode):")
                         }
 
-                        Button(action: openPicker) {
-                            Label("Add Reaction", systemImage: "face.smiling")
-                                .labelStyle(.iconOnly)
-                                .font(isPointerMenu ? .body : .title2)
-                                .foregroundStyle(Theme.text)
-                                .frame(maxWidth: .infinity, minHeight: isPointerMenu ? 34 : 52)
-                                .background(Theme.listBackground, in: .rect(cornerRadius: isPointerMenu ? 17 : 14))
-                                .contentShape(.rect(cornerRadius: isPointerMenu ? 17 : 14))
-                                .hoverBrighten(cornerRadius: isPointerMenu ? 17 : 14)
+                        // a mac has no double tap
+                        if !isPointerMenu {
+                            doubleTapHint
                         }
-                        .buttonStyle(.plain)
                     }
-
-                    // a mac has no double tap
-                    if !isPointerMenu {
-                        doubleTapHint
-                    }
+                    .padding(.top, isPointerMenu ? 6 : 20)
                 }
-                .padding(.top, isPointerMenu ? 6 : 20)
 
-                ActionGroup {
-                    if isPointerMenu {
+                ActionGroup(isFirst: !canReact) {
+                    if isPointerMenu, canReact {
                         SubmenuRow(title: "Add Reaction", systemImage: "face.smiling") {
                             ForEach(FrequentExpressions.emoji.filter(session.hasEmoji).prefix(10), id: \.self) { shortcode in
                                 EmojiChoiceRow(shortcode: shortcode) {
@@ -111,6 +117,8 @@ struct MessageActionsSheet: View {
                         )
                     }
                 }
+                // the space above the reactions, when they are left out
+                .padding(.top, canReact || isPointerMenu ? 0 : 20)
 
                 ActionGroup {
                     ActionRow(title: "Copy Text", systemImage: "doc.on.doc", action: copy)

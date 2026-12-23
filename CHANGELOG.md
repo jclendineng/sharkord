@@ -589,6 +589,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- Reactions and emoji management are left out for an account without the permission for them, as on the web. They showed, and only gave an error.
 - Quick reactions, the Add Reaction menu and Frequently Used only offer emoji the open server has. A custom emoji used on another server showed as its `:name:`.
 - On the Mac, a plugin's settings name each field once, and a number no longer has a stray 0 beside it.
 - On the Mac, VoiceOver can open channels, collapse categories and flip switches. Its press did nothing on them.

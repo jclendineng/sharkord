@@ -91,7 +91,9 @@ struct ServerSheet: View {
                 .tint(Theme.blurple)
                 .foregroundStyle(Theme.header)
 
-                ServerEmojiGrid(onManage: manageEmoji)
+                if session.can(.manageEmojis) || !session.customEmojis.isEmpty {
+                    ServerEmojiGrid(onManage: manageEmoji)
+                }
 
                 ActionGroup {
                     if let host = session.address?.baseURL.absoluteString {
@@ -251,9 +253,11 @@ private struct ServerEmojiGrid: View {
 
                 Spacer()
 
-                Button("Manage", action: onManage)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.link)
+                if session.can(.manageEmojis) {
+                    Button("Manage", action: onManage)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.link)
+                }
             }
 
             if session.customEmojis.isEmpty {
