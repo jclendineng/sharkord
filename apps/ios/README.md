@@ -171,9 +171,9 @@ The noise gate (`NoiseGate`) runs inside `MixingAudioDevice`, the only place the
 samples, so an iPhone call joined with it on uses that device instead of WebRTC's. On iOS it
 starts its engine again after a route change or an interruption, and builds it again only when a
 sample rate moved. While Siri or a phone call has the sound the engine stays stopped, since starting
-it takes the sound back and closes Siri. On AirPods Siri still closes while
-the app is in the background: they turn its recording down. The app does the same there as on screen,
-where they take it.
+it takes the sound back and closes Siri. On AirPods Siri can still close:
+they turn its recording down when iOS starts it before their playback link. The app has no say in
+that order, and other voice chat apps get it too.
 
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 (so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
