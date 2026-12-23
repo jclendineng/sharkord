@@ -500,6 +500,10 @@ struct MessageListView<Header: View>: View {
     }
 
     private func react(to message: Message) {
+        guard session.can(.reactToMessages) else {
+            return
+        }
+
         keyboardDismissal?.cancel()
 
         Haptics.light()
