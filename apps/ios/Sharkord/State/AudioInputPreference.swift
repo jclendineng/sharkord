@@ -166,6 +166,10 @@ enum AudioInputPreference {
 
         if isWanted {
             try? session.setPreferredInput(target)
+        } else if picked == nil, session.preferredInput != nil {
+            // asked for once, then let go: a headset kept as the preferred one held the call after
+            // it was out of the ears, until the app was closed
+            try? session.setPreferredInput(nil)
         }
     }
     #endif

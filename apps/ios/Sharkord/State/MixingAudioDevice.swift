@@ -63,6 +63,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var isMonitoring = false
         var noiseGateThreshold: Double?
         var systemIsolatesVoice = false
+        var bypassesSystem = false
     }
 
     init(options: VoiceConnection.AudioOptions, sharesAppAudio: Bool, isolatesVoice: Bool, inputDeviceId: String?) {
@@ -108,11 +109,16 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         set { flags.withLock { $0.noiseGateThreshold = newValue } }
     }
 
-    // ios isolating the voice itself, by the mic mode in control center. voice isolation stands back
-    // for it: run on top of it, with airpods, it cut into somebody talking on
+    // ios isolating the voice itself, by the mic mode in control center. run on top of it, with
+    // airpods, voice isolation cut into somebody talking on, so only one of them runs: this one on
+    // headphones, see updateBypass, and ios's own on the speaker
     var systemIsolatesVoice: Bool {
         get { flags.withLock { $0.systemIsolatesVoice } }
         set { flags.withLock { $0.systemIsolatesVoice = newValue } }
+    }
+
+    private static func standsBack(_ flags: Flags) -> Bool {
+        flags.systemIsolatesVoice && !flags.bypassesSystem
     }
 
     // MARK: game audio from the screen share
@@ -214,7 +220,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     var outputLatency: TimeInterval { engine.outputNode.presentationLatency }
     #endif
     // webrtc's echo canceller goes by it to line the mic up with the speaker
-    private var isolationLatency: TimeInterval { systemIsolatesVoice ? 0 : voiceIsolation?.latency ?? 0 }
+    private var isolationLatency: TimeInterval { flags.withLock { Self.standsBack($0) } ? 0 : voiceIsolation?.latency ?? 0 }
     var isInitialized: Bool { flags.withLock { $0.isInitialized } }
     var isPlayoutInitialized: Bool { flags.withLock { $0.isPlayoutInitialized } }
     var isPlaying: Bool { flags.withLock { $0.isPlaying } }
@@ -238,6 +244,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             try session.setActive(true)
             Self.preferHeadset(session)
             observeInterruptions()
+            observeRoute()
             #endif
             observeConfigurationChanges()
             try setUpEngine()
@@ -330,6 +337,37 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         }
 
         try? session.setPreferredInput(headset)
+    }
+
+    // ios's processing, its voice isolation with it, cannot be turned down by the app, only passed
+    // by. on headphones there is no speaker for it to cancel, so there voice isolation can do
+    // without it. off them it has to come back at once, or the call hears itself
+    private func updateBypass() {
+        let headphones: Set<AVAudioSession.Port> = [.bluetoothHFP, .bluetoothA2DP, .bluetoothLE, .headphones, .usbAudio]
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+        let isOnHeadphones = !outputs.isEmpty && outputs.allSatisfy { headphones.contains($0.portType) }
+        let input = engine.inputNode
+        let bypasses = isOnHeadphones && voiceIsolation != nil && input.isVoiceProcessingEnabled
+
+        if input.isVoiceProcessingEnabled, input.isVoiceProcessingBypassed != bypasses {
+            input.isVoiceProcessingBypassed = bypasses
+        }
+
+        flags.withLock { $0.bypassesSystem = bypasses }
+    }
+
+    private func observeRoute() {
+        let observer = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.delegate?.dispatchAsync {
+                self?.updateBypass()
+            }
+        }
+
+        observers.append(observer)
     }
 
     // a phone call or siri stops the engine and nothing starts it again by itself
@@ -474,6 +512,9 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         sinkNode = sink
         sourceNode = source
+        #if os(iOS)
+        updateBypass()
+        #endif
         engine.prepare()
     }
 
@@ -535,7 +576,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var mic: UnsafeMutablePointer<Float>?
 
         if let recorded = buffers.first?.mData?.assumingMemoryBound(to: Float.self) {
-            let isIsolated = !state.systemIsolatesVoice && voiceIsolation?.process(recorded, into: micScratch, frames: frames) == true
+            let isIsolated = !Self.standsBack(state) && voiceIsolation?.process(recorded, into: micScratch, frames: frames) == true
 
             // before the game audio is mixed in, which neither may cut
             noiseGate.process(isIsolated ? micScratch : recorded, into: micScratch, frames: frames, sampleRate: inputRate, threshold: state.noiseGateThreshold)

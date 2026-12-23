@@ -276,7 +276,9 @@ channel is a row of its own: a tap opens their profile, a long press the member 
 voice channel adds Move To for anyone with Move Members. The Voice & Video settings page follows
 the sections of Discord's. Its noise suppression is Voice Isolation, Standard or None: Voice
 Isolation runs Apple's sound isolation on the mic inside the app, so a baby crying or a fan is taken
-out, on a Mac too. It stands back while iOS isolates the voice itself. The call card has the same
+out, on a Mac too. On an iPhone it takes the place of
+iOS's own processing on headphones, and stands back on the speaker while iOS isolates the voice
+itself. The call card has the same
 choice. It can be switched during a call, except that
 turning it on during an iPhone call applies at the next join. The footer says when the system's own
 is already on (`AVCaptureDevice.activeMicrophoneMode`). Under it is a noise gate like the web client's, off by default: the mic is sent only while it
