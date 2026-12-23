@@ -22224,6 +22224,242 @@
         }
       }
     },
+    "Gate Level": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úroveň brány"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel de la puerta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuil du noise gate"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soglia del gate"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nível do gate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уровень порога"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "噪声门电平"
+          }
+        }
+      }
+    },
+    "Noise Gate": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šumová brána"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerta de ruido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noise gate"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noise gate"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noise gate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шумовой порог"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "噪声门"
+          }
+        }
+      }
+    },
+    "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run the mic test and set the level just above your room’s noise. Two devices in one room can still echo, so deafen one or use headphones."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spusťte test mikrofonu a nastavte úroveň těsně nad hluk místnosti. Dvě zařízení v jedné místnosti mohou stále vytvářet ozvěnu, proto na jednom vypněte zvuk nebo použijte sluchátka."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz la prueba de micro y pon el nivel justo por encima del ruido de la sala. Dos dispositivos en la misma sala aún pueden hacer eco, así que ensordece uno o usa auriculares."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancez le test du micro et réglez le niveau juste au-dessus du bruit de la pièce. Deux appareils dans la même pièce peuvent encore créer un écho : coupez le son de l’un ou utilisez un casque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia la prova microfono e imposta il livello appena sopra il rumore della stanza. Due dispositivi nella stessa stanza possono ancora creare eco: disattiva l’audio di uno o usa le cuffie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faça o teste de microfone e defina o nível logo acima do ruído do ambiente. Dois aparelhos no mesmo ambiente ainda podem causar eco, então silencie o som de um ou use fones."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запустите проверку микрофона и задайте уровень чуть выше шума в комнате. Два устройства в одной комнате всё равно могут давать эхо: отключите звук на одном или используйте наушники."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行麦克风测试，将电平设在略高于房间噪声的位置。同一房间内的两台设备仍可能产生回声，请将其中一台静听或使用耳机。"
+          }
+        }
+      }
+    },
+    "Sends your mic only while you are louder than the level you set.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesílá mikrofon, jen když jste hlasitější než nastavená úroveň."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía tu micro solo cuando superas el nivel que elijas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’envoie votre micro que lorsque vous dépassez le niveau choisi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia il microfono solo quando superi il livello impostato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia seu microfone só quando você está acima do nível definido."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Передаёт звук микрофона, только когда вы громче заданного уровня."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有当你的声音高于所设电平时才发送麦克风声音。"
+          }
+        }
+      }
+    },
+    "The noise gate applies the next time you join a voice channel.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šumová brána se projeví při příštím vstupu do hlasového kanálu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La puerta de ruido se aplica la próxima vez que entres en un canal de voz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le noise gate s’applique la prochaine fois que vous rejoignez un salon vocal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il noise gate si applica la prossima volta che entri in un canale vocale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O noise gate vale na próxima vez que você entrar em um canal de voz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шумовой порог начнёт работать при следующем входе в голосовой канал."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "噪声门将在你下次加入语音频道时生效。"
+          }
+        }
+      }
+    },
     "Noise Suppression applies the next time you join a voice channel.": {
       "localizations": {
         "cs": {

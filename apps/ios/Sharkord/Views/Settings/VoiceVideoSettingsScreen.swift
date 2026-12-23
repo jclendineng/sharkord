@@ -38,6 +38,14 @@ struct VoiceVideoSettingsScreen: View {
         return note
     }
 
+    private var noiseGateFooter: String {
+        if let voiceSession = servers.voiceSession, settings.noiseGate, !voiceSession.canHearYourselfNow {
+            return String(localized: "The noise gate applies the next time you join a voice channel.")
+        }
+
+        return String(localized: "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones.")
+    }
+
     private var micFooter: String {
         if isInCall {
             return String(localized: "Leave the voice channel to test your mic.")
@@ -107,7 +115,7 @@ struct VoiceVideoSettingsScreen: View {
                     Text("Mic Test")
                         .foregroundStyle(Theme.header)
 
-                    MicLevelMeter(level: tester.level)
+                    MicLevelMeter(level: tester.level, gateThreshold: settings.activeNoiseGateThreshold)
 
                     HStack {
                         Button(tester.isRunning ? "Stop Testing" : "Let's Check", action: toggleMicTest)
@@ -174,6 +182,26 @@ struct VoiceVideoSettingsScreen: View {
                 SectionTitle("Noise Suppression")
             } footer: {
                 VoiceIsolationHint(isOn: micMode == .voiceIsolation, isMicInUse: isInCall || tester.isRunning)
+            }
+
+            Section {
+                DetailToggle(
+                    title: "Noise Gate",
+                    subtitle: "Sends your mic only while you are louder than the level you set.",
+                    isOn: $settings.noiseGate
+                )
+
+                if settings.noiseGate {
+                    VolumeSlider(
+                        title: "Gate Level",
+                        value: $settings.noiseGateThreshold,
+                        range: -60...0,
+                        lowIcon: "speaker.wave.1.fill"
+                    )
+                }
+            } footer: {
+                Text(noiseGateFooter)
+                    .wrappingFooter()
             }
 
             Section {
@@ -264,6 +292,9 @@ struct VoiceVideoSettingsScreen: View {
         .onChange(of: settings.outputVolume) { _, volume in
             servers.voiceSession?.setOutputVolume(volume)
             tester.setOutputVolume(volume)
+        }
+        .onChange(of: settings.activeNoiseGateThreshold) { _, threshold in
+            servers.voiceSession?.setNoiseGate(threshold: threshold)
         }
         .onChange(of: settings.streamQuality) { _, quality in
             servers.voiceSession?.setStreamQuality(quality)
@@ -532,6 +563,21 @@ private struct RadioRow: View {
 
 private struct MicLevelMeter: View {
     let level: Float
+    // in decibels, nil with the noise gate off
+    let gateThreshold: Double?
+
+    private var gateLevel: Float? {
+        gateThreshold.map { MicrophoneTester.meterLevel(decibels: Float($0)) }
+    }
+
+    // grey while the gate would keep the mic from the call
+    private var fill: Color {
+        if let gateLevel, level < gateLevel {
+            return Theme.muted
+        }
+
+        return level > 0.85 ? Theme.yellow : Theme.green
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -540,9 +586,16 @@ private struct MicLevelMeter: View {
                     .fill(Theme.deepBackground)
 
                 Capsule()
-                    .fill(level > 0.85 ? Theme.yellow : Theme.green)
+                    .fill(fill)
                     .frame(width: proxy.size.width * CGFloat(level))
                     .animation(.linear(duration: 0.08), value: level)
+
+                if let gateLevel {
+                    Capsule()
+                        .fill(Theme.header)
+                        .frame(width: 3)
+                        .offset(x: (proxy.size.width - 3) * CGFloat(gateLevel))
+                }
             }
         }
         .frame(height: 10)

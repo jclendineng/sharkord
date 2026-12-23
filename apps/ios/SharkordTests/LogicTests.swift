@@ -286,3 +286,39 @@ struct CameraStartTests {
         session.stopVoice()
     }
 }
+
+struct NoiseGateTests {
+    // 10 ms buffers at 48 khz, as the audio engine hands them over. gives each buffer's last sample
+    private func run(_ levels: [Float], threshold: Double?) -> [Float] {
+        var gate = NoiseGate()
+
+        return levels.map { level in
+            let input = [Float](repeating: level, count: 480)
+            var output = [Float](repeating: 0, count: 480)
+
+            gate.process(input, into: &output, frames: 480, sampleRate: 48_000, threshold: threshold)
+
+            return output[479]
+        }
+    }
+
+    @Test func aQuietMicIsCutOnlyAfterThePauseInASentence() {
+        // -20 dB, then -60 dB
+        let output = run([0.1] + [Float](repeating: 0.001, count: 20), threshold: -48)
+
+        #expect(output[0] == 0.1)
+        #expect(output[5] == 0.001)
+        #expect(output[20] == 0)
+    }
+
+    @Test func speakingOpensAClosedGateWithinABuffer() {
+        let output = run([Float](repeating: 0.001, count: 20) + [0.1], threshold: -48)
+
+        #expect(output[19] == 0)
+        #expect(output[20] > 0.09)
+    }
+
+    @Test func aGateThatIsOffPassesTheQuietestSound() {
+        #expect(run([Float](repeating: 0.001, count: 20), threshold: nil).allSatisfy { $0 == 0.001 })
+    }
+}

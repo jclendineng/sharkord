@@ -167,6 +167,11 @@ the last way stands, and with rotation lock on the viewer sees the screen as its
 A screen share's tile on the receiving side takes the share's own shape from the frame size the
 video view reports (`VideoView(onVideoSize:)`), so a portrait share is no longer boxed into 16:9.
 
+The noise gate (`NoiseGate`) runs inside `MixingAudioDevice`, the only place the app sees the mic's
+samples, so an iPhone call joined with it on uses that device instead of WebRTC's. On iOS it
+starts its engine again after a route change or an interruption, and builds it again only when a
+sample rate moved.
+
 A native Mac call always uses `MixingAudioDevice`, since WebRTC's own Mac device only records the
 system's default mic. There it has no audio session: the engine is pointed at the mic picked in
 Voice & Video (`AudioInputPreference.apply(to:inputDeviceId:)`) and built again on

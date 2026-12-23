@@ -276,7 +276,9 @@ channel is a row of its own: a tap opens their profile, a long press the member 
 voice channel adds Move To for anyone with Move Members. The Voice & Video settings page follows
 the sections of Discord's, and its noise suppression footer says whether the system's Voice
 Isolation is on (`AVCaptureDevice.activeMicrophoneMode`), with a button to the Mic Mode panel in a
-call.
+call. Under it is a noise gate like the web client's, off by default: the mic is sent only while it
+is louder than the level set, which the mic test's meter marks. It moves during a call; turning it
+on during an iPhone call applies at the next join.
 
 In a call, tapping a person's tile or a screen share fills the call with it, the rest in a strip of
 thumbnails under it; tapping the big tile or its collapse button goes back to the grid.

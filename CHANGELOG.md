@@ -589,6 +589,9 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
+  - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.
+- A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.
 - Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
 - Turning on the camera before a call has connected says to wait. It showed as on without sending anything.
 - Reactions and emoji management are left out for an account without the permission for them, as on the web. They showed, and only gave an error.

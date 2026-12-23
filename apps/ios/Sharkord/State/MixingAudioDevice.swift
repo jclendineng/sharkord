@@ -6,8 +6,9 @@ import WebRTC
 // when a screen share should carry the game's sound: it records the mic and plays the call
 // through AVAudioEngine like the built in one does, and mixes in the game audio ScreenCapture
 // hands over. it also plays the mic back for hearing yourself. on ios it is only used when "share
-// app audio" or "hear yourself in calls" is on, every other call keeps webrtc's device. a mac
-// call always uses it, since webrtc's mac device only ever takes the system's default mic
+// app audio", "hear yourself in calls" or the noise gate is on, every other call keeps webrtc's
+// device. a mac call always uses it, since webrtc's mac device only ever takes the system's
+// default mic
 nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
     // what ScreenCapture hands over
     static let gameSampleRate = 48_000.0
@@ -25,8 +26,8 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     #if os(macOS)
     // core audio's uid of the mic to record, nil for the system's default
     private var inputDeviceId: String?
-    private var configurationObserver: NSObjectProtocol?
     #endif
+    private var observers: [NSObjectProtocol] = []
     private var delegate: RTCAudioDeviceDelegate?
     private var sourceNode: AVAudioSourceNode?
     private var sinkNode: AVAudioSinkNode?
@@ -39,6 +40,10 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private let monitorScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames)
     // the mic brought to the speaker's rate, which on a headset can be several times the mic's
     private let resampleScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames * 4)
+    // the mic after the noise gate, the engine's own buffer is not ours to write to
+    private let micScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames)
+    // only the realtime input thread touches it
+    private var noiseGate = NoiseGate()
     private let recordScratch = UnsafeMutablePointer<Int16>.allocate(capacity: MixingAudioDevice.maxFrames)
     private let playoutScratch = UnsafeMutablePointer<Int16>.allocate(capacity: MixingAudioDevice.maxFrames)
     private let gameScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames)
@@ -53,6 +58,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var isRecording = false
         var isMicMuted = false
         var isMonitoring = false
+        var noiseGateThreshold: Double?
     }
 
     init(options: VoiceConnection.AudioOptions, sharesAppAudio: Bool, inputDeviceId: String?) {
@@ -64,12 +70,9 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     }
 
     deinit {
-        #if os(macOS)
-        if let configurationObserver {
-            NotificationCenter.default.removeObserver(configurationObserver)
-        }
-        #endif
+        observers.forEach(NotificationCenter.default.removeObserver)
 
+        micScratch.deallocate()
         recordScratch.deallocate()
         playoutScratch.deallocate()
         gameScratch.deallocate()
@@ -92,6 +95,12 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
                 monitorAudio.clear()
             }
         }
+    }
+
+    // in decibels, nil with the noise gate off
+    var noiseGateThreshold: Double? {
+        get { flags.withLock { $0.noiseGateThreshold } }
+        set { flags.withLock { $0.noiseGateThreshold = newValue } }
     }
 
     // MARK: game audio from the screen share
@@ -202,9 +211,9 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             try session.setPreferredIOBufferDuration(0.01)
             try session.setActive(true)
             Self.preferHeadset(session)
-            #else
-            observeConfigurationChanges()
+            observeInterruptions()
             #endif
+            observeConfigurationChanges()
             try setUpEngine()
         } catch {
             Log.voice.error("mixing audio device could not start: \(String(describing: error))")
@@ -220,12 +229,8 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     }
 
     func terminateDevice() -> Bool {
-        #if os(macOS)
-        if let configurationObserver {
-            NotificationCenter.default.removeObserver(configurationObserver)
-            self.configurationObserver = nil
-        }
-        #endif
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
 
         engine.stop()
         flags.withLock { $0 = Flags() }
@@ -300,20 +305,62 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         try? session.setPreferredInput(headset)
     }
-    #else
+
+    // a phone call or siri stops the engine and nothing starts it again by itself
+    private func observeInterruptions() {
+        let observer = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] notification in
+            let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+
+            guard type == AVAudioSession.InterruptionType.ended.rawValue else {
+                return
+            }
+
+            self?.delegate?.dispatchAsync {
+                try? AVAudioSession.sharedInstance().setActive(true)
+                self?.followConfigurationChange()
+            }
+        }
+
+        observers.append(observer)
+    }
+    #endif
+
     // a mic plugged in or out, or the default one changing, stops the engine, and the new device
     // can have another rate. it is built again for it on webrtc's audio thread, which is where
     // the rates it was told about have to change
     private func observeConfigurationChanges() {
-        configurationObserver = NotificationCenter.default.addObserver(
+        let observer = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
             object: engine,
             queue: nil
         ) { [weak self] _ in
             self?.delegate?.dispatchAsync {
-                self?.rebuildEngine()
+                self?.followConfigurationChange()
             }
         }
+
+        observers.append(observer)
+    }
+
+    // ios stops the engine for changes that keep the rates too, voice processing settling among
+    // them, and starting it again is enough there. building it again each time would set off the
+    // next change
+    private func followConfigurationChange() {
+        #if os(iOS)
+        let isWanted = flags.withLock { $0.isPlaying || $0.isRecording }
+        let keepsRates = engine.inputNode.outputFormat(forBus: 0).sampleRate == inputRate
+            && engine.outputNode.inputFormat(forBus: 0).sampleRate == outputRate
+
+        if keepsRates, !isWanted || startEngine() {
+            return
+        }
+        #endif
+
+        rebuildEngine()
     }
 
     private func rebuildEngine() {
@@ -347,7 +394,6 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             _ = startEngine()
         }
     }
-    #endif
 
     // MARK: engine
 
@@ -359,7 +405,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         // echo canceller, as its built in device did: voice processing there turns down every
         // other app's sound, a game's among them, and records only the default mic
         #if os(iOS)
-        if options.echoCancellation {
+        if options.echoCancellation, !input.isVoiceProcessingEnabled {
             try input.setVoiceProcessingEnabled(true)
         }
         #else
@@ -458,7 +504,14 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         }
 
         let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: bufferList))
-        let mic = buffers.first?.mData?.assumingMemoryBound(to: Float.self)
+        var mic: UnsafeMutablePointer<Float>?
+
+        if let recorded = buffers.first?.mData?.assumingMemoryBound(to: Float.self) {
+            // before the game audio is mixed in, which the gate must not cut
+            noiseGate.process(recorded, into: micScratch, frames: frames, sampleRate: inputRate, threshold: state.noiseGateThreshold)
+            mic = micScratch
+        }
+
         let gameFrames = gameAudio.read(into: gameScratch, count: frames)
 
         if state.isMonitoring, !state.isMicMuted, let mic {

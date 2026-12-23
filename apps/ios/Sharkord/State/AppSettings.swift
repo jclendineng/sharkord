@@ -42,6 +42,8 @@ final class AppSettings {
         static let echoCancellation = "settings.echoCancellation"
         static let noiseSuppression = "settings.noiseSuppression"
         static let autoGainControl = "settings.autoGainControl"
+        static let noiseGate = "settings.noiseGate"
+        static let noiseGateThreshold = "settings.noiseGateThreshold"
         static let speakerByDefault = "settings.speakerByDefault"
         static let outputVolume = "settings.outputVolume"
         static let streamQuality = "settings.streamQuality"
@@ -70,6 +72,22 @@ final class AppSettings {
 
     var autoGainControl: Bool {
         didSet { defaults.set(autoGainControl, forKey: Key.autoGainControl) }
+    }
+
+    // sends the mic only while it is louder than the threshold. on ios it needs MixingAudioDevice,
+    // so it is off by default and other calls keep webrtc's own device
+    var noiseGate: Bool {
+        didSet { defaults.set(noiseGate, forKey: Key.noiseGate) }
+    }
+
+    // in decibels, on the mic meter's scale of -60 to 0
+    var noiseGateThreshold: Double {
+        didSet { defaults.set(noiseGateThreshold, forKey: Key.noiseGateThreshold) }
+    }
+
+    // what the audio device is given, nil with the gate off
+    var activeNoiseGateThreshold: Double? {
+        noiseGate ? noiseGateThreshold : nil
     }
 
     var speakerByDefault: Bool {
@@ -146,6 +164,7 @@ final class AppSettings {
             Key.echoCancellation: true,
             Key.noiseSuppression: true,
             Key.autoGainControl: true,
+            Key.noiseGateThreshold: NoiseGate.defaultThreshold,
             Key.speakerByDefault: true,
             Key.outputVolume: 1.0,
             Key.soundboardVolume: 1.0,
@@ -156,6 +175,8 @@ final class AppSettings {
         echoCancellation = defaults.bool(forKey: Key.echoCancellation)
         noiseSuppression = defaults.bool(forKey: Key.noiseSuppression)
         autoGainControl = defaults.bool(forKey: Key.autoGainControl)
+        noiseGate = defaults.bool(forKey: Key.noiseGate)
+        noiseGateThreshold = defaults.double(forKey: Key.noiseGateThreshold)
         speakerByDefault = defaults.bool(forKey: Key.speakerByDefault)
         outputVolume = defaults.double(forKey: Key.outputVolume)
         shareAppAudio = defaults.bool(forKey: Key.shareAppAudio)

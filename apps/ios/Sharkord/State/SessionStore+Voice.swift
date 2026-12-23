@@ -167,12 +167,13 @@ extension SessionStore {
                 outputVolume: settings.outputVolume
             )
             // a mac always needs it, it is what records the mic picked in voice settings
-            let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls
+            let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls || settings.noiseGate
             let mixer = needsMixer
                 ? MixingAudioDevice(options: audioOptions, sharesAppAudio: settings.shareAppAudio, inputDeviceId: settings.inputDeviceId)
                 : nil
 
             mixer?.isMonitoring = settings.hearYourselfInCalls
+            mixer?.noiseGateThreshold = settings.activeNoiseGateThreshold
             mixingDevice = mixer
             isUsingFrontCamera = true
 
@@ -867,6 +868,11 @@ extension SessionStore {
 
     func setHearsYourself(_ hears: Bool) {
         mixingDevice?.isMonitoring = hears
+    }
+
+    // a call joined without the mixing device takes the gate up the next time
+    func setNoiseGate(threshold: Double?) {
+        mixingDevice?.noiseGateThreshold = threshold
     }
 
     #if os(macOS)

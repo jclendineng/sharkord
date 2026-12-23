@@ -143,6 +143,11 @@ final class MicrophoneTester {
         let rms = (sum / Float(buffer.frameLength)).squareRoot()
         let decibels = 20 * log10(max(rms, 0.000_001))
 
-        return min(max((decibels + 60) / 60, 0), 1)
+        return meterLevel(decibels: decibels)
+    }
+
+    // where a loudness sits on the meter, the noise gate's threshold too
+    nonisolated static func meterLevel(decibels: Float) -> Float {
+        min(max((decibels + 60) / 60, 0), 1)
     }
 }
