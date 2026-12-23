@@ -589,6 +589,9 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- Quick reactions, the Add Reaction menu and Frequently Used only offer emoji the open server has. A custom emoji used on another server showed as its `:name:`.
+- On the Mac, a plugin's settings name each field once, and a number no longer has a stray 0 beside it.
+- On the Mac, VoiceOver can open channels, collapse categories and flip switches. Its press did nothing on them.
 - Pressing a member, channel, category, conversation, voice user or server icon lights it at once with the same grey as a message, and its menu opens after the same short hold. They lit late, in a fainter grey, and took longer to open.
 - Holding someone's name or avatar in the chat opens only the message's actions. Letting go opened their profile over them.
 - A kicked or banned account goes to the sign in screen with the reason, as the web does. It sat on Reconnecting.

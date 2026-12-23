@@ -324,6 +324,10 @@ private struct PhoneSwitchToggleStyle: ToggleStyle {
                 .labelsHidden()
                 .tint(Theme.blurple)
         }
+        // a custom style's own element takes voiceover's press and does nothing with it
+        .accessibilityAction {
+            configuration.isOn.toggle()
+        }
     }
 }
 
