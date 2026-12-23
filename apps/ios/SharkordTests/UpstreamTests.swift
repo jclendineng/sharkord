@@ -63,4 +63,12 @@ struct UpstreamTests {
         #expect(HTMLText.markdown(from: sent) == "hi :party-parrot: :other:")
         #expect(HTMLText.markdown(from: #"<p><span data-name="smile" data-type="emoji">😄</span></p>"#) == "😄")
     }
+
+    @Test func anotherServersEmojiIsNotOffered() throws {
+        let session = SessionStore(address: nil)
+
+        session.customEmojis = [try decode(CustomEmoji.self, #"{"id":1,"name":"party-parrot","file":{"id":1,"name":"a.png","originalName":"a.png","size":1,"mimeType":"image/png"}}"#)]
+
+        #expect(["party-parrot", "elsewhere", "heart"].filter(session.hasEmoji) == ["party-parrot", "heart"])
+    }
 }

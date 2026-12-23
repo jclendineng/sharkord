@@ -432,11 +432,13 @@ struct MessageHoverActions {
 private struct MessageHoverBar: View {
     let actions: MessageHoverActions
 
+    @Environment(SessionStore.self) private var session
+
     @State private var moreFrame = CGRect.zero
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(FrequentExpressions.emoji.prefix(3), id: \.self) { shortcode in
+            ForEach(FrequentExpressions.emoji.filter(session.hasEmoji).prefix(3), id: \.self) { shortcode in
                 Button {
                     actions.onReact(shortcode)
                 } label: {

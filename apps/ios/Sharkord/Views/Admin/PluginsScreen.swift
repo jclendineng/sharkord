@@ -389,6 +389,8 @@ private struct PluginSettingsScreen: View {
         }
     }
 
+    // a mac's form draws a field's title beside it, so the text, number and secret fields hide
+    // theirs, their rows name them already
     @ViewBuilder
     private func field(for definition: AdminPluginSettings.Definition) -> some View {
         switch definition.type {
@@ -429,10 +431,11 @@ private struct PluginSettingsScreen: View {
             }
         case "number":
             LabeledContent(definition.name) {
-                TextField("0", text: Binding(
+                TextField(definition.name, text: Binding(
                     get: { text(values[definition.key]) },
                     set: { values[definition.key] = Double($0).map(PluginSettingValue.number) ?? values[definition.key] }
-                ))
+                ), prompt: Text(verbatim: "0").foregroundStyle(Theme.muted))
+                .labelsHidden()
                 .keyboard(.decimal)
                 .multilineTextAlignment(.trailing)
             }
@@ -442,10 +445,11 @@ private struct PluginSettingsScreen: View {
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
 
-                SecureField(secretsSet.contains(definition.key) ? "Saved, type to replace" : "Not set", text: Binding(
+                SecureField(definition.name, text: Binding(
                     get: { text(values[definition.key]) },
                     set: { values[definition.key] = .string($0) }
-                ))
+                ), prompt: Text(secretsSet.contains(definition.key) ? "Saved, type to replace" : "Not set").foregroundStyle(Theme.muted))
+                .labelsHidden()
             }
         default:
             VStack(alignment: .leading, spacing: 4) {
@@ -457,6 +461,7 @@ private struct PluginSettingsScreen: View {
                     get: { text(values[definition.key]) },
                     set: { values[definition.key] = .string($0) }
                 ), axis: .vertical)
+                .labelsHidden()
                 .noAutocapitalization()
                 .autocorrectionDisabled()
             }

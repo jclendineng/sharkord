@@ -295,4 +295,9 @@ extension SessionStore {
     func customEmoji(named name: String) -> CustomEmoji? {
         customEmojis.first { $0.name == name }
     }
+
+    // the frequent ones are kept for every server, so another server's custom emoji is among them
+    func hasEmoji(_ value: String) -> Bool {
+        EmojiCatalog.find(value) != nil || customEmoji(named: value) != nil
+    }
 }

@@ -86,7 +86,7 @@ struct MessageActionsSheet: View {
                 ActionGroup {
                     if isPointerMenu {
                         SubmenuRow(title: "Add Reaction", systemImage: "face.smiling") {
-                            ForEach(FrequentExpressions.emoji.prefix(10), id: \.self) { shortcode in
+                            ForEach(FrequentExpressions.emoji.filter(session.hasEmoji).prefix(10), id: \.self) { shortcode in
                                 EmojiChoiceRow(shortcode: shortcode) {
                                     react(shortcode)
                                 }
@@ -202,7 +202,7 @@ struct MessageActionsSheet: View {
     // the mac's menu leads with what you react with most, like discord's. the phone's sheet keeps
     // its set, which the double tap hint below it goes with
     private var rowReactions: [String] {
-        isPointerMenu ? Array(FrequentExpressions.emoji.prefix(4)) : Self.quickReactions
+        isPointerMenu ? Array(FrequentExpressions.emoji.filter(session.hasEmoji).prefix(4)) : Self.quickReactions
     }
 
     private var doubleTapHint: some View {

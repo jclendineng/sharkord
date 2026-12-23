@@ -262,7 +262,7 @@ private struct EmojiTab: View {
                     LazyVStack(alignment: .leading, spacing: 14, pinnedViews: []) {
                         if normalizedQuery.isEmpty {
                             section("Frequently Used", id: "frequent") {
-                                ForEach(frequent, id: \.self) { value in
+                                ForEach(frequent.filter(session.hasEmoji), id: \.self) { value in
                                     cell(value: value, file: session.customEmoji(named: value)?.file)
                                 }
                             }

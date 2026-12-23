@@ -208,10 +208,11 @@ private struct CategoryHeader: View {
             .onHover(perform: setHovered)
             .onTapOrHold(tap: onToggle, hold: showActions)
             .tracksPress($isPressed)
-            .keyboardActivatable(perform: onToggle)
             .onSecondaryClick(perform: showActionsAtPointer)
             // the chevron read as "Go Down" on its own
             .accessibilityElement(children: .ignore)
+            // after the element, which drops the actions set before it
+            .keyboardActivatable(perform: onToggle)
             .accessibilityLabel(title)
             .accessibilityValue(isCollapsed ? String(localized: "Collapsed") : String(localized: "Expanded"))
             .accessibilityAddTraits(.isButton)
@@ -383,11 +384,12 @@ private struct ChannelRow: View {
             .onHover(perform: setHovered)
             .onTapOrHold(tap: open, hold: showActions)
             .tracksPress($isPressed)
-            .keyboardActivatable(perform: open)
             .onSecondaryClick(perform: showActionsAtPointer)
             // one element read as a whole: the symbol, lock and bold unread weight say nothing
             // to voiceover on their own
             .accessibilityElement(children: .ignore)
+            // after the element, which drops the actions set before it
+            .keyboardActivatable(perform: open)
             .accessibilityLabel(channel.name)
             .accessibilityValue(accessibilityValue)
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
