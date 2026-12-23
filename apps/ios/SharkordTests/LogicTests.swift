@@ -290,6 +290,38 @@ struct CameraStartTests {
     }
 }
 
+struct HeadsetHoldTests {
+    private func wants(_ hold: inout HeadsetHold, previous: String?, current: String?, isNewDevice: Bool = false, isCategoryChange: Bool = false) -> Bool {
+        hold.wants("airpods", previous: previous, current: current, isNewDevice: isNewDevice, isCategoryChange: isCategoryChange)
+    }
+
+    @Test func aCallMovedOffTheHeadsetStaysOffIt() {
+        var hold = HeadsetHold()
+
+        #expect(!wants(&hold, previous: "airpods", current: "phone"))
+        // the audio settling on the phone's mic is a route change of its own
+        #expect(!wants(&hold, previous: "phone", current: "phone"))
+    }
+
+    @Test func aStartingCallTakesTheHeadset() {
+        var hold = HeadsetHold()
+
+        #expect(wants(&hold, previous: "phone", current: "phone"))
+        #expect(wants(&hold, previous: "airpods", current: "phone", isCategoryChange: true))
+    }
+
+    @Test func aHeadsetThatComesBackIsTakenAgain() {
+        var hold = HeadsetHold()
+
+        _ = wants(&hold, previous: "airpods", current: "phone")
+        #expect(wants(&hold, previous: "phone", current: "phone", isNewDevice: true))
+
+        _ = wants(&hold, previous: "airpods", current: "phone")
+        _ = wants(&hold, previous: "phone", current: "airpods")
+        #expect(wants(&hold, previous: "phone", current: "phone"))
+    }
+}
+
 struct VoiceIsolationTests {
     // the rates of a phone or mac mic and of a bluetooth headset
     @Test(arguments: [48_000.0, 24_000, 16_000]) func aToneThatIsNoVoiceIsTakenOut(sampleRate: Double) throws {

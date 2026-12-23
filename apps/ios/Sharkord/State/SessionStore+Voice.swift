@@ -166,6 +166,10 @@ extension SessionStore {
                 speakerByDefault: settings.speakerByDefault,
                 outputVolume: settings.outputVolume
             )
+            #if os(iOS)
+            AudioInputPreference.startOver()
+            #endif
+
             // a mac always needs it, it is what records the mic picked in voice settings
             let isolatesVoice = settings.noiseSuppression == .isolation
             let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls || settings.noiseGate || isolatesVoice
