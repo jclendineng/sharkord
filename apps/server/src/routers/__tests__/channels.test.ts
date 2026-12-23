@@ -1,4 +1,9 @@
-import { ChannelPermission, ChannelType, ServerEvents } from '@sharkord/shared';
+import {
+  ChannelPermission,
+  ChannelType,
+  Permission,
+  ServerEvents
+} from '@sharkord/shared';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import {
@@ -349,6 +354,44 @@ describe('channels router', () => {
         events.stop();
       }
     });
+  });
+
+  test('should not let a channel manager reach a private channel they cannot see', async () => {
+    const { caller: owner } = await initTest();
+    const roleId = await owner.roles.add();
+
+    await owner.roles.update({
+      roleId,
+      name: 'Channels',
+      color: '#00ff00',
+      permissions: [Permission.MANAGE_CHANNELS],
+      storageQuotaOverrideEnabled: false,
+      storageSpaceQuota: 0
+    });
+    await owner.users.addRole({ userId: 5, roleId });
+
+    const { caller } = await initTest(5);
+
+    await expect(caller.channels.get({ channelId: 4 })).rejects.toThrow(
+      'Insufficient channel permissions'
+    );
+    await expect(
+      caller.channels.update({ channelId: 4, private: false })
+    ).rejects.toThrow('Insufficient channel permissions');
+    await expect(caller.channels.delete({ channelId: 4 })).rejects.toThrow(
+      'Insufficient channel permissions'
+    );
+
+    const channel = await owner.channels.get({ channelId: 4 });
+
+    expect(channel.private).toBe(true);
+
+    // the ones they can see stay theirs to manage
+    await caller.channels.update({ channelId: 1, name: 'renamed' });
+
+    const visible = await caller.channels.get({ channelId: 1 });
+
+    expect(visible.name).toBe('renamed');
   });
 
   test('should throw when deleting non-existing channel', async () => {

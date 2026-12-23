@@ -15,7 +15,10 @@ import { z } from 'zod';
 import { db } from '../db';
 import { reorderPositions } from '../db/mutations/positions';
 import { publishChannel, publishChannelAccessChange } from '../db/publishers';
-import { getAffectedOnlineUserIdsForChannel } from '../db/queries/channels';
+import {
+  channelExists,
+  getAffectedOnlineUserIdsForChannel
+} from '../db/queries/channels';
 import { isDirectMessageChannel } from '../db/queries/dms';
 import {
   categories,
@@ -29,6 +32,8 @@ import { runHook } from '../plugins/run-hook';
 import { enqueueActivityLog } from '../queues/activity-log';
 import { VoiceRuntime } from '../runtimes/voice';
 import { invariant } from '../utils/invariant';
+import type { Context } from '../utils/trpc';
+import { assertChannelAccess } from './assert-channel-access';
 import { enforceVoicePermissions } from './enforce-voice-permissions';
 
 const zChannelName = z.string().min(1).max(27);
@@ -164,6 +169,23 @@ const assertNotDirectMessage = async (channelId: number, action: string) => {
     code: 'FORBIDDEN',
     message: `Cannot ${action} DM channels`
   });
+};
+
+// for the routes, a plugin manages every channel. managing channels does not reach the private
+// ones the caller can't see
+const assertCanManageChannel = async (
+  ctx: Context,
+  channelId: number,
+  action: string
+) => {
+  await assertNotDirectMessage(channelId, action);
+
+  invariant(await channelExists(channelId), {
+    code: 'NOT_FOUND',
+    message: 'Channel not found'
+  });
+
+  await assertChannelAccess(ctx, channelId);
 };
 
 const updateChannel = async (
@@ -466,6 +488,7 @@ const closeChannelsToDefaultRole = async (
 };
 
 export {
+  assertCanManageChannel,
   closeChannelsToDefaultRole,
   createChannel,
   deleteChannel,

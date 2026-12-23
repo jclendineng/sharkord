@@ -5,6 +5,7 @@ import {
 } from '@sharkord/shared';
 import { z } from 'zod';
 import {
+  assertCanManageChannel,
   updateChannel,
   zChannelName,
   zChannelTopic
@@ -31,6 +32,8 @@ const updateChannelRoute = protectedProcedure
     await ctx.needsPermission(Permission.MANAGE_CHANNELS);
 
     const { channelId, ...values } = input;
+
+    await assertCanManageChannel(ctx, channelId, 'update');
 
     await updateChannel(channelId, values, ctx.user.id);
   });

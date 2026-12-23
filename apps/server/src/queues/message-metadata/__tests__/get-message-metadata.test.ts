@@ -1,7 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
+import dns from 'dns';
 import { eq } from 'drizzle-orm';
 import { tdb } from '../../../__tests__/setup';
 import { messages, settings } from '../../../db/schema';
+import { fetchPage } from '../fetch-page';
 import { processMessageMetadata } from '../get-message-metadata';
 import {
   createOpenGraphMetadata,
@@ -140,6 +142,19 @@ describe('link previews of the server network', () => {
 
   afterAll(() => {
     server.stop(true);
+  });
+
+  // only the pinned address can reach a name that no dns server knows
+  test('should connect to the address that was checked', async () => {
+    spyOn(dns.promises, 'lookup').mockImplementation((async () => [
+      { address: '127.0.0.1', family: 4 }
+    ]) as unknown as typeof dns.promises.lookup);
+
+    const url = `http://pinned.invalid:${server.port}/page`;
+    const page = await fetchPage(url, () => false);
+
+    expect(page?.data).toContain('Home Router');
+    expect(await fetchPage(url, () => true)).toBeUndefined();
   });
 
   test('should not preview a page on the server network by default', async () => {
