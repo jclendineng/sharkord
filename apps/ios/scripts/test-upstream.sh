@@ -67,15 +67,18 @@ for server in "$@"; do
         values (last_insert_rowid(), 2, 'test-plugin', 1);"
   fi
 
+  # the summary below decides, since it can name what failed
   TEST_RUNNER_SHARKORD_UPSTREAM_SERVER="http://localhost:$port" \
     TEST_RUNNER_SHARKORD_UPSTREAM_TOKEN="$token" \
     TEST_RUNNER_SHARKORD_UPSTREAM_PLUGIN_CHAT="$has_plugin_chat" \
-    xcode test-without-building -resultBundlePath "$data/result.xcresult"
+    xcode test-without-building -resultBundlePath "$data/result.xcresult" || true
+
+  summary=$(xcrun xcresulttool get test-results summary --path "$data/result.xcresult")
+  jq -r '"\(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped",
+    (.testFailures[]? | "FAILED \(.testName): \(.failureText)")' <<< "$summary"
 
   # a test skipped for want of a server passes too, which would hide that nothing was checked
-  summary=$(xcrun xcresulttool get test-results summary --path "$data/result.xcresult")
-  jq -r '"\(.passedTests) passed, \(.skippedTests) skipped"' <<< "$summary"
-  jq -e '.skippedTests == 0' <<< "$summary" > /dev/null
+  jq -e '.result == "Passed" and .skippedTests == 0' <<< "$summary" > /dev/null
 
   stop
 done
