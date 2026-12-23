@@ -601,8 +601,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
   - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.
 - A call moves to the phone when you take your AirPods out, or pick another output, and stays there. It went straight back to the AirPods until the app was closed.
-- Siri works during a call on the iPhone's speaker. It closed right after opening. The call's sound comes back when Siri is done.
-  - On AirPods, Siri still closes.
+- Siri works during a call on an iPhone. It closed right after opening. The call's sound comes back when Siri is done.
+  - On AirPods it still closes while the app is in the background.
 - A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.
 - Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
 - Turning on the camera before a call has connected says to wait. It showed as on without sending anything.
