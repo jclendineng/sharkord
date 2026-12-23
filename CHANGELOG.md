@@ -546,6 +546,8 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### Security
 
+- vite 8.4.5, domutils 4.1.2 and parse5 8.1.1, for a remote code execution in vite's development server and denial of service in the HTML parsing behind link previews and messages.
+  - domutils carries a one line patch in `patches/`, putting back an export cheerio still needs. It can go once cheerio supports domutils 4.
 - The owner role can no longer be made the default role, which would have made every new account an owner.
 - Development builds seed a random access token instead of `dev`, and warn when they listen on the network with rate limiting off.
 - Channel permissions can only be read or changed by someone who can see the channel, and only for permissions they hold, deleting a row included.
