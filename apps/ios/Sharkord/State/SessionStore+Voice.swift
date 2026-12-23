@@ -785,6 +785,11 @@ extension SessionStore {
                     return
                 }
 
+                // the system changes it without telling the app. a mac call does not go through it
+                if tick % 10 == 0, !Platform.isMac {
+                    self?.mixingDevice?.systemIsolatesVoice = AVCaptureDevice.activeMicrophoneMode == .voiceIsolation
+                }
+
                 let levels = await voice.audioLevels()
 
                 self?.updateSpeaking(own: levels.own, remote: levels.remote)

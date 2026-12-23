@@ -390,21 +390,6 @@ struct VoiceSheetSettings: View {
         )
     }
 
-    // isolation takes standard's place, so turning it on suppresses noise and off goes back to standard
-    private var suppressesNoise: Binding<Bool> {
-        Binding(
-            get: { settings.noiseSuppression != .none },
-            set: { settings.noiseSuppression = $0 ? .standard : .none }
-        )
-    }
-
-    private var isolatesVoice: Binding<Bool> {
-        Binding(
-            get: { settings.noiseSuppression == .isolation },
-            set: { settings.noiseSuppression = $0 ? .isolation : .standard }
-        )
-    }
-
     // a call joined without them cannot take them up until the next one
     private var footnote: String? {
         guard session.currentVoiceChannelId != nil else {
@@ -445,24 +430,10 @@ struct VoiceSheetSettings: View {
             }
 
             SettingsCard(title: "Audio") {
-                SettingToggle(
-                    title: "Noise Suppression",
-                    subtitle: "Cuts background noise from your mic",
-                    systemImage: "waveform",
-                    isOn: suppressesNoise
-                )
-
-                CardDivider()
-
-                SettingToggle(
-                    title: String(localized: "Voice Isolation"),
-                    subtitle: String(localized: "Only your voice, no crying, fans or typing"),
-                    systemImage: "person.wave.2",
-                    isOn: isolatesVoice
-                )
-                .onChange(of: settings.noiseSuppression) { _, suppression in
-                    session.setVoiceIsolation(suppression == .isolation)
-                }
+                NoiseSuppressionRow(selection: $settings.noiseSuppression)
+                    .onChange(of: settings.noiseSuppression) { _, suppression in
+                        session.setVoiceIsolation(suppression == .isolation)
+                    }
 
                 CardDivider()
 
@@ -688,6 +659,39 @@ private struct AudioRoutePicker: UIViewRepresentable {
     func updateUIView(_ picker: AVRoutePickerView, context: Context) {}
 }
 #endif
+
+private struct NoiseSuppressionRow: View {
+    @Binding var selection: AppSettings.NoiseSuppression
+
+    var body: some View {
+        HStack(spacing: 14) {
+            SettingIcon(systemImage: "waveform")
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Noise Suppression")
+
+                Text("Cuts background noise from your mic")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
+
+            Spacer()
+
+            Picker("Noise Suppression", selection: $selection) {
+                Text("Voice Isolation").tag(AppSettings.NoiseSuppression.isolation)
+                Text("Standard").tag(AppSettings.NoiseSuppression.standard)
+                Text("None").tag(AppSettings.NoiseSuppression.none)
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
+        }
+        .foregroundStyle(Theme.header)
+        .tint(Theme.header)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+}
 
 // the system's own panel for the mic or the camera, the ones control center shows during a call
 private struct SystemPanelRow: View {

@@ -174,7 +174,8 @@ sample rate moved.
 
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
-user in Control Center, and does nothing for a Mac call. It adds about 60 ms, which the device
+user in Control Center, and does nothing for a Mac call. While the system's own is on, this one
+stands back: over it, with AirPods, it cut into speech. It adds about 60 ms, which the device
 counts in its input latency for WebRTC's echo canceller.
 
 A native Mac call always uses `MixingAudioDevice`, since WebRTC's own Mac device only records the

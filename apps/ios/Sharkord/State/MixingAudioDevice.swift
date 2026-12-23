@@ -62,6 +62,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var isMicMuted = false
         var isMonitoring = false
         var noiseGateThreshold: Double?
+        var systemIsolatesVoice = false
     }
 
     init(options: VoiceConnection.AudioOptions, sharesAppAudio: Bool, isolatesVoice: Bool, inputDeviceId: String?) {
@@ -105,6 +106,13 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     var noiseGateThreshold: Double? {
         get { flags.withLock { $0.noiseGateThreshold } }
         set { flags.withLock { $0.noiseGateThreshold = newValue } }
+    }
+
+    // ios isolating the voice itself, by the mic mode in control center. voice isolation stands back
+    // for it: run on top of it, with airpods, it cut into somebody talking on
+    var systemIsolatesVoice: Bool {
+        get { flags.withLock { $0.systemIsolatesVoice } }
+        set { flags.withLock { $0.systemIsolatesVoice = newValue } }
     }
 
     // MARK: game audio from the screen share
@@ -206,7 +214,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     var outputLatency: TimeInterval { engine.outputNode.presentationLatency }
     #endif
     // webrtc's echo canceller goes by it to line the mic up with the speaker
-    private var isolationLatency: TimeInterval { voiceIsolation?.latency ?? 0 }
+    private var isolationLatency: TimeInterval { systemIsolatesVoice ? 0 : voiceIsolation?.latency ?? 0 }
     var isInitialized: Bool { flags.withLock { $0.isInitialized } }
     var isPlayoutInitialized: Bool { flags.withLock { $0.isPlayoutInitialized } }
     var isPlaying: Bool { flags.withLock { $0.isPlaying } }
@@ -527,7 +535,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var mic: UnsafeMutablePointer<Float>?
 
         if let recorded = buffers.first?.mData?.assumingMemoryBound(to: Float.self) {
-            let isIsolated = voiceIsolation?.process(recorded, into: micScratch, frames: frames) == true
+            let isIsolated = !state.systemIsolatesVoice && voiceIsolation?.process(recorded, into: micScratch, frames: frames) == true
 
             // before the game audio is mixed in, which neither may cut
             noiseGate.process(isIsolated ? micScratch : recorded, into: micScratch, frames: frames, sampleRate: inputRate, threshold: state.noiseGateThreshold)

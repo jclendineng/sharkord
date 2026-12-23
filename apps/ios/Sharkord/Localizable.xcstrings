@@ -22454,52 +22454,6 @@
         }
       }
     },
-    "Only your voice, no crying, fans or typing": {
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jen váš hlas, žádný pláč, větrák ani psaní"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo tu voz, sin llantos, ventiladores ni teclas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre voix seule, sans pleurs, ventilateur ni clavier"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo la tua voce, senza pianti, ventole o tasti"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Só a sua voz, sem choro, ventilador ou teclado"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только ваш голос, без плача, вентилятора и клавиш"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只保留你的声音，去除哭声、风扇声和打字声"
-          }
-        }
-      }
-    },
     "Voice Isolation applies the next time you join a voice channel.": {
       "localizations": {
         "cs": {
