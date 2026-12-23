@@ -27,4 +27,25 @@ const CustomEmojiOverride = memo(
   }
 );
 
-export { CustomEmojiOverride };
+type TNamedCustomEmojiProps = {
+  name: string;
+};
+
+// an emoji the apps sent by name alone, before they sent its picture along
+const NamedCustomEmoji = memo(({ name }: TNamedCustomEmojiProps) => {
+  const file = useCustomEmojiFile(name);
+
+  if (!file) return `:${name}:`;
+
+  return (
+    <span className="emoji-image">
+      <CustomEmojiOverride
+        name={name}
+        src={getFileUrl(file)}
+        alt={`${name} emoji`}
+      />
+    </span>
+  );
+});
+
+export { CustomEmojiOverride, NamedCustomEmoji };

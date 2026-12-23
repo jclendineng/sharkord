@@ -131,6 +131,10 @@ sees a card at the top of Server Settings, Overview, naming what switching adds,
 Switch leading to livingroomplay.com/sharkord/switch.html. On such a server the Overview page
 also hides the report address and the Klipy and Freesound keys, which it would not keep.
 
+Moderation on such a server follows its own permissions: Manage Users covers kicking, banning and
+assigning roles, and Pin Messages covers direct messages. A conversation a plugin started shows
+under the plugin's id, and a new account's recovery code is shown once after signing up.
+
 Report (on a message, and Report Server) and the report address in Overview need feature
 `reports`, so a server without a report address to send them to doesn't offer them.
 

@@ -156,7 +156,9 @@ struct CustomEmoji: Decodable, Hashable, Identifiable {
 
 struct DirectMessageConversation: Decodable, Hashable, Identifiable {
     let channelId: Int
-    let userId: Int
+    // nil when upstream's server says a plugin is on the other side
+    let userId: Int?
+    var pluginId: String?
     var lastMessageAt: Int
     // the newest message as plain text and who sent it, missing from an older server
     var lastMessagePreview: String?

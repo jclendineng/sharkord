@@ -42,6 +42,7 @@ struct RootView: View {
                 .id(ObjectIdentifier(session))
         } else if let session = servers.selectedSession {
             HomeView(session: session)
+                .modifier(RecoveryCodeAlert(session: session))
         }
     }
 }
@@ -84,3 +85,32 @@ private struct VoicePlayground: View {
     }
 }
 #endif
+
+// upstream's server gives a new account a code that resets its password, once
+private struct RecoveryCodeAlert: ViewModifier {
+    let session: SessionStore
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Save your recovery code", isPresented: isPresented, presenting: session.recoveryCode) { code in
+                Button("Copy") {
+                    Platform.copy(code)
+                }
+
+                Button("I've saved it", role: .cancel) {}
+            } message: { code in
+                Text("\(code)\n\nIf you forget your password, this code lets you set a new one. It is only shown once, so keep it somewhere safe.")
+            }
+    }
+
+    private var isPresented: Binding<Bool> {
+        Binding(
+            get: { session.recoveryCode != nil },
+            set: { isShown in
+                if !isShown {
+                    session.recoveryCode = nil
+                }
+            }
+        )
+    }
+}

@@ -335,9 +335,78 @@ private struct PluginSettingsScreen: View {
         }
     }
 
+    private struct Choice: Identifiable {
+        let value: PluginSettingValue
+        let label: String
+
+        var id: PluginSettingValue { value }
+    }
+
+    // what upstream's enum, channel and role settings pick from, the last two by id
+    private func choices(for definition: AdminPluginSettings.Definition) -> [Choice] {
+        switch definition.type {
+        case "channel":
+            session.channelSections
+                .flatMap(\.channels)
+                .map { Choice(value: .number(Double($0.id)), label: $0.name) }
+        case "role":
+            session.rolesById.values
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                .map { Choice(value: .number(Double($0.id)), label: $0.name) }
+        default:
+            (definition.options ?? []).map { Choice(value: .string($0.value), label: $0.label) }
+        }
+    }
+
+    private func picked(_ definition: AdminPluginSettings.Definition) -> [PluginSettingValue] {
+        if case .list(let picked) = values[definition.key] {
+            return picked
+        }
+
+        return []
+    }
+
+    private func noneLabel(_ definition: AdminPluginSettings.Definition) -> String {
+        definition.noneLabel ?? String(localized: "None")
+    }
+
+    private func multipleField(for definition: AdminPluginSettings.Definition) -> some View {
+        let choices = choices(for: definition)
+        let picked = picked(definition)
+        let labels = choices.filter { picked.contains($0.value) }.map(\.label)
+
+        return DisclosureGroup {
+            ForEach(choices) { choice in
+                Toggle(choice.label, isOn: Binding(
+                    get: { picked.contains(choice.value) },
+                    set: { isOn in
+                        values[definition.key] = .list(isOn ? picked + [choice.value] : picked.filter { $0 != choice.value })
+                    }
+                ))
+            }
+        } label: {
+            LabeledContent(definition.name, value: labels.isEmpty ? noneLabel(definition) : labels.formatted(.list(type: .and)))
+        }
+    }
+
     @ViewBuilder
     private func field(for definition: AdminPluginSettings.Definition) -> some View {
         switch definition.type {
+        case "enum" where definition.multiple == true,
+             "channel" where definition.multiple == true,
+             "role" where definition.multiple == true:
+            multipleField(for: definition)
+        case "channel", "role":
+            Picker(definition.name, selection: Binding(
+                get: { values[definition.key] ?? .number(0) },
+                set: { values[definition.key] = $0 }
+            )) {
+                Text(noneLabel(definition)).tag(PluginSettingValue.number(0))
+
+                ForEach(choices(for: definition)) { choice in
+                    Text(choice.label).tag(choice.value)
+                }
+            }
         case "boolean":
             Toggle(definition.name, isOn: Binding(
                 get: {
@@ -402,7 +471,7 @@ private struct PluginSettingsScreen: View {
             number.rounded() == number ? String(Int(number)) : String(number)
         case .bool(let bool):
             String(bool)
-        case nil:
+        case .list, nil:
             ""
         }
     }

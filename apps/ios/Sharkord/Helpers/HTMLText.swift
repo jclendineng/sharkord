@@ -119,8 +119,17 @@ enum HTMLText {
 
     // the reverse, so editing a message starts from markdown and keeps its formatting
     static func markdown(from html: String) -> String {
+        // an emoji drawn as a picture has no text of its own, so it goes by its name
+        let named = html.replacing(/<span[^>]*data-type="emoji"[^>]*>(.*?)<\/span>/) { emoji in
+            guard emoji.1.contains("<img"), let name = String(emoji.0).firstMatch(of: /data-name="([^"]+)"/) else {
+                return String(emoji.1)
+            }
+
+            return ":\(name.1):"
+        }
+
         // numbered first, the generic rule below would make every item a bullet
-        var text = html.replacing(/<ol[^>]*>(.*?)<\/ol>/.dotMatchesNewlines()) { list in
+        var text = named.replacing(/<ol[^>]*>(.*?)<\/ol>/.dotMatchesNewlines()) { list in
             var number = 0
 
             return String(list.1).replacing(/<li[^>]*>\s*(<p[^>]*>)?/) { _ in

@@ -252,7 +252,7 @@ struct PinCardTile: View {
     private func unpin() {
         Task {
             do {
-                try await session.perform("messages.togglePin", ["messageId": message.id])
+                try await session.setPinned(false, messageId: message.id)
                 onUnpinned()
             } catch {
                 session.showError(error)

@@ -340,12 +340,13 @@ struct MessageActionsSheet: View {
 
     private func togglePin() {
         let messageId = message.id
+        let pinned = message.pinned != true
 
         closeMenu()
 
         Task {
             do {
-                try await session.perform("messages.togglePin", ["messageId": messageId])
+                try await session.setPinned(pinned, messageId: messageId)
             } catch {
                 session.showError(error)
             }

@@ -22,7 +22,8 @@ final class EmojiImageCache {
     @ObservationIgnored private var requested: Set<Key> = []
 
     func image(for url: URL, pointSize: CGFloat) -> PlatformImage? {
-        let key = Key(url: url, pointSize: pointSize)
+        // without the signature, which changes while the picture stays the same
+        let key = Key(url: Self.unsigned(url), pointSize: pointSize)
 
         if let image = images[key] {
             return image
@@ -31,16 +32,23 @@ final class EmojiImageCache {
         if requested.insert(key).inserted {
             // deferred so the state change never happens during the view update that asked
             Task {
-                await load(key)
+                await load(key, from: url)
             }
         }
 
         return nil
     }
 
-    private func load(_ key: Key) async {
+    private static func unsigned(_ url: URL) -> URL {
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        components?.query = nil
+
+        return components?.url ?? url
+    }
+
+    private func load(_ key: Key, from url: URL) async {
         guard
-            let (data, _) = try? await URLSession.shared.data(from: key.url),
+            let (data, _) = try? await URLSession.shared.data(from: url),
             let image = PlatformImage(data: data)
         else {
             // a failed fetch used to stay requested forever, so it was never tried again

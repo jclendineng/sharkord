@@ -38,6 +38,23 @@ enum Permission: String, CaseIterable, Codable {
     // packages/shared USER_MODERATION_PERMISSIONS: any one opens the members screen
     static let userModeration: [Permission] = [.manageUsers, .kickMembers, .banMembers, .assignRoles]
 
+    // the permission that covers this one on upstream's server, which never split it off
+    var upstreamEquivalent: Permission? {
+        switch self {
+        case .kickMembers, .banMembers, .assignRoles: .manageUsers
+        case .pinDmMessages: .pinMessages
+        default: nil
+        }
+    }
+
+    // upstream's server refuses a role holding one it doesn't know
+    var existsUpstream: Bool {
+        switch self {
+        case .useSoundboard, .manageSoundboard, .viewActivityLog: false
+        default: upstreamEquivalent == nil
+        }
+    }
+
     // the english name built from the id, looked up in the catalog by that name
     var title: String {
         String(localized: String.LocalizationValue(englishTitle))
@@ -248,11 +265,12 @@ struct AdminPlugin: Decodable, Identifiable, Hashable {
     }
 }
 
-// a plugin setting holds a string, a number or a boolean
+// a plugin setting holds a string, a number or a boolean, or on upstream a list of the first two
 enum PluginSettingValue: Codable, Hashable {
     case string(String)
     case number(Double)
     case bool(Bool)
+    case list([PluginSettingValue])
 
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
@@ -261,6 +279,8 @@ enum PluginSettingValue: Codable, Hashable {
             self = .bool(bool)
         } else if let number = try? container.decode(Double.self) {
             self = .number(number)
+        } else if let list = try? container.decode([PluginSettingValue].self) {
+            self = .list(list)
         } else {
             self = .string(try container.decode(String.self))
         }
@@ -276,6 +296,8 @@ enum PluginSettingValue: Codable, Hashable {
             try container.encode(value)
         case .bool(let value):
             try container.encode(value)
+        case .list(let values):
+            try container.encode(values)
         }
     }
 }
@@ -294,6 +316,9 @@ struct AdminPluginSettings: Decodable {
         let type: String
         let defaultValue: PluginSettingValue
         let options: [Option]?
+        // upstream's: an enum, channel or role setting that keeps a list, and what none reads as
+        let multiple: Bool?
+        let noneLabel: String?
 
         var id: String { key }
     }

@@ -24,8 +24,10 @@ enum AuthAPI {
         let verifier: String
     }
 
-    private struct LoginResponse: Decodable {
+    struct LoginResponse: Decodable {
         let token: String
+        // upstream's, for a new account, shown this once
+        let recoveryCode: String?
     }
 
     // the server answers with either { error } or { errors: { field: message } }
@@ -47,7 +49,7 @@ enum AuthAPI {
         return data
     }
 
-    static func login(_ address: ServerAddress, identity: String, password: String, invite: String? = nil, totp: String? = nil) async throws -> String {
+    static func login(_ address: ServerAddress, identity: String, password: String, invite: String? = nil, totp: String? = nil) async throws -> LoginResponse {
         var request = URLRequest(url: address.url(path: "login"))
         request.httpMethod = "POST"
         request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
@@ -58,7 +60,7 @@ enum AuthAPI {
 
         try check(data, response)
 
-        return try JSONDecoder().decode(LoginResponse.self, from: data).token
+        return try JSONDecoder().decode(LoginResponse.self, from: data)
     }
 
     static func exchangeOIDC(_ login: OIDCLogin, code: String) async throws -> String {

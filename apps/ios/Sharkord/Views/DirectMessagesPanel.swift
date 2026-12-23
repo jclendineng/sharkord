@@ -23,7 +23,7 @@ struct DirectMessagesPanel: View {
                 ForEach(conversations) { conversation in
                     ConversationRow(
                         conversation: conversation,
-                        user: session.usersById[conversation.userId],
+                        user: session.directMessagePartner(for: conversation.channelId),
                         unreadCount: session.unreadCounts[conversation.channelId, default: 0],
                         onOpen: { onOpen(conversation.channelId) }
                     )
@@ -235,7 +235,7 @@ private struct ConversationRow: View {
                 case .mute:
                     MuteDurationSheet(
                         title: "Mute this conversation",
-                        subtitle: "@\(user?.name ?? "Unknown")",
+                        subtitle: user.map { "@\($0.name)" } ?? session.conversationTitle(for: conversation.channelId),
                         channelIds: [conversation.channelId]
                     )
                         .environment(session)
@@ -430,7 +430,7 @@ private struct DirectMessageActionsSheet: View {
                             AvatarView(user: user, size: 48)
                         }
 
-                        Text(conversation.group == nil ? "@\(user?.name ?? "Unknown")" : session.conversationTitle(for: channelId))
+                        Text(user.map { "@\($0.name)" } ?? session.conversationTitle(for: channelId))
                             .font(.title3.bold())
                             .foregroundStyle(Theme.header)
                             .lineLimit(1)

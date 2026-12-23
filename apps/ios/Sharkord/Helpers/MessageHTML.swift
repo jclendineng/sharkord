@@ -273,10 +273,12 @@ private struct Parser {
 
             if emojiSpanDepth == 0 {
                 let character = capture.character.trimmingCharacters(in: .whitespacesAndNewlines)
+                // a custom emoji from the app before it sent the picture along holds its name
+                let isNamed = character.isEmpty || character == ":\(capture.name):"
 
                 current.append(.emoji(
                     name: capture.name,
-                    character: character.isEmpty ? nil : character,
+                    character: isNamed ? nil : character,
                     imageSource: capture.imageSource
                 ))
                 emojiCapture = nil

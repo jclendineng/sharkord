@@ -85,7 +85,7 @@ final class SearchHomeModel {
             case .members:
                 // the people you have conversations with
                 if scope == nil, inDirectMessages, memberIds == nil {
-                    memberIds = Set(session.directMessages.flatMap { [$0.userId] + ($0.group?.memberIds ?? []) })
+                    memberIds = Set(session.directMessages.flatMap { [$0.userId].compactMap { $0 } + ($0.group?.memberIds ?? []) })
                 } else if let scope, scope.isDm, memberIds == nil {
                     // the two people, or everyone in a group
                     let others = session.group(for: scope.id)?.memberIds
@@ -1075,7 +1075,7 @@ struct PinnedMessageRow: View {
     private func unpin() {
         Task {
             do {
-                try await session.perform("messages.togglePin", ["messageId": message.id])
+                try await session.setPinned(false, messageId: message.id)
                 onUnpinned?()
             } catch {
                 session.showError(error)

@@ -165,12 +165,16 @@ extension SessionStore {
             return names.isEmpty ? String(localized: "Group") : names.joined(separator: ", ")
         }
 
-        return directMessagePartner(for: channelId)?.name ?? String(localized: "Direct Message")
+        // a plugin goes by its id, as its messages do
+        return directMessagePartner(for: channelId)?.name
+            ?? directMessages.first { $0.channelId == channelId }?.pluginId
+            ?? String(localized: "Direct Message")
     }
 
     func directMessagePartner(for channelId: Int) -> PublicUser? {
         directMessages
             .first { $0.channelId == channelId }
-            .flatMap { usersById[$0.userId] }
+            .flatMap(\.userId)
+            .flatMap { usersById[$0] }
     }
 }

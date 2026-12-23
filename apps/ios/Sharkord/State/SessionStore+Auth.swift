@@ -24,7 +24,11 @@ extension SessionStore {
         }
 
         await signIn(address) {
-            try await AuthAPI.login(address, identity: identity, password: password, invite: invite, totp: totp)
+            let login = try await AuthAPI.login(address, identity: identity, password: password, invite: invite, totp: totp)
+
+            recoveryCode = login.recoveryCode
+
+            return login.token
         }
     }
 
