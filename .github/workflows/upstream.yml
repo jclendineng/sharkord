@@ -1,0 +1,41 @@
+name: Upstream
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upstream:
+    name: App against upstream
+    runs-on: xcode-27
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download voice frameworks
+        uses: ./.github/actions/voice-frameworks
+        with:
+          token: ${{ github.token }}
+
+      # the newest release, and 0.0.34 as the last one before pins and direct messages changed
+      - name: Download upstream servers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R Sharkord/sharkord -p sharkord-macos-arm64 -D "$RUNNER_TEMP/latest"
+          gh release download v0.0.34 -R Sharkord/sharkord -p sharkord-macos-arm64 -D "$RUNNER_TEMP/v0.0.34"
+          chmod +x "$RUNNER_TEMP"/*/sharkord-macos-arm64
+
+      - name: Test the app against them
+        run: >-
+          apps/ios/scripts/test-upstream.sh
+          "$RUNNER_TEMP/latest/sharkord-macos-arm64" "$RUNNER_TEMP/v0.0.34/sharkord-macos-arm64"

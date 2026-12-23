@@ -423,6 +423,10 @@ This command will output a list of missing translations, including the language,
 
 Every new behaviour needs tests and the whole suite must pass, see [Testing](#testing).
 
+The iOS and Mac app has to keep working with upstream's server too. The Upstream workflow checks
+that on every pull request. When the app starts using a route, cover it in
+`apps/ios/SharkordTests/UpstreamServerTests.swift`, see the [iOS README](apps/ios/README.md#tests).
+
 ## Style
 
 - Never use dashes (—) in code, comments, UI strings or commit messages.

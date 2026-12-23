@@ -363,6 +363,16 @@ xcodebuild test -project Sharkord.xcodeproj -scheme Sharkord \
 
 Screenshots of every step are kept in the result bundle.
 
+`UpstreamServerTests` runs the app's own code against real upstream servers, started on empty data:
+joining, messages, pins, custom emoji, roles, kicking, the admin screens' data and profile
+pictures. The **Upstream** workflow does this on every pull request, with upstream's newest
+release and 0.0.34, the last one before pins and direct messages changed. Calls and what only
+shows on screen are not covered. On a Mac, with upstream's `sharkord-macos-arm64`:
+
+```bash
+apps/ios/scripts/test-upstream.sh ./sharkord-macos-arm64
+```
+
 ## TestFlight
 
 The Mac app goes to TestFlight from GitHub Actions: run the **Mac TestFlight** workflow, with
