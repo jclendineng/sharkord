@@ -1,7 +1,13 @@
 name: Upstream
 
 on:
+  # the server in this repo is not part of it, so only the app and its test setup can change the result
   pull_request:
+    paths:
+      - 'apps/ios/**'
+      - '!apps/ios/**/*.md'
+      - '.github/actions/voice-frameworks/**'
+      - '.github/workflows/upstream.yml'
   workflow_dispatch:
 
 permissions:
