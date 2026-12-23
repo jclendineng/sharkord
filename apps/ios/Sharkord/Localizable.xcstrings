@@ -14397,58 +14397,6 @@
         }
       }
     },
-    "For the strongest noise suppression, turn on Voice Isolation. It is Apple's own and runs on this device.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For the strongest noise suppression, turn on Voice Isolation. It is Apple’s own and runs on this device."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro nejsilnější potlačení šumu zapněte Izolaci hlasu. Je přímo od Applu a běží na tomto zařízení."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para la supresión de ruido más fuerte, activa Aislamiento de voz. Es de Apple y funciona en este dispositivo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour la réduction de bruit la plus forte, activez Isolation de la voix. Elle est fournie par Apple et fonctionne sur cet appareil."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per la soppressione del rumore più forte, attiva Isolamento voce. È di Apple e funziona su questo dispositivo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para a supressão de ruído mais forte, ative Isolamento de voz. É da própria Apple e roda neste dispositivo."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для самого сильного шумоподавления включите «Изоляцию голоса». Это функция Apple, работающая на этом устройстве."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要获得最强的降噪效果，请打开“语音突显”。它是 Apple 自带功能，在本设备上运行。"
-          }
-        }
-      }
-    },
     "Forward": {
       "localizations": {
         "cs": {
@@ -22460,6 +22408,190 @@
         }
       }
     },
+    "Voice Isolation": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izolace hlasu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aislamiento de voz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isolation de la voix"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isolamento voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isolamento de voz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изоляция голоса"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音突显"
+          }
+        }
+      }
+    },
+    "Only your voice, no crying, fans or typing": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jen váš hlas, žádný pláč, větrák ani psaní"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo tu voz, sin llantos, ventiladores ni teclas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre voix seule, sans pleurs, ventilateur ni clavier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo la tua voce, senza pianti, ventole o tasti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só a sua voz, sem choro, ventilador ou teclado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только ваш голос, без плача, вентилятора и клавиш"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只保留你的声音，去除哭声、风扇声和打字声"
+          }
+        }
+      }
+    },
+    "Voice Isolation applies the next time you join a voice channel.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izolace hlasu se projeví při příštím vstupu do hlasového kanálu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El aislamiento de voz se aplica la próxima vez que entres en un canal de voz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’isolation de la voix s’applique la prochaine fois que vous rejoignez un salon vocal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’isolamento voce si applica la prossima volta che entri in un canale vocale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O isolamento de voz vale na próxima vez que você entrar em um canal de voz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изоляция голоса начнёт работать при следующем входе в голосовой канал."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音突显将在你下次加入语音频道时生效。"
+          }
+        }
+      }
+    },
+    "Voice Isolation keeps your voice and takes out the rest, like a baby crying or a fan. It can change how you sound a little.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izolace hlasu ponechá váš hlas a odstraní zbytek, třeba dětský pláč nebo větrák. Může trochu změnit, jak zníte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El aislamiento de voz conserva tu voz y quita el resto, como el llanto de un bebé o un ventilador. Puede cambiar un poco cómo suenas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’isolation de la voix garde votre voix et retire le reste, comme un bébé qui pleure ou un ventilateur. Elle peut modifier légèrement votre voix."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’isolamento voce mantiene la tua voce e toglie il resto, come il pianto di un bambino o una ventola. Può cambiare un po’ il suono della tua voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O isolamento de voz mantém sua voz e tira o resto, como choro de bebê ou ventilador. Pode mudar um pouco como você soa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изоляция голоса оставляет ваш голос и убирает остальное, например плач ребёнка или вентилятор. Голос может звучать немного иначе."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音突显保留你的声音，去除婴儿哭声或风扇声等其他声音。你的声音听起来可能会略有不同。"
+          }
+        }
+      }
+    },
     "Noise Suppression applies the next time you join a voice channel.": {
       "localizations": {
         "cs": {
@@ -23946,52 +24078,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开通话"
-          }
-        }
-      }
-    },
-    "Open Mic Mode": {
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otevřený mikrofon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo de micro abierto"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mode micro ouvert"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modalità microfono aperto"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo de microfone aberto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открытый микрофон"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开放麦模式"
           }
         }
       }
@@ -31661,52 +31747,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 %@ 上与某人开始对话。"
-          }
-        }
-      }
-    },
-    "Start the mic test or join a voice channel, then pick it under Mic Mode here or in Control Center.": {
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spusťte test mikrofonu nebo vstupte do hlasového kanálu a pak ho vyberte v Režimu mikrofonu tady nebo v Ovládacím centru."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inicia la prueba de micro o entra en un canal de voz y elígelo en Modo de micrófono aquí o en el Centro de control."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancez le test du micro ou rejoignez un salon vocal, puis choisissez-le sous Mode micro ici ou dans le Centre de contrôle."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avvia la prova microfono o entra in un canale vocale, poi sceglilo in Modalità microfono qui o in Centro di Controllo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inicie o teste de microfone ou entre em um canal de voz, depois escolha em Modo de microfone aqui ou na Central de Controle."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запустите проверку микрофона или войдите в голосовой канал, затем выберите его в «Режиме микрофона» здесь или в Пункте управления."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开始麦克风测试或加入语音频道，然后在这里或控制中心的“麦克风模式”中选择它。"
           }
         }
       }

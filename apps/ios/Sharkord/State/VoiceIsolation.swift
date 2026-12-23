@@ -1,0 +1,93 @@
+import AudioToolbox
+import AVFoundation
+
+// apple's sound isolation run on the mic by the app itself: a baby crying or a fan goes, the voice
+// stays. the system's own Voice Isolation can only be turned on by the user, in control center,
+// and not at all for a mac call, which records without the system's voice processing
+nonisolated final class VoiceIsolation {
+    // in seconds, what the unit holds the mic back by
+    let latency: Double
+
+    private let unit: AUAudioUnit
+    private let render: AURenderBlock
+    private var time = AudioTimeStamp()
+
+    private static let description = AudioComponentDescription(
+        componentType: kAudioUnitType_Effect,
+        componentSubType: kAudioUnitSubType_AUSoundIsolation,
+        componentManufacturer: kAudioUnitManufacturer_Apple,
+        componentFlags: 0,
+        componentFlagsMask: 0
+    )
+
+    // for an engine that is not webrtc's, the mic test's
+    static func effect() -> AVAudioUnitEffect {
+        let effect = AVAudioUnitEffect(audioComponentDescription: description)
+
+        setUp(effect.auAudioUnit)
+
+        return effect
+    }
+
+    // nil where the unit does not take the mic's rate, the mic is then sent as it is
+    init?(sampleRate: Double, maxFrames: Int) {
+        guard
+            let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+            let unit = try? AUAudioUnit(componentDescription: Self.description)
+        else {
+            return nil
+        }
+
+        do {
+            try unit.inputBusses[0].setFormat(format)
+            try unit.outputBusses[0].setFormat(format)
+            unit.inputBusses[0].isEnabled = true
+            unit.maximumFramesToRender = AUAudioFrameCount(maxFrames)
+            Self.setUp(unit)
+            try unit.allocateRenderResources()
+        } catch {
+            Log.voice.error("voice isolation could not start: \(String(describing: error))")
+            return nil
+        }
+
+        self.unit = unit
+        render = unit.renderBlock
+        latency = unit.latency
+        time.mFlags = .sampleTimeValid
+    }
+
+    private static func setUp(_ unit: AUAudioUnit) {
+        let parameters = unit.parameterTree
+
+        parameters?.parameter(withAddress: AUParameterAddress(kAUSoundIsolationParam_WetDryMixPercent))?.value = 100
+        // the other kind, high quality voice, let a cry through while nobody talked
+        parameters?.parameter(withAddress: AUParameterAddress(kAUSoundIsolationParam_SoundToIsolate))?.value =
+            AUValue(kAUSoundIsolationSoundType_Voice)
+    }
+
+    // on the realtime input thread
+    func process(_ input: UnsafePointer<Float>, into output: UnsafeMutablePointer<Float>, frames: Int) -> Bool {
+        let size = UInt32(frames * MemoryLayout<Float>.size)
+        var flags = AudioUnitRenderActionFlags()
+        var buffers = AudioBufferList(
+            mNumberBuffers: 1,
+            mBuffers: AudioBuffer(mNumberChannels: 1, mDataByteSize: size, mData: output)
+        )
+
+        let status = render(&flags, &time, AUAudioFrameCount(frames), 0, &buffers) { _, _, _, _, wanted in
+            let buffer = UnsafeMutableAudioBufferListPointer(wanted)[0]
+
+            if let data = buffer.mData {
+                memcpy(data, input, Int(size))
+            } else {
+                wanted.pointee.mBuffers.mData = UnsafeMutableRawPointer(mutating: input)
+            }
+
+            return noErr
+        }
+
+        time.mSampleTime += Double(frames)
+
+        return status == noErr
+    }
+}

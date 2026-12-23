@@ -172,6 +172,11 @@ samples, so an iPhone call joined with it on uses that device instead of WebRTC'
 starts its engine again after a route change or an interruption, and builds it again only when a
 sample rate moved.
 
+Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
+on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
+user in Control Center, and does nothing for a Mac call. It adds about 60 ms, which the device
+counts in its input latency for WebRTC's echo canceller.
+
 A native Mac call always uses `MixingAudioDevice`, since WebRTC's own Mac device only records the
 system's default mic. There it has no audio session: the engine is pointed at the mic picked in
 Voice & Video (`AudioInputPreference.apply(to:inputDeviceId:)`) and built again on

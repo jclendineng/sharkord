@@ -6,9 +6,9 @@ import WebRTC
 // when a screen share should carry the game's sound: it records the mic and plays the call
 // through AVAudioEngine like the built in one does, and mixes in the game audio ScreenCapture
 // hands over. it also plays the mic back for hearing yourself. on ios it is only used when "share
-// app audio", "hear yourself in calls" or the noise gate is on, every other call keeps webrtc's
-// device. a mac call always uses it, since webrtc's mac device only ever takes the system's
-// default mic
+// app audio", "hear yourself in calls", voice isolation or the noise gate is on, every other call
+// keeps webrtc's device. a mac call always uses it, since webrtc's mac device only ever takes the
+// system's default mic
 nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked Sendable {
     // what ScreenCapture hands over
     static let gameSampleRate = 48_000.0
@@ -44,6 +44,9 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private let micScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames)
     // only the realtime input thread touches it
     private var noiseGate = NoiseGate()
+    private var isolatesVoice: Bool
+    // changed only while the engine is stopped, the realtime input thread reads it
+    private var voiceIsolation: VoiceIsolation?
     private let recordScratch = UnsafeMutablePointer<Int16>.allocate(capacity: MixingAudioDevice.maxFrames)
     private let playoutScratch = UnsafeMutablePointer<Int16>.allocate(capacity: MixingAudioDevice.maxFrames)
     private let gameScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames)
@@ -61,9 +64,10 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var noiseGateThreshold: Double?
     }
 
-    init(options: VoiceConnection.AudioOptions, sharesAppAudio: Bool, inputDeviceId: String?) {
+    init(options: VoiceConnection.AudioOptions, sharesAppAudio: Bool, isolatesVoice: Bool, inputDeviceId: String?) {
         self.options = options
         self.sharesAppAudio = sharesAppAudio
+        self.isolatesVoice = isolatesVoice
         #if os(macOS)
         self.inputDeviceId = inputDeviceId
         #endif
@@ -171,6 +175,18 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     }
     #endif
 
+    // switched during the call, on webrtc's audio thread like the engine's other changes
+    func setVoiceIsolation(_ isolates: Bool) {
+        delegate?.dispatchAsync { [weak self] in
+            guard let self, isolatesVoice != isolates else {
+                return
+            }
+
+            isolatesVoice = isolates
+            rebuildEngine()
+        }
+    }
+
     // MARK: RTCAudioDevice
 
     var deviceInputSampleRate: Double { inputRate }
@@ -179,16 +195,18 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     var outputNumberOfChannels: Int { 1 }
     #if os(iOS)
     var inputIOBufferDuration: TimeInterval { AVAudioSession.sharedInstance().ioBufferDuration }
-    var inputLatency: TimeInterval { AVAudioSession.sharedInstance().inputLatency }
+    var inputLatency: TimeInterval { AVAudioSession.sharedInstance().inputLatency + isolationLatency }
     var outputIOBufferDuration: TimeInterval { AVAudioSession.sharedInstance().ioBufferDuration }
     var outputLatency: TimeInterval { AVAudioSession.sharedInstance().outputLatency }
     #else
     // a mac has no session to ask, an engine's buffer there is 512 frames, about 10 ms
     var inputIOBufferDuration: TimeInterval { 0.01 }
-    var inputLatency: TimeInterval { engine.inputNode.presentationLatency }
+    var inputLatency: TimeInterval { engine.inputNode.presentationLatency + isolationLatency }
     var outputIOBufferDuration: TimeInterval { 0.01 }
     var outputLatency: TimeInterval { engine.outputNode.presentationLatency }
     #endif
+    // webrtc's echo canceller goes by it to line the mic up with the speaker
+    private var isolationLatency: TimeInterval { voiceIsolation?.latency ?? 0 }
     var isInitialized: Bool { flags.withLock { $0.isInitialized } }
     var isPlayoutInitialized: Bool { flags.withLock { $0.isPlayoutInitialized } }
     var isPlaying: Bool { flags.withLock { $0.isPlaying } }
@@ -426,6 +444,8 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             gameConverter = AVAudioConverter(from: from, to: to)
         }
 
+        voiceIsolation = isolatesVoice ? VoiceIsolation(sampleRate: inputRate, maxFrames: Self.maxFrames) : nil
+
         let sink = AVAudioSinkNode { [unowned self] timestamp, frameCount, bufferList in
             self.deliverRecorded(timestamp: timestamp, frameCount: frameCount, bufferList: bufferList)
         }
@@ -507,8 +527,10 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var mic: UnsafeMutablePointer<Float>?
 
         if let recorded = buffers.first?.mData?.assumingMemoryBound(to: Float.self) {
-            // before the game audio is mixed in, which the gate must not cut
-            noiseGate.process(recorded, into: micScratch, frames: frames, sampleRate: inputRate, threshold: state.noiseGateThreshold)
+            let isIsolated = voiceIsolation?.process(recorded, into: micScratch, frames: frames) == true
+
+            // before the game audio is mixed in, which neither may cut
+            noiseGate.process(isIsolated ? micScratch : recorded, into: micScratch, frames: frames, sampleRate: inputRate, threshold: state.noiseGateThreshold)
             mic = micScratch
         }
 

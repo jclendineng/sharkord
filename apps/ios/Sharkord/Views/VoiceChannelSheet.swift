@@ -390,6 +390,21 @@ struct VoiceSheetSettings: View {
         )
     }
 
+    // isolation takes standard's place, so turning it on suppresses noise and off goes back to standard
+    private var suppressesNoise: Binding<Bool> {
+        Binding(
+            get: { settings.noiseSuppression != .none },
+            set: { settings.noiseSuppression = $0 ? .standard : .none }
+        )
+    }
+
+    private var isolatesVoice: Binding<Bool> {
+        Binding(
+            get: { settings.noiseSuppression == .isolation },
+            set: { settings.noiseSuppression = $0 ? .isolation : .standard }
+        )
+    }
+
     // a call joined without them cannot take them up until the next one
     private var footnote: String? {
         guard session.currentVoiceChannelId != nil else {
@@ -398,6 +413,10 @@ struct VoiceSheetSettings: View {
 
         if settings.hearYourselfInCalls && !session.canHearYourselfNow {
             return String(localized: "Hear Yourself applies the next time you join a voice channel.")
+        }
+
+        if settings.noiseSuppression == .isolation && !session.canHearYourselfNow {
+            return String(localized: "Voice Isolation applies the next time you join a voice channel.")
         }
 
         return String(localized: "Noise Suppression applies the next time you join a voice channel.")
@@ -430,8 +449,20 @@ struct VoiceSheetSettings: View {
                     title: "Noise Suppression",
                     subtitle: "Cuts background noise from your mic",
                     systemImage: "waveform",
-                    isOn: $settings.noiseSuppression
+                    isOn: suppressesNoise
                 )
+
+                CardDivider()
+
+                SettingToggle(
+                    title: String(localized: "Voice Isolation"),
+                    subtitle: String(localized: "Only your voice, no crying, fans or typing"),
+                    systemImage: "person.wave.2",
+                    isOn: isolatesVoice
+                )
+                .onChange(of: settings.noiseSuppression) { _, suppression in
+                    session.setVoiceIsolation(suppression == .isolation)
+                }
 
                 CardDivider()
 

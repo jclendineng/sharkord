@@ -290,6 +290,27 @@ struct CameraStartTests {
     }
 }
 
+struct VoiceIsolationTests {
+    // the rates of a phone or mac mic and of a bluetooth headset
+    @Test(arguments: [48_000.0, 24_000, 16_000]) func aToneThatIsNoVoiceIsTakenOut(sampleRate: Double) throws {
+        let isolation = try #require(VoiceIsolation(sampleRate: sampleRate, maxFrames: 8192))
+        let tone = (0..<Int(sampleRate) * 3).map { Float(0.1 * sin(2 * .pi * 1000 * Double($0) / sampleRate)) }
+        var output = [Float](repeating: 1, count: 480)
+        var loudest: Float = 0
+
+        for start in stride(from: 0, to: tone.count - 480, by: 480) {
+            #expect(isolation.process(Array(tone[start..<start + 480]), into: &output, frames: 480))
+
+            // it needs a moment to tell what it hears
+            if start > tone.count * 2 / 3 {
+                loudest = max(loudest, output.map(abs).max() ?? 0)
+            }
+        }
+
+        #expect(loudest < 0.01)
+    }
+}
+
 struct NoiseGateTests {
     // 10 ms buffers at 48 khz, as the audio engine hands them over. gives each buffer's last sample
     private func run(_ levels: [Float], threshold: Double?) -> [Float] {

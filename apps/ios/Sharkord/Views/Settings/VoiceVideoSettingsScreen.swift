@@ -38,6 +38,19 @@ struct VoiceVideoSettingsScreen: View {
         return note
     }
 
+    private var noiseSuppressionFooter: String {
+        if let voiceSession = servers.voiceSession, settings.noiseSuppression == .isolation, !voiceSession.canHearYourselfNow {
+            return String(localized: "Voice Isolation applies the next time you join a voice channel.")
+        }
+
+        // apple's own, picked in control center, already does it
+        if micMode == .voiceIsolation {
+            return String(localized: "Voice Isolation is on. Apple's own suppression already cleans your mic, so Standard adds little.")
+        }
+
+        return String(localized: "Voice Isolation keeps your voice and takes out the rest, like a baby crying or a fan. It can change how you sound a little.")
+    }
+
     private var noiseGateFooter: String {
         if let voiceSession = servers.voiceSession, settings.noiseGate, !voiceSession.canHearYourselfNow {
             return String(localized: "The noise gate applies the next time you join a voice channel.")
@@ -171,29 +184,34 @@ struct VoiceVideoSettingsScreen: View {
             }
 
             Section {
-                RadioRow(title: "Standard", isSelected: settings.noiseSuppression) {
-                    settings.noiseSuppression = true
+                RadioRow(title: String(localized: "Voice Isolation"), isSelected: settings.noiseSuppression == .isolation) {
+                    settings.noiseSuppression = .isolation
                 }
 
-                RadioRow(title: "None", isSelected: !settings.noiseSuppression) {
-                    settings.noiseSuppression = false
+                RadioRow(title: "Standard", isSelected: settings.noiseSuppression == .standard) {
+                    settings.noiseSuppression = .standard
+                }
+
+                RadioRow(title: "None", isSelected: settings.noiseSuppression == .none) {
+                    settings.noiseSuppression = .none
                 }
             } header: {
                 SectionTitle("Noise Suppression")
             } footer: {
-                VoiceIsolationHint(isOn: micMode == .voiceIsolation, isMicInUse: isInCall || tester.isRunning)
+                Text(noiseSuppressionFooter)
+                    .wrappingFooter()
             }
 
             Section {
                 DetailToggle(
-                    title: "Noise Gate",
-                    subtitle: "Sends your mic only while you are louder than the level you set.",
+                    title: String(localized: "Noise Gate"),
+                    subtitle: String(localized: "Sends your mic only while you are louder than the level you set."),
                     isOn: $settings.noiseGate
                 )
 
                 if settings.noiseGate {
                     VolumeSlider(
-                        title: "Gate Level",
+                        title: String(localized: "Gate Level"),
                         value: $settings.noiseGateThreshold,
                         range: -60...0,
                         lowIcon: "speaker.wave.1.fill"
@@ -292,6 +310,9 @@ struct VoiceVideoSettingsScreen: View {
         .onChange(of: settings.outputVolume) { _, volume in
             servers.voiceSession?.setOutputVolume(volume)
             tester.setOutputVolume(volume)
+        }
+        .onChange(of: settings.noiseSuppression) { _, suppression in
+            servers.voiceSession?.setVoiceIsolation(suppression == .isolation)
         }
         .onChange(of: settings.activeNoiseGateThreshold) { _, threshold in
             servers.voiceSession?.setNoiseGate(threshold: threshold)
@@ -433,55 +454,6 @@ private struct SectionTitle: View {
                 .foregroundStyle(Theme.muted)
                 .textCase(nil)
                 .padding(.leading, -4)
-        }
-    }
-}
-
-// discord's note under its noise suppression: apple's voice isolation beats any of these, so it
-// says whether it is on and opens the panel that turns it on. the panel only has the modes while
-// the mic is in use, in a call or the mic test, so otherwise it says where to find it instead
-private struct VoiceIsolationHint: View {
-    let isOn: Bool
-    let isMicInUse: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if isOn {
-                Label("Voice Isolation is on. Apple's own suppression already cleans your mic, so Standard adds little.", systemImage: "checkmark.circle.fill")
-                    .labelStyle(HintLabelStyle(tint: Theme.green))
-            } else {
-                Label("For the strongest noise suppression, turn on Voice Isolation. It is Apple's own and runs on this device.", systemImage: "waveform.badge.mic")
-                    .labelStyle(HintLabelStyle(tint: Theme.blurple))
-
-                if isMicInUse {
-                    Button("Open Mic Mode", action: openMicModes)
-                        .font(.footnote.weight(.semibold))
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                        .tint(Theme.blurple)
-                } else {
-                    Text("Start the mic test or join a voice channel, then pick it under Mic Mode here or in Control Center.")
-                }
-            }
-        }
-        .padding(.top, 4)
-        .wrappingFooter()
-    }
-
-    private func openMicModes() {
-        AVCaptureDevice.showSystemUserInterface(.microphoneModes)
-    }
-}
-
-private struct HintLabelStyle: LabelStyle {
-    let tint: Color
-
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            configuration.icon
-                .foregroundStyle(tint)
-
-            configuration.title
         }
     }
 }

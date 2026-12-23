@@ -36,11 +36,20 @@ final class AppSettings {
         }
     }
 
+    enum NoiseSuppression: String {
+        case none
+        case standard
+        // apple's sound isolation, see VoiceIsolation
+        case isolation
+    }
+
     static let shared = AppSettings()
 
     private enum Key {
         static let echoCancellation = "settings.echoCancellation"
+        // a switch before voice isolation came, still read for whoever had it off
         static let noiseSuppression = "settings.noiseSuppression"
+        static let noiseSuppressionMode = "settings.noiseSuppressionMode"
         static let autoGainControl = "settings.autoGainControl"
         static let noiseGate = "settings.noiseGate"
         static let noiseGateThreshold = "settings.noiseGateThreshold"
@@ -66,8 +75,8 @@ final class AppSettings {
         didSet { defaults.set(echoCancellation, forKey: Key.echoCancellation) }
     }
 
-    var noiseSuppression: Bool {
-        didSet { defaults.set(noiseSuppression, forKey: Key.noiseSuppression) }
+    var noiseSuppression: NoiseSuppression {
+        didSet { defaults.set(noiseSuppression.rawValue, forKey: Key.noiseSuppressionMode) }
     }
 
     var autoGainControl: Bool {
@@ -173,7 +182,8 @@ final class AppSettings {
         ])
 
         echoCancellation = defaults.bool(forKey: Key.echoCancellation)
-        noiseSuppression = defaults.bool(forKey: Key.noiseSuppression)
+        noiseSuppression = defaults.string(forKey: Key.noiseSuppressionMode).flatMap(NoiseSuppression.init(rawValue:))
+            ?? (defaults.bool(forKey: Key.noiseSuppression) ? .standard : .none)
         autoGainControl = defaults.bool(forKey: Key.autoGainControl)
         noiseGate = defaults.bool(forKey: Key.noiseGate)
         noiseGateThreshold = defaults.double(forKey: Key.noiseGateThreshold)

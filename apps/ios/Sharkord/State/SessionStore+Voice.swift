@@ -161,15 +161,16 @@ extension SessionStore {
             let settings = AppSettings.shared
             let audioOptions = VoiceConnection.AudioOptions(
                 echoCancellation: settings.echoCancellation,
-                noiseSuppression: settings.noiseSuppression,
+                noiseSuppression: settings.noiseSuppression != .none,
                 autoGainControl: settings.autoGainControl,
                 speakerByDefault: settings.speakerByDefault,
                 outputVolume: settings.outputVolume
             )
             // a mac always needs it, it is what records the mic picked in voice settings
-            let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls || settings.noiseGate
+            let isolatesVoice = settings.noiseSuppression == .isolation
+            let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls || settings.noiseGate || isolatesVoice
             let mixer = needsMixer
-                ? MixingAudioDevice(options: audioOptions, sharesAppAudio: settings.shareAppAudio, inputDeviceId: settings.inputDeviceId)
+                ? MixingAudioDevice(options: audioOptions, sharesAppAudio: settings.shareAppAudio, isolatesVoice: isolatesVoice, inputDeviceId: settings.inputDeviceId)
                 : nil
 
             mixer?.isMonitoring = settings.hearYourselfInCalls
@@ -870,7 +871,11 @@ extension SessionStore {
         mixingDevice?.isMonitoring = hears
     }
 
-    // a call joined without the mixing device takes the gate up the next time
+    // a call joined without the mixing device takes these two up the next time
+    func setVoiceIsolation(_ isolates: Bool) {
+        mixingDevice?.setVoiceIsolation(isolates)
+    }
+
     func setNoiseGate(threshold: Double?) {
         mixingDevice?.noiseGateThreshold = threshold
     }
