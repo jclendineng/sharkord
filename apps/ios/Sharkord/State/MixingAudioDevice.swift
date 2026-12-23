@@ -1,5 +1,8 @@
 import AVFoundation
 import os
+#if os(iOS)
+import UIKit
+#endif
 import WebRTC
 
 // webrtc's own ios audio device only ever records the microphone. this one stands in for it
@@ -64,6 +67,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         var noiseGateThreshold: Double?
         var systemIsolatesVoice = false
         var bypassesSystem = false
+        var isInterrupted = false
     }
 
     init(options: VoiceConnection.AudioOptions, sharesAppAudio: Bool, isolatesVoice: Bool, inputDeviceId: String?) {
@@ -375,7 +379,8 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         observers.append(observer)
     }
 
-    // a phone call or siri stops the engine and nothing starts it again by itself
+    // a phone call or siri stops the engine and nothing starts it again by itself. until it is over
+    // the engine has to stay stopped: starting it takes the sound back, which closed siri at once
     private func observeInterruptions() {
         let observer = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
@@ -383,8 +388,14 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             queue: nil
         ) { [weak self] notification in
             let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let isOver = type == AVAudioSession.InterruptionType.ended.rawValue
 
-            guard type == AVAudioSession.InterruptionType.ended.rawValue else {
+            Log.voice.notice("call audio interruption \(isOver ? "ended" : "began", privacy: .public)")
+
+            // here rather than on webrtc's thread, where the engine stopping may be dealt with first
+            self?.flags.withLock { $0.isInterrupted = !isOver }
+
+            guard isOver else {
                 return
             }
 
@@ -394,7 +405,30 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             }
         }
 
-        observers.append(observer)
+        // ios does not promise to say when an interruption ends. the session cannot be taken
+        // back while a phone call goes on, so that one keeps the call waiting
+        let returnObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.delegate?.dispatchAsync {
+                guard let self, self.flags.withLock({ $0.isInterrupted }) else {
+                    return
+                }
+
+                do {
+                    try AVAudioSession.sharedInstance().setActive(true)
+                } catch {
+                    return
+                }
+
+                self.flags.withLock { $0.isInterrupted = false }
+                self.followConfigurationChange()
+            }
+        }
+
+        observers += [observer, returnObserver]
     }
     #endif
 
@@ -420,7 +454,13 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     // next change
     private func followConfigurationChange() {
         #if os(iOS)
-        let isWanted = flags.withLock { $0.isPlaying || $0.isRecording }
+        let (isWanted, isInterrupted) = flags.withLock { ($0.isPlaying || $0.isRecording, $0.isInterrupted) }
+
+        // looked at again once it is over
+        if isInterrupted {
+            return
+        }
+
         let keepsRates = engine.inputNode.outputFormat(forBus: 0).sampleRate == inputRate
             && engine.outputNode.inputFormat(forBus: 0).sampleRate == outputRate
 
@@ -541,7 +581,8 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     }
 
     private func startEngine() -> Bool {
-        guard !engine.isRunning else {
+        // an interrupted one starts once that is over
+        guard !engine.isRunning, !flags.withLock({ $0.isInterrupted }) else {
             return true
         }
 

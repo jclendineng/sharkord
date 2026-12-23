@@ -170,7 +170,8 @@ video view reports (`VideoView(onVideoSize:)`), so a portrait share is no longer
 The noise gate (`NoiseGate`) runs inside `MixingAudioDevice`, the only place the app sees the mic's
 samples, so an iPhone call joined with it on uses that device instead of WebRTC's. On iOS it
 starts its engine again after a route change or an interruption, and builds it again only when a
-sample rate moved.
+sample rate moved. While Siri or a phone call has the sound the engine stays stopped, since starting
+it takes the sound back and closes Siri.
 
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 (so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
