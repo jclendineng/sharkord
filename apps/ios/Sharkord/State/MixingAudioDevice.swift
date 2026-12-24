@@ -61,6 +61,8 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private var showsMicOffNotice = false
     // plays the call without the mic, see listenOnly
     private var listeningEngine: AVAudioEngine?
+    // set once, before the call's audio starts
+    var onMicOff: (@Sendable (Bool) -> Void)?
     #endif
 
     private struct Flags {
@@ -609,6 +611,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         showsMicOffNotice = true
         MicOffNotice.show()
+        onMicOff?(true)
     }
 
     private func clearMicOffNotice() {
@@ -618,6 +621,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         showsMicOffNotice = false
         MicOffNotice.clear()
+        onMicOff?(false)
     }
     #endif
 

@@ -179,6 +179,13 @@ extension SessionStore {
 
             mixer?.isMonitoring = settings.hearYourselfInCalls
             mixer?.noiseGateThreshold = settings.activeNoiseGateThreshold
+            #if os(iOS)
+            mixer?.onMicOff = { [weak self] isOff in
+                Task { @MainActor in
+                    self?.isMicOff = isOff
+                }
+            }
+            #endif
             mixingDevice = mixer
             isUsingFrontCamera = true
 
@@ -685,6 +692,7 @@ extension SessionStore {
         speakingUserIds = []
         lastSpokeAt = [:]
         mixingDevice = nil
+        isMicOff = false
 
         if case .switching = callPhase {
             callPhase = .joining

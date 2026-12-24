@@ -179,6 +179,12 @@ to an app that was recording when it was interrupted. So the engine starts as so
 the AirPods' link is back: waiting for the link first took over a second. If the mic is lost anyway, the call is played without it until then,
 and a notification (`MicOffNotice`) says so to anyone who was not muted.
 
+A call has a live activity (`CallActivity`), drawn by the `SharkordWidgets` extension in the Dynamic
+Island and on the Lock Screen, on iPhone and iPad only. iOS's own mic indicator goes away with the mic, which
+looked as if the call had ended. It follows `callActivityPhase`, and stays up while a dropped connection
+comes back, since iOS does not let an app in the background start another. One left by a crash is
+ended when the app opens.
+
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 (so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
 user in Control Center, and does nothing for a Mac call. Run over the system's

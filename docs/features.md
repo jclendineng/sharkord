@@ -285,6 +285,11 @@ is already on (`AVCaptureDevice.activeMicrophoneMode`). Under it is a noise gate
 is louder than the level set, which the mic test's meter marks. It moves during a call; turning it
 on during an iPhone call applies at the next join.
 
+On an iPhone or iPad a call is also in the Dynamic Island and on the Lock Screen, as a live activity: the
+channel, the server, how long it has been, and whether you are muted, deafened or connecting. When
+iOS keeps the mic from a call in the background, after Siri was opened twice in a row, it says to
+open the app to talk, and so does a notification.
+
 Two devices in one room play each other's mic back into it, which echo cancellation cannot know.
 Someone's sound held at full level for two seconds, which speech never does, is turned down a step at
 a time until the howl dies (`HowlGuard`), and comes back a step after 30 seconds without one.

@@ -296,6 +296,41 @@ struct CameraStartTests {
     }
 }
 
+@MainActor
+struct CallActivityTests {
+    // ios does not let an app in the background put another one up
+    @Test func aDroppedConnectionKeepsTheActivity() {
+        let session = SessionStore(address: nil)
+
+        session.callPhase = .awaitingRejoin(1)
+        #expect(session.callActivityPhase == .connecting)
+
+        session.callPhase = .leaving(1)
+        #expect(session.callActivityPhase == .over)
+    }
+
+    @Test func theMicBeingOffOnlyShowsToSomeoneUnmuted() {
+        let session = SessionStore(address: nil)
+
+        session.callPhase = .inCall(1)
+        session.isMicOff = true
+
+        #expect(status(of: session) == .micOff)
+
+        session.micMuted = true
+
+        #expect(status(of: session) == .muted)
+    }
+
+    private func status(of session: SessionStore) -> CallActivityState.Status? {
+        guard case .inCall(let call) = session.callActivityPhase else {
+            return nil
+        }
+
+        return call.status
+    }
+}
+
 struct HeadsetHoldTests {
     private func wants(_ hold: inout HeadsetHold, previous: String?, current: String?, isNewDevice: Bool = false, isCategoryChange: Bool = false) -> Bool {
         hold.wants("airpods", previous: previous, current: current, isNewDevice: isNewDevice, isCategoryChange: isCategoryChange)
