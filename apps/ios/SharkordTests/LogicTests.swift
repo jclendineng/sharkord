@@ -171,7 +171,13 @@ struct TypingTrackerTests {
         let tracker = TypingTracker()
 
         tracker.add(2, in: place)
-        try await Task.sleep(for: .milliseconds(1700))
+
+        // a busy machine runs the expiry late, so it gets a while
+        let deadline = Date.now.addingTimeInterval(10)
+
+        while !tracker.userIds(in: place).isEmpty, Date.now < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
 
         #expect(tracker.userIds(in: place).isEmpty)
     }
@@ -237,3 +243,220 @@ struct AvatarInitialsTests {
     }
 }
 
+@MainActor
+struct CameraStartTests {
+    private func connection() -> VoiceConnection {
+        VoiceConnection(
+            audioOptions: VoiceConnection.AudioOptions(
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                speakerByDefault: true,
+                outputVolume: 1
+            ),
+            mixingDevice: nil,
+            signal: { _, _ in Data() },
+            onFailure: {},
+            onVideo: { _, _ in }
+        )
+    }
+
+    @Test func aCallLeftWhileTheCameraStartsLeavesItOff() async {
+        let session = SessionStore(address: nil)
+        let left = connection()
+
+        session.voice = left
+
+        // held, so the start cannot finish before the call ends under it
+        left.queue.suspend()
+
+        let start = Task { await session.startCamera(on: left, ownUserId: 1) }
+
+        await Task.yield()
+        session.stopVoice()
+        left.queue.resume()
+        await start.value
+
+        #expect(!session.cameraEnabled)
+        #expect(session.videoTracks.isEmpty)
+        #expect(session.toastMessage == nil)
+    }
+
+    @Test func theCameraStaysOffUntilTheCallConnects() async {
+        let session = SessionStore(address: nil)
+        let connecting = connection()
+
+        session.voice = connecting
+        await session.startCamera(on: connecting, ownUserId: 1)
+
+        #expect(!session.cameraEnabled)
+        #expect(session.toastMessage != nil)
+
+        session.stopVoice()
+    }
+}
+
+@MainActor
+struct CallActivityTests {
+    // ios does not let an app in the background put another one up
+    @Test func aDroppedConnectionKeepsTheActivity() {
+        let session = SessionStore(address: nil)
+
+        session.callPhase = .awaitingRejoin(1)
+        #expect(session.callActivityPhase == .connecting)
+
+        session.callPhase = .leaving(1)
+        #expect(session.callActivityPhase == .over)
+    }
+
+    @Test func theMicBeingOffOnlyShowsToSomeoneUnmuted() {
+        let session = SessionStore(address: nil)
+
+        session.callPhase = .inCall(1)
+        session.isMicOff = true
+
+        #expect(status(of: session) == .micOff)
+
+        session.micMuted = true
+
+        #expect(status(of: session) == .muted)
+    }
+
+    private func status(of session: SessionStore) -> CallActivityState.Status? {
+        guard case .inCall(let call) = session.callActivityPhase else {
+            return nil
+        }
+
+        return call.status
+    }
+}
+
+struct HeadsetHoldTests {
+    private func wants(_ hold: inout HeadsetHold, previous: String?, current: String?, isNewDevice: Bool = false, isCategoryChange: Bool = false) -> Bool {
+        hold.wants("airpods", previous: previous, current: current, isNewDevice: isNewDevice, isCategoryChange: isCategoryChange)
+    }
+
+    @Test func aCallMovedOffTheHeadsetStaysOffIt() {
+        var hold = HeadsetHold()
+
+        #expect(!wants(&hold, previous: "airpods", current: "phone"))
+        // the audio settling on the phone's mic is a route change of its own
+        #expect(!wants(&hold, previous: "phone", current: "phone"))
+    }
+
+    @Test func aStartingCallTakesTheHeadset() {
+        var hold = HeadsetHold()
+
+        #expect(wants(&hold, previous: "phone", current: "phone"))
+        #expect(wants(&hold, previous: "airpods", current: "phone", isCategoryChange: true))
+    }
+
+    @Test func aHeadsetThatComesBackIsTakenAgain() {
+        var hold = HeadsetHold()
+
+        _ = wants(&hold, previous: "airpods", current: "phone")
+        #expect(wants(&hold, previous: "phone", current: "phone", isNewDevice: true))
+
+        _ = wants(&hold, previous: "airpods", current: "phone")
+        _ = wants(&hold, previous: "phone", current: "airpods")
+        #expect(wants(&hold, previous: "phone", current: "phone"))
+    }
+}
+
+struct VoiceIsolationTests {
+    @Test func itIsTheDefaultButNoPickIsLost() {
+        #expect(AppSettings.NoiseSuppression(saved: nil, oldSwitch: true) == .isolation)
+        #expect(AppSettings.NoiseSuppression(saved: nil, oldSwitch: false) == .none)
+        #expect(AppSettings.NoiseSuppression(saved: "standard", oldSwitch: true) == .standard)
+        #expect(AppSettings.NoiseSuppression(saved: "none", oldSwitch: true) == .none)
+    }
+
+    // the rates of a phone or mac mic and of a bluetooth headset
+    @Test(arguments: [48_000.0, 24_000, 16_000]) func aToneThatIsNoVoiceIsTakenOut(sampleRate: Double) throws {
+        let isolation = try #require(VoiceIsolation(sampleRate: sampleRate, maxFrames: 8192))
+        let tone = (0..<Int(sampleRate) * 3).map { Float(0.1 * sin(2 * .pi * 1000 * Double($0) / sampleRate)) }
+        var output = [Float](repeating: 1, count: 480)
+        var loudest: Float = 0
+
+        for start in stride(from: 0, to: tone.count - 480, by: 480) {
+            #expect(isolation.process(Array(tone[start..<start + 480]), into: &output, frames: 480))
+
+            // it needs a moment to tell what it hears
+            if start > tone.count * 2 / 3 {
+                loudest = max(loudest, output.map(abs).max() ?? 0)
+            }
+        }
+
+        #expect(loudest < 0.01)
+    }
+}
+
+struct NoiseGateTests {
+    // 10 ms buffers at 48 khz, as the audio engine hands them over. gives each buffer's last sample
+    private func run(_ levels: [Float], threshold: Double?) -> [Float] {
+        var gate = NoiseGate()
+
+        return levels.map { level in
+            let input = [Float](repeating: level, count: 480)
+            var output = [Float](repeating: 0, count: 480)
+
+            gate.process(input, into: &output, frames: 480, sampleRate: 48_000, threshold: threshold)
+
+            return output[479]
+        }
+    }
+
+    @Test func aQuietMicIsCutOnlyAfterThePauseInASentence() {
+        // -20 dB, then -60 dB
+        let output = run([0.1] + [Float](repeating: 0.001, count: 20), threshold: -48)
+
+        #expect(output[0] == 0.1)
+        #expect(output[5] == 0.001)
+        #expect(output[20] == 0)
+    }
+
+    @Test func speakingOpensAClosedGateWithinABuffer() {
+        let output = run([Float](repeating: 0.001, count: 20) + [0.1], threshold: -48)
+
+        #expect(output[19] == 0)
+        #expect(output[20] > 0.09)
+    }
+
+    @Test func aGateThatIsOffPassesTheQuietestSound() {
+        #expect(run([Float](repeating: 0.001, count: 20), threshold: nil).allSatisfy { $0 == 0.001 })
+    }
+}
+
+struct HowlGuardTests {
+    // readings a tenth of a second apart, each given as how loud it was in decibels, played at
+    // the guard's own gain as in a call
+    private func gain(after levels: [Double]) -> Double {
+        var howlGuard = HowlGuard()
+        var energy = 0.0
+
+        for (index, level) in levels.enumerated() {
+            energy += pow(10, level / 10) * howlGuard.gain * howlGuard.gain * 0.1
+            howlGuard.add(totalEnergy: energy, totalDuration: Double(index + 1) * 0.1, volume: howlGuard.gain)
+        }
+
+        return howlGuard.gain
+    }
+
+    // as loud as speech got in simulated calls, where it never held that for two seconds
+    @Test func speechPlaysAtFullVolume() {
+        let sentence = [Double](repeating: -2, count: 15) + [-8, -40]
+
+        #expect(gain(after: sentence + sentence + sentence) == 1)
+    }
+
+    @Test func aHowlIsTurnedDownUntilItIsBarelyHeard() {
+        #expect(gain(after: [Double](repeating: -1, count: 25)) == 0.5)
+        #expect(gain(after: [Double](repeating: -1, count: 90)) == 0.1)
+    }
+
+    @Test func theVolumeComesBackOnceItIsQuiet() {
+        let howl = [Double](repeating: -1, count: 25)
+
+        #expect(gain(after: howl + [Double](repeating: -50, count: 320)) == 1)
+    }
+}

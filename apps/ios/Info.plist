@@ -46,6 +46,8 @@
 	<string>Sharkord shows your recent photos and videos so you can attach them to a message.</string>
 	<key>SharkordPushRelayURL</key>
 	<string>$(SHARKORD_PUSH_RELAY_URL)</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>
 	<key>UILaunchScreen</key>

@@ -1,7 +1,7 @@
 # Features added in this fork
 
-Everything here is on top of upstream Sharkord, built for the native iOS app in `apps/ios`
-and, where it applies, the web client too. Each section says what it does, how an admin
+Everything here is on top of upstream Sharkord, built for the native iPhone, iPad and Mac app in
+`apps/ios` and, where it applies, the web client too. Each section says what it does, how an admin
 turns it on, and where it lives in the code.
 
 ## iOS app
@@ -15,7 +15,7 @@ The app only connects over HTTPS, apart from addresses on the local network (`10
 `192.168.x`, `172.16` to `172.31`, `localhost`, `.local`, `.lan`, `.home.arpa`,
 `.internal`) and Tailscale (`100.64.0.0/10`, `.ts.net`), which is already encrypted.
 
-The same app runs on a Mac as the iPad app, with the desk in mind: a right click opens a
+The same project builds a native Mac app, with the desk in mind: a right click opens a
 message's, channel's, conversation's or server's menu beside the pointer, header buttons
 (pins, the inbox) open popovers, search drops down from its box, and a server channel shows
 the member list down the right. Sheets there close with their own buttons or an X rather than
@@ -26,7 +26,7 @@ The app speaks the web client's languages (Czech, Spanish, French, Italian, Braz
 Portuguese, Russian and Simplified Chinese) and follows the device's language. It follows the
 system's light or dark appearance, or the one picked under Settings ›
 App Settings › Appearance, and keeps every text colour at 4.5:1 contrast, with stronger colours
-under Increase Contrast. The native Mac app has the app's commands in its menu bar and its
+under Increase Contrast. The Mac app has the app's commands in its menu bar and its
 settings in a settings window.
 
 The app opens on each server as it was last seen, from the last join kept on disk
@@ -259,8 +259,8 @@ anyone's camera), started from the voice bar, drawn through a sample buffer laye
 stays blank there. The native Mac app starts it when the window is minimized or the app is hidden,
 and has the rest of the call too: picking the mic and camera, hearing yourself, app audio,
 fit and fill, and a mirrored own camera. The call headers show signal bars from the connection's round trip and the
-packets lost in the last two seconds, with the numbers on a tap. The call sheet opens the
-system's Mic Mode panel and the app's own Video Effects sheet: the camera's preview, a grid of
+packets lost in the last two seconds, with the numbers on a tap. The call sheet opens
+the app's own Video Effects sheet: the camera's preview, a grid of
 reactions played with `performEffect(for:)`, Center Stage switched in the cooperative control
 mode, and Portrait and Studio Light shown as on or off (apps can only read those two, so a row
 opens the system panel to change them). Hand gestures play reactions too, since the camera picks
@@ -274,9 +274,25 @@ call is torn down. A lowered call is the voice bar above the user bar on every d
 call zooms out of the bar and back into it, joining from a voice channel's sheet included. Each person under a voice
 channel is a row of its own: a tap opens their profile, a long press the member menu, which in a
 voice channel adds Move To for anyone with Move Members. The Voice & Video settings page follows
-the sections of Discord's, and its noise suppression footer says whether the system's Voice
-Isolation is on (`AVCaptureDevice.activeMicrophoneMode`), with a button to the Mic Mode panel in a
-call.
+the sections of Discord's. Its noise suppression is Voice Isolation (the default), Standard or None: Voice
+Isolation runs Apple's sound isolation on the mic inside the app, so a baby crying or a fan is taken
+out, on a Mac too. On an iPhone it takes the place of
+iOS's own processing on headphones, and stands back on the speaker while iOS isolates the voice
+itself. The call card has the same
+choice. It can be switched during a call, except that
+turning it on during an iPhone call applies at the next join. The footer says when the system's own
+is already on (`AVCaptureDevice.activeMicrophoneMode`). Under it is a noise gate like the web client's, off by default: the mic is sent only while it
+is louder than the level set, which the mic test's meter marks. It moves during a call; turning it
+on during an iPhone call applies at the next join.
+
+On an iPhone or iPad a call is also in the Dynamic Island and on the Lock Screen, as a live activity: the
+channel, the server, how long it has been, and whether you are muted, deafened or connecting. When
+iOS keeps the mic from a call in the background, after Siri was opened twice in a row, it says to
+open the app to talk, and so does a notification.
+
+Two devices in one room play each other's mic back into it, which echo cancellation cannot know.
+Someone's sound held at full level for two seconds, which speech never does, is turned down a step at
+a time until the howl dies (`HowlGuard`), and comes back a step after 30 seconds without one.
 
 In a call, tapping a person's tile or a screen share fills the call with it, the rest in a strip of
 thumbnails under it; tapping the big tile or its collapse button goes back to the grid.
@@ -943,8 +959,8 @@ takes the database over (`apps/server/src/db/upstream-takeover.ts`):
   fork's own.
 - It moves upstream's plugin storage and plugin message components out of the way for the
   fork's `0060_plugin_storage`, then copies them back.
-- It removes upstream's Set Profile Image permission, which the fork doesn't have and which
-  would stop any role holding it from being saved.
+- It removes the upstream permissions the fork doesn't have (Set Profile Image, Manage Updates and
+  View Metrics), which would stop any role holding them from being saved.
 
 What only upstream uses (thread follows, metrics, the media proxy and setup wizard settings)
 stays in the database, unused.
@@ -954,10 +970,9 @@ are dropped. `webRtc.internalAnnouncedAddress` and `webRtc.announcedAddressV6` a
 them too. An `announcedAddressV6` that is a hostname rather than an IPv6 address leaves IPv6 off
 with a warning, and has to be changed to the address.
 
-This works from any upstream release up to 0.0.32, and from upstream's development branch as of
-2026-11-24. A database from a newer upstream release is refused at startup with a message and
-left untouched. If the fork's migrations fail partway, the database is put back as upstream left
-it.
+This works from any upstream release up to 0.0.34. A database from a newer one, 0.0.35 included, is
+refused at startup with a message and left untouched. If the fork's migrations fail partway, the
+database is put back as upstream left it.
 
 The move is one way. To go back, put the backup in place of `db.sqlite` and run upstream's image
 again. Anything written since the switch is lost.
@@ -994,8 +1009,9 @@ up, as the web client's invite links do.
 Invite links open the app on any server. The app is tied to no domain, so on an iPhone, iPad or Mac
 the web invite page leads with **Open in the Sharkord app**, a
 `sharkord://join?server=…&invite=…` link, above the invite and the browser sign in. A server already signed in to just opens, and any
-other goes straight to making an account with the invite filled in. **Get the app** below it links to the beta,
-and on an iPhone or iPad a tap on Open that leaves the page showing (no app installed) moves on to the beta after a moment.
+other goes straight to making an account with the invite filled in. **Get the app** below it links to
+the App Store, and on an iPhone or iPad a tap on Open that leaves the page showing (no app
+installed) moves on to the App Store after a moment.
 
 New login alerts, as Discord's: whenever an account signs in somewhere (a password or single sign
 on), every other device it has the app on with notifications gets **New login detected**, naming

@@ -293,4 +293,22 @@ All nine items of the remediation plan shipped on 2026-11-29 and 2026-11-30:
 | 8 | Sign Out Unused Devices, a server setting (never, 7, 30 or 90 days) | 806a27e2 |
 | 9 | `SessionStore.swift` split into one extension per area. `voice-provider/index.tsx` left whole: it is long but has one job | 88ccf0dc |
 
-Still open from the report: no error tracking or alerting beyond uptime checks, no penetration test, no code review, single maintainer, no zero-downtime deploys, uploads not scanned for malware, no account lockout across addresses, and the items that need a human above.
+Most of what was still open after those shipped on 2026-11-30 too, in [#254](https://github.com/jclendineng/sharkord/pull/254), following [READINESS_IMPLEMENTATION_PLAN.md](READINESS_IMPLEMENTATION_PLAN.md):
+
+| Gap | Fix | Commit |
+|---|---|---|
+| Lockout only per address | Growing waits per account, whichever address the guesses come from | 4311e50d |
+| Restarts cut work short | Graceful shutdown: queued work finishes and the apps are told the server is restarting | f8997056 |
+| Uploads not scanned | Optional ClamAV scan of every upload, off by default | c8d6d6c7 |
+| No error tracking | Optional reporting from the server and web client to Bugsink or anything Sentry compatible | cf51a1d7 |
+| No security testing | Weekly OWASP ZAP scan and a hostile input test for every procedure | ca09b29e |
+| Changes straight to `development` | Branch protection: a pull request that passed CI, `CODEOWNERS` | 4f9ca653 |
+| No runbooks | [MAINTAINING.md](MAINTAINING.md): releases, deploys, rollback, keys and monitoring | 4f9ca653 |
+
+Still open as of 2026-12-24:
+
+- No paid penetration test.
+- No review by a second person, automated or human, before a change merges.
+- One maintainer, with the repo, the images and the push relay on personal accounts.
+- A restart still drops everyone for a few seconds, which one server process with one SQLite file can't avoid.
+- The items that need a human above, apart from the idle timeout, which is now a server setting.

@@ -17,7 +17,7 @@ organised is in [AGENTS.md](AGENTS.md); what each feature does is in [docs/featu
 ## Server releases and deploys
 
 - Merging into `development` publishes `ghcr.io/jclendineng/sharkord:development` (the
-  `Publish Fork Image` workflow). `main` is the stable channel and publishes `:latest`; it is
+  `Publish Fork Image` workflow), unless only the app or the docs changed. `main` is the stable channel and publishes `:latest`; it is
   fast-forwarded from `development` when a release is ready.
 - Every build also gets an immutable `:sha-<short sha>` tag. **To roll back**, point the
   container at the last good `:sha-` tag and restart it.

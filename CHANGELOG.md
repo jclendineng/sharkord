@@ -2,7 +2,7 @@
 
 Notable changes to this fork of [Sharkord](https://github.com/Sharkord/sharkord), grouped the way [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) does.
 
-- The iOS app has its own version numbers. It started at 0.1.0 and shipped to the App Store as 1.0, then 1.0.1. Builds after an App Store release take the next version, which Apple requires for testing.
+- The iOS app has its own version numbers. It started at 0.1.0 and has been on the App Store since 1.0 (2026-11-29). Builds after an App Store release take the next version, which Apple requires for testing.
 - The server and the web client keep upstream's numbering, so a server release names the upstream version it is built on.
 - Everything here works with any server it is pointed at. Nothing is tied to one domain.
 
@@ -13,7 +13,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 ### Upgrade notes
 
 - `server.allowedOrigins` in `config.ini` no longer defaults to every website. A file still at the old default of `*` drops it at the first start, so only the server's own web client can call it from a browser. A web client hosted on another site needs its origin added; `allowedOrigins[]=*` brings back the old behaviour.
-- A server can switch from upstream Sharkord (up to 0.0.32) by changing its image. The first start backs up the database and takes it over, keeping everything on it. See Switching from upstream Sharkord in `docs/features.md`.
+- A server can switch from upstream Sharkord (up to 0.0.34) by changing its image. The first start backs up the database and takes it over, keeping everything on it. See Switching from upstream Sharkord in `docs/features.md`.
 - Database migrations run by themselves at startup.
   - This release adds tables for friends, group direct messages, private notes, the new member lounge, QR sign in and the soundboard.
   - Upstream's plugin storage migrations run as this fork's `0060_plugin_storage`, after the fork's own, so a database that already ran `0059` still gets them.
@@ -208,7 +208,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - A new microphone or camera, or changed mic processing, applies to the call as soon as Devices settings are saved ([#530](https://github.com/Sharkord/sharkord/issues/530)).
 - Mute Stream Audio in Devices settings: screen shares with sound start muted ([#749](https://github.com/Sharkord/sharkord/issues/749)).
 - On a phone the channel list opens whenever no channel is open, after signing in or leaving a call, in place of the welcome screen with its swipe hints and mobile warning.
-- On an iPhone or iPad browser, a banner across the top of the app offers to open the current channel in the Sharkord app or get it from TestFlight, until it is hidden in that browser.
+- On an iPhone or iPad browser, a banner across the top of the app offers to open the current channel in the Sharkord app or get it from the App Store, until it is hidden in that browser.
 - A member, role or channel name typed out in full after @ or #, then a space, becomes a mention, the same as picking it from the list.
 - The typing dots animate the way the apps' do, each rising and brightening a step behind the one before, at a size that shows.
 - Muting and deafening play the apps' soft two note sound, falling to turn off and rising to turn on, in place of a short tick, and deafening sounds the same as muting.
@@ -589,6 +589,26 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- Two devices side by side in a call no longer howl without end. The app turns the other device's sound down within a few seconds, and back up once it has been quiet.
+  - A softer echo stays while both have their mic and speaker on. Deafen one of them, or use headphones on both.
+- Voice Isolation, a new noise suppression choice, keeps your voice and takes out the rest, like a baby crying or a fan.
+  - It is on by default on iPhone, iPad and Mac, and can change how you sound a little. If you had picked something else or turned noise suppression off, that stays.
+  - Pick Standard or None in Voice & Video or on the call card, for example to play music in a call.
+  - With headphones on an iPhone it takes the place of the system's own processing, so the two never run on top of each other.
+  - Mic Mode is gone from the call card. It is still in Control Center during a call.
+- The mic meter in Voice & Video shows your mic during a call. It stayed empty until you left.
+  - Hear Yourself next to it follows the setting for calls. It was always off.
+- A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
+  - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.
+- A call moves to the phone when you take your AirPods out, or pick another output, and stays there. It went straight back to the AirPods until the app was closed.
+- Siri works during a call on an iPhone. It closed right after opening. The call's sound comes back when Siri is done.
+  - On AirPods it can still close right after opening.
+  - Opening Siri twice in a row no longer leaves the call silent. In the background you hear the others again, and your mic comes back when you open the app. A notification tells you while it is off.
+- A call shows in the Dynamic Island and on the Lock Screen of an iPhone, with the channel, how long it has been and whether you are muted. It stays there while Siri has the mic, and says so when your mic is off.
+- The app's Noise Suppression choices and the screen for sharing into Sharkord are translated. They showed in English in every language.
+- A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.
+- Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
+- Turning on the camera before a call has connected says to wait. It showed as on without sending anything.
 - Reactions and emoji management are left out for an account without the permission for them, as on the web. They showed, and only gave an error.
 - Quick reactions, the Add Reaction menu and Frequently Used only offer emoji the open server has. A custom emoji used on another server showed as its `:name:`.
 - On the Mac, a plugin's settings name each field once, and a number no longer has a stray 0 beside it.

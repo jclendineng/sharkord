@@ -1,6 +1,6 @@
 # Readiness Implementation Plan
 
-How to close the seven items still open in [PRODUCTION_READINESS_REPORT.md](PRODUCTION_READINESS_REPORT.md), written 2026-11-30 against `development` at 4c7ff68a. Nothing here is built yet. Each item says what it protects against, where things stand, the options, the recommended way, the work involved, and what only you can decide.
+How to close the seven items still open in [PRODUCTION_READINESS_REPORT.md](PRODUCTION_READINESS_REPORT.md), written 2026-11-30 against `development` at 4c7ff68a. Items 1 to 5 shipped the same day in [#254](https://github.com/jclendineng/sharkord/pull/254), and 6 and 7 in part. The sections below are the plan as it was written: "Today" in them means before that work. Each item says what it protects against, where things stand, the options, the recommended way, the work involved, and what only you can decide.
 
 Effort is rough: **S** is under a day, **M** a few days, **L** a week or more.
 
@@ -13,6 +13,22 @@ Effort is rough: **S** is under a day, **M** a few days, **L** a week or more.
 | 5 | Code review on changes | Pull requests into `development` with CI required and an automated review | S | Turning on branch protection |
 | 6 | Penetration test | Automated scans in CI now, a paid test before any hosted service | S now, external later | Budget, if a paid test |
 | 7 | A second maintainer | Organisation account, access split by role, a maintainer guide | S to set up | Who, and the org move |
+
+## Where each one stands
+
+As of 2026-12-24:
+
+| # | Item | Status | What shipped | What's left |
+|---|---|---|---|---|
+| 1 | Lockout across addresses | Done | Growing waits per account, from any address, and a notification to its devices (4311e50d). The first wait is a minute, doubling to an hour | Nothing |
+| 2 | Malware scanning of uploads | Done | Optional ClamAV scan, off by default (c8d6d6c7) | Nothing in the code. Each server turns it on |
+| 3 | Error tracking | Done | Optional reporting from the server and web client to Bugsink or anything Sentry compatible (cf51a1d7). The apps rely on Apple's crash reports | Nothing |
+| 4 | Zero-downtime deploys | Done as planned | Graceful shutdown: queued work finishes and the apps are told the server is restarting (f8997056) | A restart still drops people for a few seconds, by design |
+| 5 | Code review on changes | Done, without a reviewer | `development` takes only pull requests that passed CI, and `CODEOWNERS` | Automated or human review isn't required to merge |
+| 6 | Penetration test | Part done | Weekly OWASP ZAP scan and a hostile input test for every procedure (ca09b29e) | A paid test, before any hosted service |
+| 7 | A second maintainer | Part done | [MAINTAINING.md](MAINTAINING.md) (4f9ca653) | The person, and moving the repo to an organisation |
+
+## The plan
 
 Suggested order: 1, 4, 5 (small and self-contained), then 3 and 2, then 6 and 7 as the project grows.
 

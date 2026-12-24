@@ -26,6 +26,9 @@ struct SharkordApp: App {
                     KeyboardMetrics.start()
                     AudioInputPreference.start()
                     PushToTalk.start(servers: servers)
+                    #if os(iOS)
+                    CallActivity.start(servers: servers)
+                    #endif
                     appDelegate.servers = servers
                     await servers.restore()
                     servers.takePendingShare()

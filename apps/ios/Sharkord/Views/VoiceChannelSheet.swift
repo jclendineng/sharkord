@@ -400,6 +400,10 @@ struct VoiceSheetSettings: View {
             return String(localized: "Hear Yourself applies the next time you join a voice channel.")
         }
 
+        if settings.noiseSuppression == .isolation && !session.canHearYourselfNow {
+            return String(localized: "Voice Isolation applies the next time you join a voice channel.")
+        }
+
         return String(localized: "Noise Suppression applies the next time you join a voice channel.")
     }
 
@@ -426,12 +430,10 @@ struct VoiceSheetSettings: View {
             }
 
             SettingsCard(title: "Audio") {
-                SettingToggle(
-                    title: "Noise Suppression",
-                    subtitle: "Cuts background noise from your mic",
-                    systemImage: "waveform",
-                    isOn: $settings.noiseSuppression
-                )
+                NoiseSuppressionRow(selection: $settings.noiseSuppression)
+                    .onChange(of: settings.noiseSuppression) { _, suppression in
+                        session.setVoiceIsolation(suppression == .isolation)
+                    }
 
                 CardDivider()
 
@@ -444,18 +446,6 @@ struct VoiceSheetSettings: View {
                 .onChange(of: settings.hearYourselfInCalls) { _, hears in
                     session.setHearsYourself(hears)
                 }
-
-                CardDivider()
-
-                // ios fills these panels only for a mic and a camera in use, before that they
-                // came up empty
-                SystemPanelRow(
-                    title: "Mic Mode",
-                    subtitle: "Voice Isolation or Wide Spectrum",
-                    systemImage: "mic.badge.plus",
-                    panel: .microphoneModes,
-                    unavailableReason: session.currentVoiceChannelId == nil ? "Join a voice channel first" : nil
-                )
             }
 
             SettingsCard(title: "Video", footnote: footnote) {
@@ -658,46 +648,36 @@ private struct AudioRoutePicker: UIViewRepresentable {
 }
 #endif
 
-// the system's own panel for the mic or the camera, the ones control center shows during a call
-private struct SystemPanelRow: View {
-    let title: String
-    let subtitle: String
-    let systemImage: String
-    let panel: AVCaptureDevice.SystemUserInterface
-    // why it cannot open yet, shown in place of the subtitle
-    var unavailableReason: String?
+private struct NoiseSuppressionRow: View {
+    @Binding var selection: AppSettings.NoiseSuppression
 
     var body: some View {
-        Button(action: show) {
-            HStack(spacing: 14) {
-                SettingIcon(systemImage: systemImage)
+        HStack(spacing: 14) {
+            SettingIcon(systemImage: "waveform")
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Noise Suppression")
 
-                    Text(unavailableReason ?? subtitle)
-                        .font(.caption)
-                        .foregroundStyle(Theme.muted)
-                }
-
-                Spacer()
-
-                Image(systemName: "arrow.up.forward.app")
-                    .font(.footnote.weight(.semibold))
+                Text("Cuts background noise from your mic")
+                    .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
-            .foregroundStyle(Theme.header)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .contentShape(.rect)
-            .opacity(unavailableReason == nil ? 1 : 0.5)
-        }
-        .buttonStyle(.plain)
-        .disabled(unavailableReason != nil)
-    }
 
-    private func show() {
-        AVCaptureDevice.showSystemUserInterface(panel)
+            Spacer()
+
+            Picker("Noise Suppression", selection: $selection) {
+                Text("Voice Isolation").tag(AppSettings.NoiseSuppression.isolation)
+                Text("Standard").tag(AppSettings.NoiseSuppression.standard)
+                Text("None").tag(AppSettings.NoiseSuppression.none)
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
+        }
+        .foregroundStyle(Theme.header)
+        .tint(Theme.header)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
     }
 }
 

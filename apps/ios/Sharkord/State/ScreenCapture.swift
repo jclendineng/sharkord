@@ -142,6 +142,11 @@ nonisolated final class ScreenCapture: NSObject, @unchecked Sendable {
         #endif
 
         try await stream.startCapture()
+
+        // stop() can't end a capture that is still starting
+        if state.withLockUnchecked({ $0.stream !== stream }) {
+            try? await stream.stopCapture()
+        }
     }
 
     #if os(iOS)
