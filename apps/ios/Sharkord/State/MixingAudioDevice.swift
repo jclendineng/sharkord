@@ -55,6 +55,10 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private let gameScratch = UnsafeMutablePointer<Float>.allocate(capacity: MixingAudioDevice.maxFrames)
     private let flags = OSAllocatedUnfairLock(initialState: Flags())
     private let onStart = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+    #if os(iOS)
+    // only touched on webrtc's audio thread
+    private var isStartingLater = false
+    #endif
 
     private struct Flags {
         var isInitialized = false
@@ -405,15 +409,16 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             }
         }
 
-        // ios does not promise to say when an interruption ends. the session cannot be taken
-        // back while a phone call goes on, so that one keeps the call waiting
+        // ios does not promise to say when an interruption ends, and can refuse the engine right
+        // after one. the session cannot be taken back while a phone call goes on, so that one keeps
+        // the call waiting
         let returnObserver = NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification,
             object: nil,
             queue: nil
         ) { [weak self] _ in
             self?.delegate?.dispatchAsync {
-                guard let self, self.flags.withLock({ $0.isInterrupted }) else {
+                guard let self, self.isStoppedInCall else {
                     return
                 }
 
@@ -499,10 +504,42 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         let isRunning = flags.withLock { $0.isPlaying || $0.isRecording }
 
-        if isRunning {
-            _ = startEngine()
+        if isRunning, !startEngine() {
+            #if os(iOS)
+            startLater()
+            #endif
         }
     }
+
+    #if os(iOS)
+    private var isStoppedInCall: Bool {
+        !engine.isRunning && flags.withLock { $0.isPlaying || $0.isRecording }
+    }
+
+    // siri opened twice in a row can still hold the sound when ios says the first one is over, and
+    // nothing tells when it lets go. without another try the call stays silent
+    private func startLater() {
+        guard !isStartingLater else {
+            return
+        }
+
+        isStartingLater = true
+
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.delegate?.dispatchAsync {
+                guard let self else {
+                    return
+                }
+
+                self.isStartingLater = false
+
+                if self.isStoppedInCall {
+                    self.followConfigurationChange()
+                }
+            }
+        }
+    }
+    #endif
 
     // MARK: engine
 
