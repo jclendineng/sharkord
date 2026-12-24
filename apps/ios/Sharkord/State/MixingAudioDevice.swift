@@ -412,11 +412,15 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             // second for airpods, and the engine starting after that drops their link and waits for
             // it again. siri opened before the mic runs again costs the call its mic, see listenOnly
             self?.delegate?.dispatchAsync {
-                guard let self, !self.startEngine() else {
+                guard let self else {
                     return
                 }
 
-                try? AVAudioSession.sharedInstance().setActive(true)
+                if !self.startEngine() {
+                    try? AVAudioSession.sharedInstance().setActive(true)
+                }
+
+                // a phone call taken on airpods can leave another mic behind, with another rate
                 self.followConfigurationChange()
             }
         }

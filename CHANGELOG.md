@@ -605,6 +605,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
   - On AirPods it can still close right after opening.
   - Opening Siri twice in a row no longer leaves the call silent. In the background you hear the others again, and your mic comes back when you open the app. A notification tells you while it is off.
 - A call shows in the Dynamic Island and on the Lock Screen of an iPhone, with the channel, how long it has been and whether you are muted. It stays there while Siri has the mic, and says so when your mic is off.
+- The app's Noise Suppression choices and the screen for sharing into Sharkord are translated. They showed in English in every language.
 - A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.
 - Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
 - Turning on the camera before a call has connected says to wait. It showed as on without sending anything.

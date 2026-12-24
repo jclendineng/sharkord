@@ -193,15 +193,15 @@ struct VoiceVideoSettingsScreen: View {
                     settings.noiseSuppression = .isolation
                 }
 
-                RadioRow(title: "Standard", isSelected: settings.noiseSuppression == .standard) {
+                RadioRow(title: String(localized: "Standard"), isSelected: settings.noiseSuppression == .standard) {
                     settings.noiseSuppression = .standard
                 }
 
-                RadioRow(title: "None", isSelected: settings.noiseSuppression == .none) {
+                RadioRow(title: String(localized: "None"), isSelected: settings.noiseSuppression == .none) {
                     settings.noiseSuppression = .none
                 }
             } header: {
-                SectionTitle("Noise Suppression")
+                SectionTitle(String(localized: "Noise Suppression"))
             } footer: {
                 Text(noiseSuppressionFooter)
                     .wrappingFooter()
