@@ -1,7 +1,8 @@
-# Sharkord for iOS
+# Sharkord for iPhone, iPad and Mac
 
-Native SwiftUI client. Open `Sharkord.xcodeproj` in Xcode and run the `Sharkord` scheme.
-Requires Xcode 27+ and iOS 27+.
+Native SwiftUI client. Open `Sharkord.xcodeproj` in Xcode and run the `Sharkord` scheme on an
+iPhone, an iPad or My Mac. Requires Xcode 27+, and iOS 27+ or macOS 27+. The voice libraries have
+to be put in place first, see [Packages/Mediasoup](Packages/Mediasoup/README.md).
 
 Source files live in `Sharkord/`, which is a synchronized folder: new files added there
 are picked up by the project automatically, no project file edits needed.
@@ -112,13 +113,8 @@ up, and are only built half a second after it opens, or at the first pull (`buil
 Built with the rest, they made the first open a 253 ms hang on an iPhone SE in a Release build
 (Time Profiler), all of it SwiftUI making the view graph inside the presentation's animation.
 
-On a phone, joining or Open Call grows the voice sheet itself into the call, as Discord's does,
-rather than covering it with a second screen. A sheet height picked through SwiftUI is jumped to,
-so the call's detent is added first and then selected through the sheet's own
-`UISheetPresentationController` in `animateChanges`, found by the name SwiftUI gives it
-(`Custom:CallDetent`). The contents only learn the final height, so the call fades in on a timer
-over the join box. The rise starts at the tap and the join runs under it; a failed join drops
-the sheet back. A Mac and an iPad keep the full screen call.
+Joining or Open Call puts the voice sheet away and opens the call full screen, out of the bar a
+lowered call sits in (`VoiceBar`, under Voice below).
 
 Joining and leaving a call play the web client's join and leave chords, and your own mute,
 deafen, camera and screen share its clicks (`State/CallSounds.swift`). They are its own recipes
@@ -208,9 +204,9 @@ app leaves the screen (`SCStreamErrorMissingBackgroundMode`).
 
 ## On a Mac
 
-The app runs on the Mac as the iPad app. A Mac hands it a right click only as a context menu
-request, never as a touch, so each row with a menu carries a view that answers that request
-(`Helpers/SecondaryClick.swift`) and the window has one more for right clicks on nothing. The
+The Mac app is built natively for macOS from the same source, with `#if os(macOS)` where AppKit
+takes UIKit's place. Each row with a menu carries a view that only a right click lands on
+(`Helpers/SecondaryClick.swift`), and the window has one more for right clicks on nothing. The
 menus themselves are the long press sheets drawn compact (`isPointerMenu`) in one layer over the
 window (`PointerMenuLayer`), not system popovers: a popover's backdrop swallowed the next right
 click and was slow to close. That layer also draws the submenus beside a menu and the hover
@@ -218,8 +214,8 @@ tooltips.
 
 Whatever can be picked lights up under the pointer, so it is clear what a click will do. Rows use
 `hoverHighlight()`, tiles and cards with a background of their own `hoverBrighten()`
-(`Helpers/HoverHighlight.swift`), and a `List` `listHoverHighlight()`, which tints the cell
-under the pointer through the list's collection view. The server rail squares an icon off and
+(`Helpers/HoverHighlight.swift`), and a `List` `listHoverHighlight()`, which lights the row
+under the pointer in the table view AppKit draws the list as. The server rail squares an icon off and
 shows a short pill instead, as Discord's does. A server menu and the search card close each
 other, since they are drawn in separate layers.
 
