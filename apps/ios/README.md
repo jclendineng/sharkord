@@ -173,7 +173,9 @@ starts its engine again after a route change or an interruption, and builds it a
 sample rate moved. While Siri or a phone call has the sound the engine stays stopped, since starting
 it takes the sound back and closes Siri. On AirPods Siri can still close:
 they turn its recording down when iOS starts it before their playback link. The app has no say in
-that order, and other voice chat apps get it too.
+that order, and other voice chat apps get it too. Opened again while the call's sound is still
+coming back, Siri costs the app its mic until it is opened: in the background iOS only gives it back
+to an app that was recording when it was interrupted. The call is played without it until then.
 
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 (so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the

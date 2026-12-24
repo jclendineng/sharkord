@@ -56,8 +56,10 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private let flags = OSAllocatedUnfairLock(initialState: Flags())
     private let onStart = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
     #if os(iOS)
-    // only touched on webrtc's audio thread
+    // both only touched on webrtc's audio thread
     private var isStartingLater = false
+    // plays the call without the mic, see listenOnly
+    private var listeningEngine: AVAudioEngine?
     #endif
 
     private struct Flags {
@@ -273,7 +275,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
 
-        engine.stop()
+        stopEngine()
         flags.withLock { $0 = Flags() }
         gameAudio.clear()
 
@@ -300,7 +302,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         }
 
         if !stillRecording {
-            engine.stop()
+            stopEngine()
         }
 
         return true
@@ -326,7 +328,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         }
 
         if !stillPlaying {
-            engine.stop()
+            stopEngine()
         }
 
         return true
@@ -443,11 +445,25 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private func observeConfigurationChanges() {
         let observer = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
-            object: engine,
+            object: nil,
             queue: nil
-        ) { [weak self] _ in
+        ) { [weak self] notification in
+            let changed = (notification.object as? AVAudioEngine).map(ObjectIdentifier.init)
+
             self?.delegate?.dispatchAsync {
-                self?.followConfigurationChange()
+                guard let self else {
+                    return
+                }
+
+                if changed == ObjectIdentifier(self.engine) {
+                    self.followConfigurationChange()
+                }
+
+                #if os(iOS)
+                if let listeningEngine = self.listeningEngine, changed == ObjectIdentifier(listeningEngine) {
+                    self.startLater()
+                }
+                #endif
             }
         }
 
@@ -516,8 +532,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         !engine.isRunning && flags.withLock { $0.isPlaying || $0.isRecording }
     }
 
-    // siri opened twice in a row can still hold the sound when ios says the first one is over, and
-    // nothing tells when it lets go. without another try the call stays silent
+    // siri opened again while the call's sound was still coming back makes ios refuse the engine
     private func startLater() {
         guard !isStartingLater else {
             return
@@ -525,7 +540,11 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         isStartingLater = true
 
-        DispatchQueue.global().asyncAfter(deadline: .now() + 1) { [weak self] in
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+
+            let isInBackground = UIApplication.shared.applicationState == .background
+
             self?.delegate?.dispatchAsync {
                 guard let self else {
                     return
@@ -533,10 +552,39 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
                 self.isStartingLater = false
 
-                if self.isStoppedInCall {
+                guard self.isStoppedInCall else {
+                    return
+                }
+
+                if isInBackground {
+                    self.listenOnly()
+                } else {
                     self.followConfigurationChange()
                 }
             }
+        }
+    }
+
+    // in the background ios only gives the mic back to an app that was recording when it was
+    // interrupted. once that is lost it refuses until the app is opened, however often it is
+    // asked, so until then the call is only played. with no sound at all ios would freeze the app
+    // and the call would drop
+    private func listenOnly() {
+        guard listeningEngine?.isRunning != true, !flags.withLock({ $0.isInterrupted }) else {
+            return
+        }
+
+        let listening = AVAudioEngine()
+
+        do {
+            _ = try attachPlayout(to: listening)
+            try listening.start()
+            listeningEngine = listening
+            Log.voice.notice("no mic until the app is opened, playing the call without it")
+        } catch {
+            listeningEngine = nil
+            Log.voice.error("could not play the call without the mic: \(String(describing: error), privacy: .public)")
+            startLater()
         }
     }
     #endif
@@ -581,6 +629,15 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         engine.attach(sink)
         try engine.connectNode(input, to: sink, format: inputFormat)
 
+        sourceNode = try attachPlayout(to: engine)
+        sinkNode = sink
+        #if os(iOS)
+        updateBypass()
+        #endif
+        engine.prepare()
+    }
+
+    private func attachPlayout(to engine: AVAudioEngine) throws -> AVAudioSourceNode {
         guard let playoutFormat = AVAudioFormat(standardFormatWithSampleRate: outputRate, channels: 1) else {
             throw VoiceConnection.VoiceError(message: "Could not set up call audio.")
         }
@@ -592,12 +649,15 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         engine.attach(source)
         try engine.connectNode(source, to: engine.mainMixerNode, format: playoutFormat)
 
-        sinkNode = sink
-        sourceNode = source
+        return source
+    }
+
+    private func stopEngine() {
         #if os(iOS)
-        updateBypass()
+        listeningEngine?.stop()
+        listeningEngine = nil
         #endif
-        engine.prepare()
+        engine.stop()
     }
 
     // the engine running, for the join chime to wait for: a sound started before it was cut off
@@ -623,6 +683,12 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             return true
         }
 
+        #if os(iOS)
+        // both would ask webrtc for the call's sound at once
+        listeningEngine?.stop()
+        listeningEngine = nil
+        #endif
+
         do {
             try engine.start()
 
@@ -637,7 +703,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             action?()
             return true
         } catch {
-            Log.voice.error("mixing audio engine failed to start: \(String(describing: error))")
+            Log.voice.error("mixing audio engine failed to start: \(String(describing: error), privacy: .public)")
             return false
         }
     }
