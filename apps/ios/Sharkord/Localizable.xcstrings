@@ -185,6 +185,52 @@
         }
       }
     },
+    "Open Sharkord to talk. You can still hear the call.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete-li mluvit, otevřete Sharkord. Hovor stále slyšíte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Sharkord para hablar. Aún puedes oír la llamada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Sharkord pour parler. Vous entendez toujours l’appel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Sharkord per parlare. Puoi ancora sentire la chiamata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Sharkord para falar. Você ainda ouve a chamada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Sharkord, чтобы говорить. Вы по-прежнему слышите звонок."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Sharkord 即可说话。你仍能听到通话。"
+          }
+        }
+      }
+    },
     "Save your recovery code": {
       "localizations": {
         "cs": {
@@ -38246,6 +38292,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的邀请链接。%@，%@。"
+          }
+        }
+      }
+    },
+    "Your mic is off": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš mikrofon je vypnutý"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu micro está desactivado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro est coupé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo microfono è disattivato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu microfone está desligado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш микрофон выключен"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的麦克风已关闭"
           }
         }
       }

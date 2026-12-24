@@ -175,7 +175,9 @@ it takes the sound back and closes Siri. On AirPods Siri can still close:
 they turn its recording down when iOS starts it before their playback link. The app has no say in
 that order, and other voice chat apps get it too. Opened again while the call's sound is still
 coming back, Siri costs the app its mic until it is opened: in the background iOS only gives it back
-to an app that was recording when it was interrupted. The call is played without it until then.
+to an app that was recording when it was interrupted. So the engine starts as soon as Siri is done, before
+the AirPods' link is back: waiting for the link first took over a second. If the mic is lost anyway, the call is played without it until then,
+and a notification (`MicOffNotice`) says so to anyone who was not muted.
 
 Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
 (so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the

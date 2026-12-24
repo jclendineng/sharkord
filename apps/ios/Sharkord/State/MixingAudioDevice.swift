@@ -56,8 +56,9 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
     private let flags = OSAllocatedUnfairLock(initialState: Flags())
     private let onStart = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
     #if os(iOS)
-    // both only touched on webrtc's audio thread
+    // all three only touched on webrtc's audio thread
     private var isStartingLater = false
+    private var showsMicOffNotice = false
     // plays the call without the mic, see listenOnly
     private var listeningEngine: AVAudioEngine?
     #endif
@@ -405,9 +406,16 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
                 return
             }
 
+            // the engine first, which takes the session back itself. asking for the session waits half a
+            // second for airpods, and the engine starting after that drops their link and waits for
+            // it again. siri opened before the mic runs again costs the call its mic, see listenOnly
             self?.delegate?.dispatchAsync {
+                guard let self, !self.startEngine() else {
+                    return
+                }
+
                 try? AVAudioSession.sharedInstance().setActive(true)
-                self?.followConfigurationChange()
+                self.followConfigurationChange()
             }
         }
 
@@ -584,11 +592,32 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
             try listening.start()
             listeningEngine = listening
             Log.voice.notice("no mic until the app is opened, playing the call without it")
+            showMicOffNotice()
         } catch {
             listeningEngine = nil
             Log.voice.error("could not play the call without the mic: \(String(describing: error), privacy: .public)")
             startLater()
         }
+    }
+
+    // once until the mic is back, siri opened again starts the listening over. someone muted is
+    // not expecting to be heard
+    private func showMicOffNotice() {
+        guard !showsMicOffNotice, flags.withLock({ $0.isRecording && !$0.isMicMuted }) else {
+            return
+        }
+
+        showsMicOffNotice = true
+        MicOffNotice.show()
+    }
+
+    private func clearMicOffNotice() {
+        guard showsMicOffNotice else {
+            return
+        }
+
+        showsMicOffNotice = false
+        MicOffNotice.clear()
     }
     #endif
 
@@ -659,6 +688,7 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
         #if os(iOS)
         listeningEngine?.stop()
         listeningEngine = nil
+        clearMicOffNotice()
         #endif
         engine.stop()
     }
@@ -694,6 +724,9 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         do {
             try engine.start()
+            #if os(iOS)
+            clearMicOffNotice()
+            #endif
 
             let action = onStart.withLock { pending in
                 defer {

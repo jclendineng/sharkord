@@ -603,7 +603,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - A call moves to the phone when you take your AirPods out, or pick another output, and stays there. It went straight back to the AirPods until the app was closed.
 - Siri works during a call on an iPhone. It closed right after opening. The call's sound comes back when Siri is done.
   - On AirPods it can still close right after opening.
-  - Opening Siri twice in a row no longer leaves the call silent. In the background you hear the others again, and your mic comes back when you open the app.
+  - Opening Siri twice in a row no longer leaves the call silent. In the background you hear the others again, and your mic comes back when you open the app. A notification tells you while it is off.
 - A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.
 - Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
 - Turning on the camera before a call has connected says to wait. It showed as on without sending anything.
