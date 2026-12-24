@@ -589,6 +589,24 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 
 #### iOS app
 
+- Two devices side by side in a call no longer howl without end. The app turns the other device's sound down within a few seconds, and back up once it has been quiet.
+  - A softer echo stays while both have their mic and speaker on. Deafen one of them, or use headphones on both.
+- Voice Isolation, a new noise suppression choice, keeps your voice and takes out the rest, like a baby crying or a fan.
+  - It is on by default on iPhone, iPad and Mac, and can change how you sound a little. If you had picked something else or turned noise suppression off, that stays.
+  - Pick Standard or None in Voice & Video or on the call card, for example to play music in a call.
+  - With headphones on an iPhone it takes the place of the system's own processing, so the two never run on top of each other.
+  - Mic Mode is gone from the call card. It is still in Control Center during a call.
+- The mic meter in Voice & Video shows your mic during a call. It stayed empty until you left.
+  - Hear Yourself next to it follows the setting for calls. It was always off.
+- A noise gate in Voice & Video, like the web client's, sends your mic only while it is louder than the level you set.
+  - The mic test marks the level on its meter, and the level can be moved during a call. It is off until you turn it on.
+- A call moves to the phone when you take your AirPods out, or pick another output, and stays there. It went straight back to the AirPods until the app was closed.
+- Siri works during a call on an iPhone. It closed right after opening. The call's sound comes back when Siri is done.
+  - On AirPods it can still close right after opening.
+  - Opening Siri twice in a row no longer leaves the call silent. In the background you hear the others again, and your mic comes back when you open the app. A notification tells you while it is off.
+- A call shows in the Dynamic Island and on the Lock Screen of an iPhone, with the channel, how long it has been and whether you are muted. It stays there while Siri has the mic, and says so when your mic is off.
+- The app's Noise Suppression choices and the screen for sharing into Sharkord are translated. They showed in English in every language.
+- A call with Hear Yourself or Share App Audio on keeps its sound when headphones connect or a phone call interrupts it. It could go silent on an iPhone.
 - Leaving a call while the camera or a screen share is still starting turns it off. The camera could show as on in the next call, with nobody seeing it.
 - Turning on the camera before a call has connected says to wait. It showed as on without sending anything.
 - Reactions and emoji management are left out for an account without the permission for them, as on the web. They showed, and only gave an error.

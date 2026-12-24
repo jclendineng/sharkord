@@ -80,6 +80,10 @@ final class AppDelegate: NSObject, PlatformApplicationDelegate, UNUserNotificati
 
         return true
     }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        CallActivity.endBeforeExit()
+    }
     #endif
 
     // the same token goes to every server, each one only pushes for its own account

@@ -161,18 +161,31 @@ extension SessionStore {
             let settings = AppSettings.shared
             let audioOptions = VoiceConnection.AudioOptions(
                 echoCancellation: settings.echoCancellation,
-                noiseSuppression: settings.noiseSuppression,
+                noiseSuppression: settings.noiseSuppression != .none,
                 autoGainControl: settings.autoGainControl,
                 speakerByDefault: settings.speakerByDefault,
                 outputVolume: settings.outputVolume
             )
+            #if os(iOS)
+            AudioInputPreference.startOver()
+            #endif
+
             // a mac always needs it, it is what records the mic picked in voice settings
-            let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls
+            let isolatesVoice = settings.noiseSuppression == .isolation
+            let needsMixer = Platform.isMac || settings.shareAppAudio || settings.hearYourselfInCalls || settings.noiseGate || isolatesVoice
             let mixer = needsMixer
-                ? MixingAudioDevice(options: audioOptions, sharesAppAudio: settings.shareAppAudio, inputDeviceId: settings.inputDeviceId)
+                ? MixingAudioDevice(options: audioOptions, sharesAppAudio: settings.shareAppAudio, isolatesVoice: isolatesVoice, inputDeviceId: settings.inputDeviceId)
                 : nil
 
             mixer?.isMonitoring = settings.hearYourselfInCalls
+            mixer?.noiseGateThreshold = settings.activeNoiseGateThreshold
+            #if os(iOS)
+            mixer?.onMicOff = { [weak self] isOff in
+                Task { @MainActor in
+                    self?.isMicOff = isOff
+                }
+            }
+            #endif
             mixingDevice = mixer
             isUsingFrontCamera = true
 
@@ -679,6 +692,7 @@ extension SessionStore {
         speakingUserIds = []
         lastSpokeAt = [:]
         mixingDevice = nil
+        isMicOff = false
 
         if case .switching = callPhase {
             callPhase = .joining
@@ -774,7 +788,7 @@ extension SessionStore {
 
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: .milliseconds(250))
+                    try await Task.sleep(for: HowlGuard.interval)
                 } catch {
                     return
                 }
@@ -783,13 +797,18 @@ extension SessionStore {
                     return
                 }
 
+                // the system changes it without telling the app. a mac call does not go through it
+                if tick % 10 == 0, !Platform.isMac {
+                    self?.mixingDevice?.systemIsolatesVoice = AVCaptureDevice.activeMicrophoneMode == .voiceIsolation
+                }
+
                 let levels = await voice.audioLevels()
 
                 self?.updateSpeaking(own: levels.own, remote: levels.remote)
 
                 tick += 1
 
-                if tick % 8 == 0 {
+                if tick % 20 == 0 {
                     let stats = await voice.networkStats()
 
                     self?.updateConnectionQuality(stats)
@@ -815,6 +834,8 @@ extension SessionStore {
     private func updateSpeaking(own: Double?, remote: [Int: Double]) {
         let threshold = 0.015
         let now = Date()
+
+        micLevel = micMuted ? 0 : own ?? 0
 
         for (userId, level) in remote where level > threshold {
             lastSpokeAt[userId] = now
@@ -867,6 +888,15 @@ extension SessionStore {
 
     func setHearsYourself(_ hears: Bool) {
         mixingDevice?.isMonitoring = hears
+    }
+
+    // a call joined without the mixing device takes these two up the next time
+    func setVoiceIsolation(_ isolates: Bool) {
+        mixingDevice?.setVoiceIsolation(isolates)
+    }
+
+    func setNoiseGate(threshold: Double?) {
+        mixingDevice?.noiseGateThreshold = threshold
     }
 
     #if os(macOS)

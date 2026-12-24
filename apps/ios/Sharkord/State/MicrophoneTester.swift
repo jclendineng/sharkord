@@ -15,6 +15,7 @@ final class MicrophoneTester {
     // hearing yourself at the output volume a call plays at. a mixer stops at 1 and the setting
     // goes to 2, so it is a gain in decibels instead
     @ObservationIgnored private var outputGain = AVAudioUnitEQ(numberOfBands: 0)
+    @ObservationIgnored private var playsBack = false
 
     func start(playback: Bool) async {
         guard !isRunning else {
@@ -55,10 +56,28 @@ final class MicrophoneTester {
             #endif
 
             let format = input.outputFormat(forBus: 0)
+            var mic: AVAudioNode = input
+
+            playsBack = playback
+
+            // the unit gives silence for an interface with more channels than a stereo mic
+            if settings.noiseSuppression == .isolation, format.channelCount <= 2 {
+                let isolation = VoiceIsolation.effect()
+                let hiss = VoiceIsolation.hissNode(format: format)
+                let mixer = AVAudioMixerNode()
+
+                engine.attach(isolation)
+                engine.attach(hiss)
+                engine.attach(mixer)
+                try engine.connectNode(input, to: mixer, format: format)
+                try engine.connectNode(hiss, to: mixer, format: format)
+                try engine.connectNode(mixer, to: isolation, format: format)
+                mic = isolation
+            }
 
             // sendable so it is not tied to the main actor like the rest of the app: the engine
             // calls it on its audio thread, and a main actor closure there traps
-            try input.installAudioTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable [weak self] buffer, _ in
+            try mic.installAudioTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable [weak self] buffer, _ in
                 let level = Self.rms(buffer)
 
                 Task { @MainActor in
@@ -66,11 +85,12 @@ final class MicrophoneTester {
                 }
             }
 
-            if playback {
+            // the isolated mic is only worked out on its way to the speaker, silent without playback
+            if playback || mic !== input {
                 outputGain = AVAudioUnitEQ(numberOfBands: 0)
                 engine.attach(outputGain)
                 setOutputVolume(AppSettings.shared.outputVolume)
-                try engine.connectNode(input, to: outputGain, format: format)
+                try engine.connectNode(mic, to: outputGain, format: format)
                 try engine.connectNode(outputGain, to: engine.mainMixerNode, format: format)
             }
 
@@ -85,7 +105,7 @@ final class MicrophoneTester {
     }
 
     func setOutputVolume(_ volume: Double) {
-        let decibels = 20 * log10(max(volume, 0.000_01))
+        let decibels = 20 * log10(max(playsBack ? volume : 0, 0.000_01))
 
         outputGain.globalGain = Float(min(max(decibels, -96), 24))
     }
@@ -143,6 +163,11 @@ final class MicrophoneTester {
         let rms = (sum / Float(buffer.frameLength)).squareRoot()
         let decibels = 20 * log10(max(rms, 0.000_001))
 
-        return min(max((decibels + 60) / 60, 0), 1)
+        return meterLevel(decibels: decibels)
+    }
+
+    // where a loudness sits on the meter, the noise gate's threshold too
+    nonisolated static func meterLevel(decibels: Float) -> Float {
+        min(max((decibels + 60) / 60, 0), 1)
     }
 }

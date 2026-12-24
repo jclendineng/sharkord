@@ -44,7 +44,7 @@ underline drawn in messages, two-factor sign in (a code field after the password
 a QR code in Account settings), deleting your own account, turning off incoming video in the
 voice sheet, a private channel's member column showing only who can see it, generated avatars,
 webhook messages under their name, and for moderators an optional IP ban, password reset links
-shared from a member's page, each moderation action shown only with its own permission, and the AFK channel in General settings. Calls send 1080p, with each tile asking for the quality it needs when the server has simulcast on; video continues in picture in picture; a signal badge shows ping and packet loss; the call sheet opens the system's Mic Mode and the app's own Video Effects sheet (reactions, Center Stage, Portrait and Studio Light status); a gear in the call opens its settings; long pressing someone in a voice channel opens their member menu with Move To; a member's menu has Kick and Ban for those allowed; and tapping a tile in a call brings it to the front. On an iPhone, camera video stays upright as you turn it, as in FaceTime, and each camera tile takes its picture's shape. An iPad beside the list takes the Mac's dropdown search, thread panel and full window settings, and its user and server settings run their pages down the side as on a Mac. Someone without a picture shows their initials, as on the web. Messages, members, channels, conversations and server icons light up the moment they are pressed, and every hold menu opens after the same short hold, and a thread's first message can be edited and reacted to from the thread. Long pressing a channel or a category opens its menu (copy link, hide names in voice, edit, duplicate, mute or set notifications for a whole category, create a channel in it), a right click on a Mac. Not in the app: plugin slash commands, actions and plugin panels, which are web
+shared from a member's page, each moderation action shown only with its own permission, and the AFK channel in General settings. Calls send 1080p, with each tile asking for the quality it needs when the server has simulcast on; video continues in picture in picture; a signal badge shows ping and packet loss; the call sheet opens the app's own Video Effects sheet (reactions, Center Stage, Portrait and Studio Light status); a gear in the call opens its settings; long pressing someone in a voice channel opens their member menu with Move To; a member's menu has Kick and Ban for those allowed; and tapping a tile in a call brings it to the front. On an iPhone, camera video stays upright as you turn it, as in FaceTime, and each camera tile takes its picture's shape. An iPad beside the list takes the Mac's dropdown search, thread panel and full window settings, and its user and server settings run their pages down the side as on a Mac. Someone without a picture shows their initials, as on the web. Messages, members, channels, conversations and server icons light up the moment they are pressed, and every hold menu opens after the same short hold, and a thread's first message can be edited and reacted to from the thread. Long pressing a channel or a category opens its menu (copy link, hide names in voice, edit, duplicate, mute or set notifications for a whole category, create a channel in it), a right click on a Mac. Not in the app: plugin slash commands, actions and plugin panels, which are web
 only. See
 [docs/features.md](../../docs/features.md) for what the server side of each needs.
 
@@ -166,6 +166,31 @@ the last way stands, and with rotation lock on the viewer sees the screen as its
 
 A screen share's tile on the receiving side takes the share's own shape from the frame size the
 video view reports (`VideoView(onVideoSize:)`), so a portrait share is no longer boxed into 16:9.
+
+The noise gate (`NoiseGate`) runs inside `MixingAudioDevice`, the only place the app sees the mic's
+samples, so an iPhone call joined with it on uses that device instead of WebRTC's. On iOS it
+starts its engine again after a route change or an interruption, and builds it again only when a
+sample rate moved. While Siri or a phone call has the sound the engine stays stopped, since starting
+it takes the sound back and closes Siri. On AirPods Siri can still close:
+they turn its recording down when iOS starts it before their playback link. The app has no say in
+that order, and other voice chat apps get it too. Opened again while the call's sound is still
+coming back, Siri costs the app its mic until it is opened: in the background iOS only gives it back
+to an app that was recording when it was interrupted. So the engine starts as soon as Siri is done, before
+the AirPods' link is back: waiting for the link first took over a second. If the mic is lost anyway, the call is played without it until then,
+and a notification (`MicOffNotice`) says so to anyone who was not muted.
+
+A call has a live activity (`CallActivity`), drawn by the `SharkordWidgets` extension in the Dynamic
+Island and on the Lock Screen, on iPhone and iPad only. iOS's own mic indicator goes away with the mic, which
+looked as if the call had ended. It follows `callActivityPhase`, and stays up while a dropped connection
+comes back, since iOS does not let an app in the background start another. One left by a crash is
+ended when the app opens.
+
+Voice Isolation (`VoiceIsolation`) is Apple's sound isolation audio unit, run by `MixingAudioDevice`
+(so by default an iPhone call uses that device too) on the mic before the noise gate, and by the mic test. The system's own can only be picked by the
+user in Control Center, and does nothing for a Mac call. Run over the system's
+own, with AirPods, it cut into speech, so only one runs: on headphones the system's processing is
+bypassed for this one, on the speaker, where it cancels the echo, this one stands back. It adds about 60 ms, which the device
+counts in its input latency for WebRTC's echo canceller.
 
 A native Mac call always uses `MixingAudioDevice`, since WebRTC's own Mac device only records the
 system's default mic. There it has no audio session: the engine is pointed at the mic picked in
@@ -320,11 +345,16 @@ in `ServerListStore` until that server has loaded. Signing out drops that server
 [mediasoup-client-swift](https://github.com/VLprojects/mediasoup-client-swift). One send
 transport for the microphone, one receive transport for everyone else.
 
-Who is talking comes from webrtc's own stats: four times a second `audioLevels()` reads the
+Who is talking comes from webrtc's own stats: ten times a second `audioLevels()` reads the
 `audioLevel` of each audio consumer's `inbound-rtp` entry and of the microphone producer's
 `media-source`, and `SessionStore.speakingUserIds` lights anyone above a speech threshold for a
 moment after they stop. The app mixes everyone into one playback device, so it cannot measure
 each person's sound the way the web client's analysers do.
+
+The same readings feed a `HowlGuard` for each microphone heard. Two devices in one room play each
+other's mic back into it, and echo cancellation only knows a device's own speaker. Sound that
+stays at full level for two seconds, which speech never does, is turned down a step at a time until
+the loop dies, and comes back a step after 30 seconds without a howl.
 
 A lowered call is `VoiceBar` above the user bar on every device. It alone presents the call,
 through `ServerListStore.isCallPresented`, with a zoom transition whose source is the bar, so

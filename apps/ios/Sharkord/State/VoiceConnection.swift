@@ -35,7 +35,7 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
         var errorDescription: String? { message }
     }
 
-    private let queue = DispatchQueue(label: "com.sharkord.voice")
+    let queue = DispatchQueue(label: "com.sharkord.voice")
     private let signal: Signal
     private let onFailure: @MainActor @Sendable () -> Void
     private let onVideo: VideoHandler
@@ -49,6 +49,8 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
     private var producer: Producer?
     private var microphone: RTCAudioTrack?
     private var consumers: [VoiceStreamKey: Consumer] = [:]
+    // for each microphone heard, not for sound shared with a screen, which may be loud all along
+    private var howlGuards: [VoiceStreamKey: HowlGuard] = [:]
     private struct CameraSession {
         let capturer: RTCCameraVideoCapturer
         // held here, the capturer only keeps a weak reference to its delegate
@@ -361,9 +363,14 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
             self.outputVolume = volume
 
             for (key, consumer) in self.consumers where !key.kind.isVideo {
-                (consumer.track as? RTCAudioTrack)?.source.volume = volume
+                (consumer.track as? RTCAudioTrack)?.source.volume = self.volume(of: key)
             }
         }
+    }
+
+    // what someone is played at, the volume in settings and any step down from a howl
+    private func volume(of key: VoiceStreamKey) -> Double {
+        outputVolume * (howlGuards[key]?.gain ?? 1)
     }
 
     func setSoundMuted(_ muted: Bool) {
@@ -490,7 +497,8 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
 
         guard key.kind.isVideo else {
             consumer.track.isEnabled = !soundMuted
-            (consumer.track as? RTCAudioTrack)?.source.volume = outputVolume
+            howlGuards[key] = key.kind == .audio ? HowlGuard() : nil
+            (consumer.track as? RTCAudioTrack)?.source.volume = volume(of: key)
             return
         }
 
@@ -764,22 +772,47 @@ nonisolated final class VoiceConnection: @unchecked Sendable {
             var remote: [Int: Double] = [:]
 
             for (key, consumer) in self.consumers where key.kind == .audio {
-                if let level = Self.audioLevel(in: consumer.stats, type: "inbound-rtp") {
-                    remote[key.remoteId] = level
+                guard
+                    let entry = Self.audioEntry(in: consumer.stats, type: "inbound-rtp"),
+                    let level = entry["audioLevel"] as? Double
+                else {
+                    continue
                 }
+
+                // measured after the step down, which should not hide who is talking
+                remote[key.remoteId] = level / (self.howlGuards[key]?.gain ?? 1)
+                self.guardAgainstHowl(key, consumer: consumer, entry: entry)
             }
 
-            let own = self.producer.flatMap { Self.audioLevel(in: $0.stats, type: "media-source") }
+            let source = self.producer.flatMap { Self.audioEntry(in: $0.stats, type: "media-source") }
+            let own = source?["audioLevel"] as? Double
 
 
             return (own, remote)
         }
     }
 
-    private static func audioLevel(in stats: String, type: String) -> Double? {
-        let entry = entries(in: stats).first { $0["type"] as? String == type && $0["audioLevel"] != nil }
+    private func guardAgainstHowl(_ key: VoiceStreamKey, consumer: Consumer, entry: [String: Any]) {
+        guard
+            var howlGuard = howlGuards[key],
+            let energy = entry["totalAudioEnergy"] as? Double,
+            let duration = entry["totalSamplesDuration"] as? Double
+        else {
+            return
+        }
 
-        return entry?["audioLevel"] as? Double
+        let gain = howlGuard.gain
+
+        howlGuard.add(totalEnergy: energy, totalDuration: duration, volume: volume(of: key))
+        howlGuards[key] = howlGuard
+
+        if howlGuard.gain != gain {
+            (consumer.track as? RTCAudioTrack)?.source.volume = volume(of: key)
+        }
+    }
+
+    private static func audioEntry(in stats: String, type: String) -> [String: Any]? {
+        entries(in: stats).first { $0["type"] as? String == type && $0["audioLevel"] != nil }
     }
 
     struct NetworkStats: Sendable {

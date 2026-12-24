@@ -187,6 +187,8 @@ final class SessionStore {
     @ObservationIgnored var nextVoiceReactionId = 0
     // who in this device's call is talking, for discord's green ring
     var speakingUserIds: Set<Int> = []
+    // your own in the call, from 0 to 1, nothing while muted
+    var micLevel = 0.0
     var lastSpokeAt: [Int: Date] = [:]
     var speakingTask: Task<Void, Never>?
     // the channel this device was in until the account joined voice from another one, for
@@ -196,6 +198,8 @@ final class SessionStore {
     var soundMuted = false
     @ObservationIgnored var wasMicOpenBeforeDeafen = false
     var isServerMuted = false
+    // ios keeping the mic from the call until the app is opened, see MixingAudioDevice.listenOnly
+    var isMicOff = false
     var cameraEnabled = false
     // the front camera's own preview is mirrored, the back camera's is not. a new call starts on
     // the front one, as its connection does

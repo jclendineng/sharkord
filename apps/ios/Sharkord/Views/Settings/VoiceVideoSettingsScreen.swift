@@ -7,7 +7,8 @@ struct VoiceVideoSettingsScreen: View {
 
     @State private var settings = AppSettings.shared
     @State private var tester = MicrophoneTester()
-    @State private var hearYourself = false
+    // for the mic test only: it starts as calls have it, but a test does not change them
+    @State private var hearYourself = AppSettings.shared.hearYourselfInCalls
     @State private var isCameraPreviewOn = false
     @State private var cameraPosition = AVCaptureDevice.Position.front
     @State private var cameras: [AVCaptureDevice] = []
@@ -38,9 +39,30 @@ struct VoiceVideoSettingsScreen: View {
         return note
     }
 
+    private var noiseSuppressionFooter: String {
+        if let voiceSession = servers.voiceSession, settings.noiseSuppression == .isolation, !voiceSession.canHearYourselfNow {
+            return String(localized: "Voice Isolation applies the next time you join a voice channel.")
+        }
+
+        // apple's own, picked in control center, already does it
+        if micMode == .voiceIsolation {
+            return String(localized: "Voice Isolation is on. Apple's own suppression already cleans your mic, so Standard adds little.")
+        }
+
+        return String(localized: "Voice Isolation keeps your voice and takes out the rest, like a baby crying or a fan. It can change how you sound a little.")
+    }
+
+    private var noiseGateFooter: String {
+        if let voiceSession = servers.voiceSession, settings.noiseGate, !voiceSession.canHearYourselfNow {
+            return String(localized: "The noise gate applies the next time you join a voice channel.")
+        }
+
+        return String(localized: "Run the mic test and set the level just above your room's noise. Two devices in one room can still echo, so deafen one or use headphones on both.")
+    }
+
     private var micFooter: String {
         if isInCall {
-            return String(localized: "Leave the voice channel to test your mic.")
+            return String(localized: "The meter shows your mic in this call. Leave the voice channel to run the test.")
         }
 
         return String(localized: "Talk and watch the meter move. Use headphones to hear yourself without feedback.")
@@ -107,7 +129,11 @@ struct VoiceVideoSettingsScreen: View {
                     Text("Mic Test")
                         .foregroundStyle(Theme.header)
 
-                    MicLevelMeter(level: tester.level)
+                    if let voiceSession = servers.voiceSession {
+                        CallMicLevelMeter(session: voiceSession, gateThreshold: settings.activeNoiseGateThreshold)
+                    } else {
+                        MicLevelMeter(level: tester.level, gateThreshold: settings.activeNoiseGateThreshold)
+                    }
 
                     HStack {
                         Button(tester.isRunning ? "Stop Testing" : "Let's Check", action: toggleMicTest)
@@ -119,7 +145,7 @@ struct VoiceVideoSettingsScreen: View {
 
                         Spacer()
 
-                        Toggle("Hear Yourself", isOn: $hearYourself)
+                        Toggle("Hear Yourself", isOn: isInCall ? $settings.hearYourselfInCalls : $hearYourself)
                             .font(.subheadline)
                             .fixedSize()
                             .disabled(tester.isRunning)
@@ -163,17 +189,42 @@ struct VoiceVideoSettingsScreen: View {
             }
 
             Section {
-                RadioRow(title: "Standard", isSelected: settings.noiseSuppression) {
-                    settings.noiseSuppression = true
+                RadioRow(title: String(localized: "Voice Isolation"), isSelected: settings.noiseSuppression == .isolation) {
+                    settings.noiseSuppression = .isolation
                 }
 
-                RadioRow(title: "None", isSelected: !settings.noiseSuppression) {
-                    settings.noiseSuppression = false
+                RadioRow(title: String(localized: "Standard"), isSelected: settings.noiseSuppression == .standard) {
+                    settings.noiseSuppression = .standard
+                }
+
+                RadioRow(title: String(localized: "None"), isSelected: settings.noiseSuppression == .none) {
+                    settings.noiseSuppression = .none
                 }
             } header: {
-                SectionTitle("Noise Suppression")
+                SectionTitle(String(localized: "Noise Suppression"))
             } footer: {
-                VoiceIsolationHint(isOn: micMode == .voiceIsolation, isMicInUse: isInCall || tester.isRunning)
+                Text(noiseSuppressionFooter)
+                    .wrappingFooter()
+            }
+
+            Section {
+                DetailToggle(
+                    title: String(localized: "Noise Gate"),
+                    subtitle: String(localized: "Sends your mic only while you are louder than the level you set."),
+                    isOn: $settings.noiseGate
+                )
+
+                if settings.noiseGate {
+                    VolumeSlider(
+                        title: String(localized: "Gate Level"),
+                        value: $settings.noiseGateThreshold,
+                        range: -60...0,
+                        lowIcon: "speaker.wave.1.fill"
+                    )
+                }
+            } footer: {
+                Text(noiseGateFooter)
+                    .wrappingFooter()
             }
 
             Section {
@@ -194,9 +245,6 @@ struct VoiceVideoSettingsScreen: View {
                     subtitle: hearYourselfFooter,
                     isOn: $settings.hearYourselfInCalls
                 )
-                .onChange(of: settings.hearYourselfInCalls) { _, hears in
-                    servers.voiceSession?.setHearsYourself(hears)
-                }
             } header: {
                 SectionTitle("Voice Processing")
             } footer: {
@@ -264,6 +312,16 @@ struct VoiceVideoSettingsScreen: View {
         .onChange(of: settings.outputVolume) { _, volume in
             servers.voiceSession?.setOutputVolume(volume)
             tester.setOutputVolume(volume)
+        }
+        .onChange(of: settings.hearYourselfInCalls) { _, hears in
+            hearYourself = hears
+            servers.voiceSession?.setHearsYourself(hears)
+        }
+        .onChange(of: settings.noiseSuppression) { _, suppression in
+            servers.voiceSession?.setVoiceIsolation(suppression == .isolation)
+        }
+        .onChange(of: settings.activeNoiseGateThreshold) { _, threshold in
+            servers.voiceSession?.setNoiseGate(threshold: threshold)
         }
         .onChange(of: settings.streamQuality) { _, quality in
             servers.voiceSession?.setStreamQuality(quality)
@@ -406,55 +464,6 @@ private struct SectionTitle: View {
     }
 }
 
-// discord's note under its noise suppression: apple's voice isolation beats any of these, so it
-// says whether it is on and opens the panel that turns it on. the panel only has the modes while
-// the mic is in use, in a call or the mic test, so otherwise it says where to find it instead
-private struct VoiceIsolationHint: View {
-    let isOn: Bool
-    let isMicInUse: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if isOn {
-                Label("Voice Isolation is on. Apple's own suppression already cleans your mic, so Standard adds little.", systemImage: "checkmark.circle.fill")
-                    .labelStyle(HintLabelStyle(tint: Theme.green))
-            } else {
-                Label("For the strongest noise suppression, turn on Voice Isolation. It is Apple's own and runs on this device.", systemImage: "waveform.badge.mic")
-                    .labelStyle(HintLabelStyle(tint: Theme.blurple))
-
-                if isMicInUse {
-                    Button("Open Mic Mode", action: openMicModes)
-                        .font(.footnote.weight(.semibold))
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                        .tint(Theme.blurple)
-                } else {
-                    Text("Start the mic test or join a voice channel, then pick it under Mic Mode here or in Control Center.")
-                }
-            }
-        }
-        .padding(.top, 4)
-        .wrappingFooter()
-    }
-
-    private func openMicModes() {
-        AVCaptureDevice.showSystemUserInterface(.microphoneModes)
-    }
-}
-
-private struct HintLabelStyle: LabelStyle {
-    let tint: Color
-
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            configuration.icon
-                .foregroundStyle(tint)
-
-            configuration.title
-        }
-    }
-}
-
 // a switch with a line under its title saying what it does
 private struct DetailToggle: View {
     let title: String
@@ -530,8 +539,35 @@ private struct RadioRow: View {
     }
 }
 
+private struct CallMicLevelMeter: View {
+    let session: SessionStore
+    let gateThreshold: Double?
+
+    var body: some View {
+        MicLevelMeter(
+            level: MicrophoneTester.meterLevel(decibels: 20 * log10(max(Float(session.micLevel), 0.000_001))),
+            gateThreshold: gateThreshold
+        )
+    }
+}
+
 private struct MicLevelMeter: View {
     let level: Float
+    // in decibels, nil with the noise gate off
+    let gateThreshold: Double?
+
+    private var gateLevel: Float? {
+        gateThreshold.map { MicrophoneTester.meterLevel(decibels: Float($0)) }
+    }
+
+    // grey while the gate would keep the mic from the call
+    private var fill: Color {
+        if let gateLevel, level < gateLevel {
+            return Theme.muted
+        }
+
+        return level > 0.85 ? Theme.yellow : Theme.green
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -540,9 +576,16 @@ private struct MicLevelMeter: View {
                     .fill(Theme.deepBackground)
 
                 Capsule()
-                    .fill(level > 0.85 ? Theme.yellow : Theme.green)
+                    .fill(fill)
                     .frame(width: proxy.size.width * CGFloat(level))
                     .animation(.linear(duration: 0.08), value: level)
+
+                if let gateLevel {
+                    Capsule()
+                        .fill(Theme.header)
+                        .frame(width: 3)
+                        .offset(x: (proxy.size.width - 3) * CGFloat(gateLevel))
+                }
             }
         }
         .frame(height: 10)
