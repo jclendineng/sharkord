@@ -1,7 +1,7 @@
 # Features added in this fork
 
-Everything here is on top of upstream Sharkord, built for the native iOS app in `apps/ios`
-and, where it applies, the web client too. Each section says what it does, how an admin
+Everything here is on top of upstream Sharkord, built for the native iPhone, iPad and Mac app in
+`apps/ios` and, where it applies, the web client too. Each section says what it does, how an admin
 turns it on, and where it lives in the code.
 
 ## iOS app
@@ -15,7 +15,7 @@ The app only connects over HTTPS, apart from addresses on the local network (`10
 `192.168.x`, `172.16` to `172.31`, `localhost`, `.local`, `.lan`, `.home.arpa`,
 `.internal`) and Tailscale (`100.64.0.0/10`, `.ts.net`), which is already encrypted.
 
-The same app runs on a Mac as the iPad app, with the desk in mind: a right click opens a
+The same project builds a native Mac app, with the desk in mind: a right click opens a
 message's, channel's, conversation's or server's menu beside the pointer, header buttons
 (pins, the inbox) open popovers, search drops down from its box, and a server channel shows
 the member list down the right. Sheets there close with their own buttons or an X rather than
@@ -26,7 +26,7 @@ The app speaks the web client's languages (Czech, Spanish, French, Italian, Braz
 Portuguese, Russian and Simplified Chinese) and follows the device's language. It follows the
 system's light or dark appearance, or the one picked under Settings ›
 App Settings › Appearance, and keeps every text colour at 4.5:1 contrast, with stronger colours
-under Increase Contrast. The native Mac app has the app's commands in its menu bar and its
+under Increase Contrast. The Mac app has the app's commands in its menu bar and its
 settings in a settings window.
 
 The app opens on each server as it was last seen, from the last join kept on disk
@@ -959,8 +959,8 @@ takes the database over (`apps/server/src/db/upstream-takeover.ts`):
   fork's own.
 - It moves upstream's plugin storage and plugin message components out of the way for the
   fork's `0060_plugin_storage`, then copies them back.
-- It removes upstream's Set Profile Image permission, which the fork doesn't have and which
-  would stop any role holding it from being saved.
+- It removes the upstream permissions the fork doesn't have (Set Profile Image, Manage Updates and
+  View Metrics), which would stop any role holding them from being saved.
 
 What only upstream uses (thread follows, metrics, the media proxy and setup wizard settings)
 stays in the database, unused.
@@ -970,10 +970,9 @@ are dropped. `webRtc.internalAnnouncedAddress` and `webRtc.announcedAddressV6` a
 them too. An `announcedAddressV6` that is a hostname rather than an IPv6 address leaves IPv6 off
 with a warning, and has to be changed to the address.
 
-This works from any upstream release up to 0.0.32, and from upstream's development branch as of
-2026-11-24. A database from a newer upstream release is refused at startup with a message and
-left untouched. If the fork's migrations fail partway, the database is put back as upstream left
-it.
+This works from any upstream release up to 0.0.34. A database from a newer one, 0.0.35 included, is
+refused at startup with a message and left untouched. If the fork's migrations fail partway, the
+database is put back as upstream left it.
 
 The move is one way. To go back, put the backup in place of `db.sqlite` and run upstream's image
 again. Anything written since the switch is lost.
@@ -1010,8 +1009,9 @@ up, as the web client's invite links do.
 Invite links open the app on any server. The app is tied to no domain, so on an iPhone, iPad or Mac
 the web invite page leads with **Open in the Sharkord app**, a
 `sharkord://join?server=…&invite=…` link, above the invite and the browser sign in. A server already signed in to just opens, and any
-other goes straight to making an account with the invite filled in. **Get the app** below it links to the beta,
-and on an iPhone or iPad a tap on Open that leaves the page showing (no app installed) moves on to the beta after a moment.
+other goes straight to making an account with the invite filled in. **Get the app** below it links to
+the App Store, and on an iPhone or iPad a tap on Open that leaves the page showing (no app
+installed) moves on to the App Store after a moment.
 
 New login alerts, as Discord's: whenever an account signs in somewhere (a password or single sign
 on), every other device it has the app on with notifications gets **New login detected**, naming

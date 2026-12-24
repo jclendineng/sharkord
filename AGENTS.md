@@ -17,10 +17,13 @@ each app to run.
 | --------------------- | ------------------------------------------------------------------------------ |
 | `apps/server`         | Bun + tRPC + Drizzle (SQLite) + mediasoup (voice SFU)                          |
 | `apps/client`         | React + Vite + Redux Toolkit + Tailwind                                        |
+| `apps/ios`            | SwiftUI app for iPhone, iPad and Mac, see its [README](apps/ios/README.md)     |
+| `apps/push-relay`     | Cloudflare Worker that forwards push notifications to Apple                    |
 | `packages/shared`     | Types, enums, helpers shared by client and server. Cross-cutting types go here |
 | `packages/ui`         | Presentational components only, no app logic                                   |
 | `packages/plugin-sdk` | Public API surface for plugins                                                 |
 | `packages/e2e`        | Playwright end-to-end tests                                                    |
+| `packages/scripts`    | Maintenance scripts, such as the missing translations check                    |
 
 Client ↔ server talk over **tRPC**: queries/mutations plus WebSocket subscriptions for
 realtime events. Everything that can't be tRPC (login, uploads, static/public files,

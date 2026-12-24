@@ -2,7 +2,7 @@
 
 Notable changes to this fork of [Sharkord](https://github.com/Sharkord/sharkord), grouped the way [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) does.
 
-- The iOS app has its own version numbers. It started at 0.1.0 and shipped to the App Store as 1.0, then 1.0.1. Builds after an App Store release take the next version, which Apple requires for testing.
+- The iOS app has its own version numbers. It started at 0.1.0 and has been on the App Store since 1.0 (2026-11-29). Builds after an App Store release take the next version, which Apple requires for testing.
 - The server and the web client keep upstream's numbering, so a server release names the upstream version it is built on.
 - Everything here works with any server it is pointed at. Nothing is tied to one domain.
 
@@ -13,7 +13,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 ### Upgrade notes
 
 - `server.allowedOrigins` in `config.ini` no longer defaults to every website. A file still at the old default of `*` drops it at the first start, so only the server's own web client can call it from a browser. A web client hosted on another site needs its origin added; `allowedOrigins[]=*` brings back the old behaviour.
-- A server can switch from upstream Sharkord (up to 0.0.32) by changing its image. The first start backs up the database and takes it over, keeping everything on it. See Switching from upstream Sharkord in `docs/features.md`.
+- A server can switch from upstream Sharkord (up to 0.0.34) by changing its image. The first start backs up the database and takes it over, keeping everything on it. See Switching from upstream Sharkord in `docs/features.md`.
 - Database migrations run by themselves at startup.
   - This release adds tables for friends, group direct messages, private notes, the new member lounge, QR sign in and the soundboard.
   - Upstream's plugin storage migrations run as this fork's `0060_plugin_storage`, after the fork's own, so a database that already ran `0059` still gets them.
@@ -208,7 +208,7 @@ Everything since the fork from upstream Sharkord 0.0.27 (2026-10-11).
 - A new microphone or camera, or changed mic processing, applies to the call as soon as Devices settings are saved ([#530](https://github.com/Sharkord/sharkord/issues/530)).
 - Mute Stream Audio in Devices settings: screen shares with sound start muted ([#749](https://github.com/Sharkord/sharkord/issues/749)).
 - On a phone the channel list opens whenever no channel is open, after signing in or leaving a call, in place of the welcome screen with its swipe hints and mobile warning.
-- On an iPhone or iPad browser, a banner across the top of the app offers to open the current channel in the Sharkord app or get it from TestFlight, until it is hidden in that browser.
+- On an iPhone or iPad browser, a banner across the top of the app offers to open the current channel in the Sharkord app or get it from the App Store, until it is hidden in that browser.
 - A member, role or channel name typed out in full after @ or #, then a space, becomes a mention, the same as picking it from the list.
 - The typing dots animate the way the apps' do, each rising and brightening a step behind the one before, at a size that shows.
 - Muting and deafening play the apps' soft two note sound, falling to turn off and rising to turn on, in place of a short tick, and deafening sounds the same as muting.

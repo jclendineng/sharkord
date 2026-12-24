@@ -9,10 +9,6 @@
 - Extend the plugin SDK
 - Improve documentation and developer experience
 
-## Medium Term Goals
+## Open Work
 
-TODO
-
-## Long Term Goals
-
-TODO
+What this fork still has to do is kept in its [open issues](https://github.com/jclendineng/sharkord/issues), and what has shipped in the [changelog](CHANGELOG.md).
