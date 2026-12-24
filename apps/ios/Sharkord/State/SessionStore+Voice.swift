@@ -385,13 +385,31 @@ extension SessionStore {
             return
         }
 
+        await startCamera(on: voice, ownUserId: ownUserId)
+    }
+
+    // the permission prompt and the camera starting can outlast the call, whose closing turns the
+    // camera off. on for a call that is over, it would show as on in the next one
+    func startCamera(on voice: VoiceConnection, ownUserId: Int) async {
+        guard self.voice === voice else {
+            return
+        }
+
         do {
-            try await voice.startCamera(ownUserId: ownUserId)
+            let track = try await voice.startCamera()
+
+            guard self.voice === voice else {
+                return
+            }
+
+            videoTracks[VoiceStreamKey(kind: .video, remoteId: ownUserId)] = track
             cameraEnabled = true
             callSounds.play(.cameraOn)
             await updateVoiceState(["webcamEnabled": true])
         } catch {
-            showError(error)
+            if self.voice === voice {
+                showError(error)
+            }
         }
     }
 
@@ -451,6 +469,11 @@ extension SessionStore {
         do {
             let sink = try await voice.startScreenShare()
 
+            // left while it started, see startCamera
+            guard self.voice === voice else {
+                return
+            }
+
             try await screenCapture.start(
                 sink: sink,
                 maxDimension: quality.maxDimension,
@@ -458,12 +481,22 @@ extension SessionStore {
                 onAudio: onAudio
             )
 
+            guard self.voice === voice else {
+                await screenCapture.stop()
+                return
+            }
+
             isSharingScreen = true
             callSounds.play(.shareOn)
             await updateVoiceState(["sharingScreen": true])
         } catch {
-            showError(error)
             await screenCapture.stop()
+
+            guard self.voice === voice else {
+                return
+            }
+
+            showError(error)
             await voice.stopScreenShare()
         }
     }
