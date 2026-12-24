@@ -16,7 +16,7 @@ struct CallActivityWidget: Widget {
                 }
 
                 DynamicIslandExpandedRegion(.center) {
-                    CallNames(state: context.state)
+                    CallNames(state: context.state, alignment: .center)
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
@@ -48,7 +48,7 @@ private struct CallActivityRow: View {
                 .frame(width: 32)
 
             VStack(alignment: .leading, spacing: 2) {
-                CallNames(state: state)
+                CallNames(state: state, alignment: .leading)
                 StatusText(status: state.status)
             }
 
@@ -61,9 +61,10 @@ private struct CallActivityRow: View {
 
 private struct CallNames: View {
     let state: CallActivityState
+    let alignment: HorizontalAlignment
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: alignment) {
             Text(state.channelName)
                 .font(.headline)
 
