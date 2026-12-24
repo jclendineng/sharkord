@@ -542,25 +542,28 @@ nonisolated final class MixingAudioDevice: NSObject, RTCAudioDevice, @unchecked 
 
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(1))
+            self?.startAgain(isInBackground: UIApplication.shared.applicationState == .background)
+        }
+    }
 
-            let isInBackground = UIApplication.shared.applicationState == .background
+    // on its own because a closure written in the task above belongs to the main thread, and swift
+    // ends the app when webrtc's audio thread runs it
+    private func startAgain(isInBackground: Bool) {
+        delegate?.dispatchAsync { [weak self] in
+            guard let self else {
+                return
+            }
 
-            self?.delegate?.dispatchAsync {
-                guard let self else {
-                    return
-                }
+            isStartingLater = false
 
-                self.isStartingLater = false
+            guard isStoppedInCall else {
+                return
+            }
 
-                guard self.isStoppedInCall else {
-                    return
-                }
-
-                if isInBackground {
-                    self.listenOnly()
-                } else {
-                    self.followConfigurationChange()
-                }
+            if isInBackground {
+                listenOnly()
+            } else {
+                followConfigurationChange()
             }
         }
     }
